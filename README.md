@@ -13,7 +13,7 @@ All scenes with music (sound on). A workflow keeps
 [this video](https://github.com/MartyJRE/zmk-config-corne-ta/releases/download/gallery/corne-fantasy-screens.mp4)
 up to date:
 
-https://github.com/user-attachments/assets/94325252-a32f-4624-952b-e38eaa7ec11c
+https://github.com/user-attachments/assets/936eef31-f741-4a3d-9dc1-a25b010d4ea3
 
 ## Keymap
 
