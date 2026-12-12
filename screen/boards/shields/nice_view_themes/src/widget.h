@@ -52,16 +52,22 @@ enum box_kind {
     BOX_TEXT,
 };
 
+/* The buffer of an art box: a palette of 2 colors and one frame of 1 bit per
+ * pixel, turned for the landscape panel. */
+#define ART_PALETTE_SIZE 8
+#define ART_BUF_SIZE(w, h) (ART_PALETTE_SIZE + DIV_ROUND_UP(h, 8) * (w))
+
 /* A box of the layout of the theme: what it shows, and where in portrait px. */
 struct box {
     enum box_kind kind;
     int16_t x, y, w, h;
-    const struct widget *widget; /* BOX_WIDGET */
-    const char *text;            /* BOX_TEXT */
-    const lv_font_t *font;       /* BOX_TEXT */
-    lv_text_align_t align;       /* BOX_TEXT */
-    const struct art *art;       /* BOX_ART */
-    uint8_t *buf;                /* the landscape canvas buffer (h x w), not for art */
+    const struct widget *widget;   /* BOX_WIDGET */
+    const char *text;              /* BOX_TEXT */
+    const lv_font_t *font;         /* BOX_TEXT */
+    lv_text_align_t align;         /* BOX_TEXT */
+    const struct art *const *arts; /* BOX_ART: the scenes that the box shows in turn */
+    uint8_t art_count;             /* BOX_ART */
+    uint8_t *buf;                  /* the landscape canvas buffer (h x w), or ART_BUF_SIZE(w, h) */
 };
 
 /* The boxes of this half, in the order of the theme. */

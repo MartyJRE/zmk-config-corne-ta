@@ -5,7 +5,9 @@
 #include <zephyr/kernel.h>
 
 LV_FONT_DECLARE(font_alkhemikal);
+LV_FONT_DECLARE(font_alkhemikal_2x);
 LV_FONT_DECLARE(font_pixel_operator_mono);
+LV_FONT_DECLARE(font_tiny);
 
 /* The font of the widgets: the font of the theme (generated/<theme>/layout.c). */
 extern const lv_font_t *const screen_font;
@@ -17,22 +19,72 @@ LV_IMG_DECLARE(output_bt_unbonded); /* boards/shields/nice_view_themes/widgets/o
 LV_IMG_DECLARE(output_usb); /* boards/shields/nice_view_themes/widgets/output/assets/usb.png */
 LV_IMG_DECLARE(profiles_active); /* boards/shields/nice_view_themes/widgets/profiles/assets/active.png */
 LV_IMG_DECLARE(profiles_inactive); /* boards/shields/nice_view_themes/widgets/profiles/assets/inactive.png */
+LV_IMG_DECLARE(profiles_gems_active); /* boards/shields/nice_view_themes/widgets/profiles_gems/assets/active.png */
+LV_IMG_DECLARE(profiles_gems_inactive); /* boards/shields/nice_view_themes/widgets/profiles_gems/assets/inactive.png */
 LV_IMG_DECLARE(profiles_skulls_active); /* boards/shields/nice_view_themes/widgets/profiles_skulls/assets/active.png */
 LV_IMG_DECLARE(profiles_skulls_inactive); /* boards/shields/nice_view_themes/widgets/profiles_skulls/assets/inactive.png */
 LV_IMG_DECLARE(profiles_skulls_indicator); /* boards/shields/nice_view_themes/widgets/profiles_skulls/assets/indicator.png */
 LV_IMG_DECLARE(profiles_squares_active); /* boards/shields/nice_view_themes/widgets/profiles_squares/assets/active.png */
 LV_IMG_DECLARE(profiles_squares_inactive); /* boards/shields/nice_view_themes/widgets/profiles_squares/assets/inactive.png */
+LV_IMG_DECLARE(runestone_bt); /* boards/shields/nice_view_themes/widgets/runestone/assets/bt.png */
+LV_IMG_DECLARE(runestone_bt_no_signal); /* boards/shields/nice_view_themes/widgets/runestone/assets/bt_no_signal.png */
+LV_IMG_DECLARE(runestone_bt_unbonded); /* boards/shields/nice_view_themes/widgets/runestone/assets/bt_unbonded.png */
+LV_IMG_DECLARE(runestone_usb); /* boards/shields/nice_view_themes/widgets/runestone/assets/usb.png */
 LV_IMG_DECLARE(wpm_gauge); /* boards/shields/nice_view_themes/widgets/wpm/assets/gauge.png */
 LV_IMG_DECLARE(wpm_grid); /* boards/shields/nice_view_themes/widgets/wpm/assets/grid.png */
 
-/* The frames of an art file, rotated for the landscape panel. A still image
- * has one frame. */
+/* The frames of an art file in play order, rotated for the landscape panel and
+ * packed (widgets/art/art_codec.h). A still image has one frame. */
 struct art {
-    const lv_img_dsc_t *const *frames;
+    const uint8_t *data;
     const uint16_t *durations; /* ms, in play order */
     uint16_t count;
 };
 
+extern const struct art art_ainulindale;
+extern const struct art art_argonath;
+extern const struct art art_arrakis;
+extern const struct art art_bag_end;
+extern const struct art art_balrog;
+extern const struct art art_barad_dur;
+extern const struct art art_cintra;
 extern const struct art art_crystal;
+extern const struct art art_cuivienen;
+extern const struct art art_divider;
+extern const struct art art_doriath;
+extern const struct art art_dragon_moon;
+extern const struct art art_durin_doors;
+extern const struct art art_earendil;
 extern const struct art art_eye;
+extern const struct art art_fremen_rider;
+extern const struct art art_god_emperor;
+extern const struct art art_gondolin;
+extern const struct art art_harrenhal;
+extern const struct art art_imladris;
+extern const struct art art_iron_throne;
+extern const struct art art_kaer_morhen;
+extern const struct art art_kings_landing;
+extern const struct art art_lothlorien;
+extern const struct art art_minas_tirith;
+extern const struct art art_moria_halls;
+extern const struct art art_nargothrond;
+extern const struct art art_nazgul;
+extern const struct art art_numenor;
+extern const struct art art_one_ring;
+extern const struct art art_sandworm;
+extern const struct art art_sauron_crown;
+extern const struct art art_sigil_arryn;
+extern const struct art art_sigil_baratheon;
+extern const struct art art_sigil_greyjoy;
+extern const struct art art_sigil_lannister;
+extern const struct art art_sigil_martell;
+extern const struct art art_sigil_stark;
+extern const struct art art_sigil_targaryen;
+extern const struct art art_sigil_tully;
 extern const struct art art_skull_cropped;
+extern const struct art art_smaug;
+extern const struct art art_thangorodrim;
+extern const struct art art_the_wall;
+extern const struct art art_two_trees;
+extern const struct art art_weirwood;
+extern const struct art art_witcher;

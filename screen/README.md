@@ -2,23 +2,42 @@
 
 The nice!view status screen of this keyboard: a vendored copy of
 [nice!view themes](https://github.com/matthewwalk/nice-view-themes)
-(commit 2d48d44, MIT, see LICENSE) with one change and one theme of its own:
+(commit 2d48d44, MIT, see LICENSE) with these changes:
 
 - `widgets/profiles*/`: the profile row shows as many profiles as the
   firmware has (3 here, see `cmake-args` in `../build.yaml`), not a fixed 5.
+- `widgets/runestone/`, `widgets/profiles_gems/`, `layer_big` in `widgets/layer/`
+  and `keyname_lines` in `widgets/keyname/`: the widgets of the theme, with the
+  fonts `tiny` and `alkhemikal_2x`.
+- `widgets/art/`: an art box can show a gallery. It starts with a random scene
+  and shows the next one after each wake from idle, and after
+  `CONFIG_NICE_VIEW_THEMES_GALLERY_MINUTES` (10) of use. The frames are packed
+  (`art_codec.h`), and the widget unpacks one at a time.
 - `themes/martin.toml`: the theme this keyboard uses (`CONFIG_NICE_VIEW_THEMES_THEME`
   in `../config/corne.conf`).
 
-## Change the right half's art
+## Change the right half's gallery
 
-1. Put a PNG or an animated GIF in `art/` (1-bit black and white, up to
-   68 px wide; the free area on the right half is 68 x 120 px, y 38 to 158).
-2. In `themes/martin.toml`, point the `art` box's `file` at it and set its
-   `w`, `h` (the image size) and `x`, `y`.
-3. Run `make assets` here (needs [uv](https://docs.astral.sh/uv/)). It checks
-   the layout, writes the C to `boards/shields/nice_view_themes/generated/`
-   and previews to `docs/themes/martin/`.
+The scenes are functions in `tools/gen_scenes.py`, which draws them as GIFs.
+
+1. Change or add a scene, then draw it and look at it:
+   `uv run --locked tools/gen_scenes.py --preview /tmp/scenes.html balrog`
+   (no name draws them all). Your own 1-bit PNG or GIF in `art/` works too, if
+   it is 68 x 126 px like the others.
+2. List its file in `gallery` in `themes/martin.toml`, in the order to show.
+3. Run `make assets` here (needs [uv](https://docs.astral.sh/uv/) and a C
+   compiler). It checks the layout, writes the C to
+   `boards/shields/nice_view_themes/generated/` and previews to
+   `docs/themes/martin/`.
 4. Commit everything and push; GitHub Actions builds the firmware.
+
+A scene takes about 3 KB of flash. The build log of `corne_right` shows how
+much is left: older nice!nano bootloaders write only up to 0xAD000, so
+`nice_view_themes.overlay` ends the code partition there.
+
+The lion in `tools/scene_masks/` comes from
+[Heraldic Lion Rampant - Red](https://commons.wikimedia.org/wiki/File:Heraldic_Lion_Rampant_-_Red.svg)
+by Pbrks (CC0).
 
 `make editor` opens the pixel editor in the browser for drawing art and
 moving boxes. `README-upstream.md` is the module's full documentation.

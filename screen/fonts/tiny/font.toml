@@ -1,0 +1,15 @@
+# See fonts/alkhemikal/font.toml for the format of sheet.png. The letters are
+# those of the scene titles (tools/gen_scenes.py).
+
+name = "Tiny"
+author = "Martin Pražák"
+license = "MIT"
+url = "https://github.com/MartyJRE/zmk-config-corne-ta"
+
+cell = [6, 7]
+columns = 8
+baseline = 5
+line_height = 6
+base_line = 1
+space_advance = 2
+chars = "ABCDEFGHIJKLMNOPRSTUVWYZ-'"

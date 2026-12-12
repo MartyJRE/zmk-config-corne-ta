@@ -13,33 +13,40 @@
         "boards/shields/nice_view_themes/widgets/battery/assets/charging.png"
       ],
       "min": [
-        38,
-        11
+        36,
+        12
       ],
       "size": [
-        42,
-        13
+        43,
+        16
       ],
       "shot": {
         "x": 0,
-        "y": 116,
-        "w": 42,
-        "h": 13
+        "y": 142,
+        "w": 43,
+        "h": 16
       }
     },
     "keyname": {
       "folder": "boards/shields/nice_view_themes/widgets/keyname",
       "assets": [],
       "min": null,
+      "size": null,
+      "shot": null
+    },
+    "keyname_lines": {
+      "folder": "boards/shields/nice_view_themes/widgets/keyname",
+      "assets": [],
+      "min": null,
       "size": [
         68,
-        14
+        24
       ],
       "shot": {
         "x": 0,
-        "y": 143,
+        "y": 190,
         "w": 68,
-        "h": 14
+        "h": 24
       }
     },
     "layer": {
@@ -53,15 +60,22 @@
       "folder": "boards/shields/nice_view_themes/widgets/layer",
       "assets": [],
       "min": null,
+      "size": null,
+      "shot": null
+    },
+    "layer_big": {
+      "folder": "boards/shields/nice_view_themes/widgets/layer",
+      "assets": [],
+      "min": null,
       "size": [
         68,
-        14
+        32
       ],
       "shot": {
         "x": 0,
-        "y": 129,
+        "y": 158,
         "w": 68,
-        "h": 14
+        "h": 32
       }
     },
     "output": {
@@ -76,13 +90,10 @@
         24,
         15
       ],
-      "size": [
-        24,
-        15
-      ],
+      "size": null,
       "shot": {
         "x": 0,
-        "y": 50,
+        "y": 57,
         "w": 24,
         "h": 15
       }
@@ -105,6 +116,27 @@
         "h": 9
       }
     },
+    "profiles_gems": {
+      "folder": "boards/shields/nice_view_themes/widgets/profiles_gems",
+      "assets": [
+        "boards/shields/nice_view_themes/widgets/profiles_gems/assets/active.png",
+        "boards/shields/nice_view_themes/widgets/profiles_gems/assets/inactive.png"
+      ],
+      "min": [
+        67,
+        7
+      ],
+      "size": [
+        68,
+        7
+      ],
+      "shot": {
+        "x": 0,
+        "y": 12,
+        "w": 68,
+        "h": 7
+      }
+    },
     "profiles_skulls": {
       "folder": "boards/shields/nice_view_themes/widgets/profiles_skulls",
       "assets": [
@@ -119,7 +151,7 @@
       "size": null,
       "shot": {
         "x": 0,
-        "y": 12,
+        "y": 19,
         "w": 60,
         "h": 38
       }
@@ -134,15 +166,35 @@
         31,
         3
       ],
-      "size": [
-        68,
-        3
-      ],
+      "size": null,
       "shot": {
         "x": 0,
         "y": 9,
-        "w": 68,
+        "w": 31,
         "h": 3
+      }
+    },
+    "runestone": {
+      "folder": "boards/shields/nice_view_themes/widgets/runestone",
+      "assets": [
+        "boards/shields/nice_view_themes/widgets/runestone/assets/bt.png",
+        "boards/shields/nice_view_themes/widgets/runestone/assets/bt_no_signal.png",
+        "boards/shields/nice_view_themes/widgets/runestone/assets/bt_unbonded.png",
+        "boards/shields/nice_view_themes/widgets/runestone/assets/usb.png"
+      ],
+      "min": [
+        15,
+        19
+      ],
+      "size": [
+        15,
+        19
+      ],
+      "shot": {
+        "x": 0,
+        "y": 72,
+        "w": 15,
+        "h": 19
       }
     },
     "wpm_chart": {
@@ -158,7 +210,7 @@
       "size": null,
       "shot": {
         "x": 0,
-        "y": 65,
+        "y": 91,
         "w": 67,
         "h": 34
       }
@@ -176,7 +228,7 @@
       "size": null,
       "shot": {
         "x": 0,
-        "y": 99,
+        "y": 125,
         "w": 37,
         "h": 17
       }
@@ -193,9 +245,53 @@
     }
   },
   "art": [
+    "art/ainulindale.gif",
+    "art/argonath.gif",
+    "art/arrakis.gif",
+    "art/bag_end.gif",
+    "art/balrog.gif",
+    "art/barad_dur.gif",
+    "art/cintra.gif",
     "art/crystal.gif",
+    "art/cuivienen.gif",
+    "art/divider.png",
+    "art/doriath.gif",
+    "art/dragon_moon.gif",
+    "art/durin_doors.gif",
+    "art/earendil.gif",
     "art/eye.gif",
-    "art/skull_cropped.gif"
+    "art/fremen_rider.gif",
+    "art/god_emperor.gif",
+    "art/gondolin.gif",
+    "art/harrenhal.gif",
+    "art/imladris.gif",
+    "art/iron_throne.gif",
+    "art/kaer_morhen.gif",
+    "art/kings_landing.gif",
+    "art/lothlorien.gif",
+    "art/minas_tirith.gif",
+    "art/moria_halls.gif",
+    "art/nargothrond.gif",
+    "art/nazgul.gif",
+    "art/numenor.gif",
+    "art/one_ring.gif",
+    "art/sandworm.gif",
+    "art/sauron_crown.gif",
+    "art/sigil_arryn.gif",
+    "art/sigil_baratheon.gif",
+    "art/sigil_greyjoy.gif",
+    "art/sigil_lannister.gif",
+    "art/sigil_martell.gif",
+    "art/sigil_stark.gif",
+    "art/sigil_targaryen.gif",
+    "art/sigil_tully.gif",
+    "art/skull_cropped.gif",
+    "art/smaug.gif",
+    "art/thangorodrim.gif",
+    "art/the_wall.gif",
+    "art/two_trees.gif",
+    "art/weirwood.gif",
+    "art/witcher.gif"
   ],
   "fonts": {
     "alkhemikal": {
@@ -213,6 +309,22 @@
       "line_height": 16,
       "base_line": 4,
       "space_advance": 5
+    },
+    "alkhemikal_2x": {
+      "sheet": "fonts/alkhemikal_2x/sheet.png",
+      "w": 160,
+      "h": 646,
+      "name": "Alkhemikal 2x",
+      "cell": [
+        32,
+        34
+      ],
+      "columns": 5,
+      "chars": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~",
+      "baseline": 24,
+      "line_height": 32,
+      "base_line": 8,
+      "space_advance": 10
     },
     "default": {
       "sheet": "fonts/default/sheet.png",
@@ -248,7 +360,23 @@
       "base_line": 2,
       "space_advance": 8,
       "advance": 8
+    },
+    "tiny": {
+      "sheet": "fonts/tiny/sheet.png",
+      "w": 48,
+      "h": 28,
+      "name": "Tiny",
+      "cell": [
+        6,
+        7
+      ],
+      "columns": 8,
+      "chars": "ABCDEFGHIJKLMNOPRSTUVWYZ-'",
+      "baseline": 5,
+      "line_height": 6,
+      "base_line": 1,
+      "space_advance": 2
     }
   },
-  "text_font": "pixel_operator_mono"
+  "text_font": "alkhemikal"
 }

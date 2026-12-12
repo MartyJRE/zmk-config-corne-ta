@@ -20,3 +20,10 @@
         zephyr,display = &nice_view;
     };
 };
+
+/* Older nice!nano bootloaders drop the part of a UF2 file from 0xAD000 up, and
+ * the keyboard then runs with the end of its firmware missing. With this
+ * partition, a firmware that is too big does not build. */
+&code_partition {
+    reg = <0x26000 0x87000>;
+};
