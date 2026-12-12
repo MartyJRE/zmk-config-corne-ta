@@ -1,0 +1,3429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>1-bit pixel editor</title>
+<!--
+  1-bit pixel editor for the nice!view themes display. Open this file in a
+  browser. It has two views:
+
+  - Layout (the start view) places the boxes of a theme
+    (themes/<theme>.toml): what shows where on the display. File > Open
+    repo reads docs/themes.json (the themes), then the theme file, and the
+    previews and editor.json (the widgets, their images, the art files and
+    the fonts) in docs/themes/<theme>/. Theme opens another theme. Add,
+    delete, move and resize boxes, then save and run make assets. Save
+    writes the lines of the new and changed boxes and keeps all other
+    lines.
+  - Pixels draws a 1-bit image with animation frames. Open an asset from a
+    box in Layout, or any PNG or GIF from the File menu. White = lit pixel,
+    black = background. Each frame has a duration in ms.
+
+  Images: a GIF keeps each frame and its duration (in steps of 10 ms). A PNG
+  is a horizontal strip of frames, each W x H px, and does not keep the
+  durations. An image opens as frames when it is H px tall and a multiple of
+  W px wide, else as one frame at its own size. The file name sets the
+  format. In Chrome and Edge, Save writes back to the file that you opened.
+  Other browsers download the file.
+-->
+<style>
+  :root {
+    --bg: #1b1b1f;
+    --panel: #26262c;
+    --line: #44444c;
+    --fg: #dddddd;
+    --mute: #8a8a93;
+    --accent: #7aa2f7;
+    --bad: #f7768e;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--fg);
+    font: 13px/1.4 ui-monospace, Menlo, monospace;
+  }
+  body { display: flex; flex-direction: column; }
+  body.layout .px, body.pixels .lay { display: none !important; }
+  .off { display: none !important; }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 0;
+    align-items: center;
+    padding: 5px 4px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+  }
+  button {
+    background: #33333a;
+    color: var(--fg);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 3px 9px;
+    font: inherit;
+    cursor: pointer;
+  }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:disabled { opacity: 0.4; cursor: default; }
+  button.pressed:not(.items button) { background: var(--accent); border-color: var(--accent); color: #111; }
+  input[type=number], input[type=text], select {
+    background: #33333a;
+    color: var(--fg);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    font: inherit;
+    padding: 2px 4px;
+  }
+  input[type=number] { width: 56px; }
+
+  /* Menus: a title button and a list of actions with their keys. */
+  nav { display: flex; gap: 2px; }
+  .menu { position: relative; }
+  .menu > button { background: none; border-color: transparent; }
+  .menu.open > button { background: #33333a; border-color: var(--line); }
+  .items {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 10;
+    min-width: 220px;
+    padding: 4px;
+    margin-top: 2px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+  }
+  .menu.open .items { display: flex; flex-direction: column; }
+  .items button {
+    display: flex;
+    text-align: left;
+    background: none;
+    border-color: transparent;
+  }
+  .items button:hover:not(:disabled) { background: var(--accent); color: #111; }
+  .items button::before { content: ""; flex: none; width: 2ch; }
+  .items button.pressed::before { content: "\2713"; }
+  .items button kbd { margin-left: auto; padding-left: 16px; color: var(--mute); }
+  .items button:hover kbd { color: #111; }
+  .items hr { width: 100%; border: 0; border-top: 1px solid var(--line); margin: 3px 0; }
+
+  /* The menus, the view switch and each tool group have the same space on
+     both sides, with a line between them. */
+  header > nav, header > .seg, header > .group { padding: 0 12px; }
+  header > nav { padding-left: 4px; }
+  header > .seg, header > .group { border-left: 1px solid var(--line); }
+  /* Tool groups: a small label and the buttons of one kind of work. */
+  .group { display: flex; gap: 4px; align-items: center; }
+  .glabel { color: var(--mute); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; margin-right: 4px; }
+  .seg { display: flex; }
+  .seg button { border-radius: 0; }
+  .seg button:first-child { border-radius: 4px 0 0 4px; }
+  .seg button:last-child { border-radius: 0 4px 4px 0; margin-left: -1px; }
+  #zoomLevel { min-width: 56px; text-align: center; color: var(--mute); }
+  /* The status takes the rest of the row and shortens before it wraps. */
+  #status { flex: 1 1 60px; min-width: 0; text-align: right; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  main { flex: 1; display: flex; gap: 16px; padding: 12px; min-height: 0; }
+  #stage, #layoutStage {
+    flex: 1;
+    display: flex;
+    min-width: 0;
+    overflow: auto;
+    scrollbar-color: #55555e transparent;
+  }
+  /* margin: auto centers a small canvas and lets a large one scroll fully. */
+  #editor { margin: auto; flex-shrink: 0; cursor: crosshair; touch-action: none; }
+  #layoutCanvas { margin: auto; flex-shrink: 0; touch-action: none; }
+  aside { display: flex; flex-direction: column; gap: 10px; width: 400px; flex: none; overflow-y: auto; }
+  aside h2 { font-size: 12px; font-weight: normal; color: var(--mute); margin: 0; }
+  .previews { display: flex; gap: 12px; align-items: flex-start; }
+  canvas.px-art { image-rendering: pixelated; display: block; }
+
+  /* The keys of a view: one row for each key and what it does. */
+  details.keys { color: var(--mute); font-size: 12px; }
+  details.keys summary { cursor: pointer; }
+  dl.keys { display: grid; grid-template-columns: max-content 1fr; gap: 2px 10px; margin: 6px 0 0; }
+  dl.keys dt { color: var(--fg); white-space: nowrap; }
+  dl.keys dd { margin: 0; }
+  .note { color: var(--mute); font-size: 12px; }
+
+  footer {
+    display: flex;
+    gap: 8px;
+    padding: 8px;
+    background: var(--panel);
+    border-top: 1px solid var(--line);
+    overflow-x: auto;
+    flex-shrink: 0;
+  }
+  .thumb { display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--mute); cursor: pointer; white-space: nowrap; }
+  .thumb canvas { border: 2px solid transparent; }
+  .thumb.cur { color: var(--fg); }
+  .thumb.cur canvas { border-color: var(--accent); }
+
+  #layoutEmpty { margin: auto; max-width: 360px; text-align: center; color: var(--mute); }
+  #layoutEmpty p { margin: 0 0 12px; }
+  .list { display: flex; flex-direction: column; gap: 1px; }
+  .list div { padding: 1px 4px; border-radius: 3px; cursor: pointer; white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+  .list div:hover { background: #33333a; }
+  .list div.cur { background: var(--accent); color: #111; }
+  .list div.bad { color: var(--bad); }
+  .list div.cur.bad { background: var(--bad); color: #111; }
+  .list .path, .list .kind, .list .where { color: var(--mute); }
+  .list .kind { display: inline-block; width: 7ch; }
+  .list .where { float: right; }
+  .list div.cur span { color: #111; }
+  #props { display: grid; grid-template-columns: max-content 1fr; gap: 4px 8px; align-items: center; }
+  #props label { color: var(--mute); }
+  #props .xywh { display: flex; gap: 4px; }
+  #props .xywh input { width: 48px; }
+  #props .problem { grid-column: 1 / -1; color: var(--bad); }
+  #artList { display: flex; flex-direction: column; gap: 6px; }
+  #artList .asset { display: grid; grid-template-columns: 1fr auto auto; gap: 3px 6px; align-items: center; }
+  #artList .asset .file { grid-column: 1 / -1; display: flex; align-items: center; gap: 4px; color: var(--mute); }
+  #artList .asset .file .path { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #artList .asset .file .new { color: var(--accent); }
+  #artList .asset .size { color: var(--mute); }
+  #artList .asset button { padding: 2px 8px; }
+  #artList .asset.bad .size, #artList .asset.bad .name { color: var(--bad); }
+  #artList .note { color: var(--mute); }
+  #assetInfo button { margin-left: 8px; }
+
+  dialog {
+    background: var(--panel);
+    color: var(--fg);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 14px;
+  }
+  dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
+  dialog form { display: grid; grid-template-columns: max-content 1fr; gap: 8px 10px; align-items: center; }
+  dialog h3 { grid-column: 1 / -1; margin: 0; font-size: 13px; }
+  /* The first submit button is the one that Enter clicks: OK is first in the
+     markup, and the row shows it on the right. */
+  dialog .buttons { grid-column: 1 / -1; display: flex; flex-direction: row-reverse; justify-content: flex-start; gap: 6px; }
+  #shrinkDialog .wide { grid-column: 1 / -1; margin: 0; max-width: 460px; }
+  #shrinkDialog .bad { color: var(--bad); }
+  /* Room for the warning about the target in all states: a dialog that changes
+     its height centers itself again and moves the image under a crop drag. */
+  #shrinkSize { min-height: 3lh; }
+  #shrinkDialog .row { display: flex; align-items: center; gap: 6px; }
+  #shrinkRange { flex: 1; }
+  #shrinkScale { width: 64px; }
+  #shrinkTW, #shrinkTH { width: 56px; }
+  #shrinkStage { background: #000; display: flex; height: 360px; width: 460px; overflow: auto; }
+  #shrinkCanvas { margin: auto; flex-shrink: 0; }
+  #shrinkStage { cursor: crosshair; touch-action: none; user-select: none; }
+</style>
+</head>
+<body class="layout">
+<header>
+  <nav>
+    <div class="menu">
+      <button>File</button>
+      <div class="items">
+        <button class="lay" data-act="openRepo">Open repo... <kbd>Cmd+O</kbd></button>
+        <button class="lay" data-act="saveLayout">Save layout <kbd>Cmd+S</kbd></button>
+        <hr class="lay">
+        <button data-act="newImage">New image...</button>
+        <button data-act="openImage">Open image... <kbd class="px">Cmd+O</kbd></button>
+        <button class="px" data-act="save">Save image <kbd>Cmd+S</kbd></button>
+        <button class="px" data-act="saveAs">Save image as... <kbd>Shift+Cmd+S</kbd></button>
+      </div>
+    </div>
+    <div class="menu">
+      <button>Edit</button>
+      <div class="items">
+        <button data-act="undo">Undo <kbd>Cmd+Z</kbd></button>
+        <button data-act="redo">Redo <kbd>Shift+Cmd+Z</kbd></button>
+        <hr>
+        <button class="lay" data-act="addBox">Add box... <kbd>A</kbd></button>
+        <button class="lay" data-act="deleteBox">Delete box <kbd>Delete</kbd></button>
+        <button class="lay" data-act="openArt">Edit the art of the box <kbd>Enter</kbd></button>
+        <button class="lay" data-act="newArt">New art...</button>
+        <button class="px" data-act="cut">Cut <kbd>Cmd+X</kbd></button>
+        <button class="px" data-act="copy">Copy <kbd>Cmd+C</kbd></button>
+        <button class="px" data-act="paste">Paste <kbd>Cmd+V</kbd></button>
+        <button class="px" data-act="selectAll">Select all <kbd>Cmd+A</kbd></button>
+        <button class="px" data-act="endSel">Deselect <kbd>Esc</kbd></button>
+        <button class="px" data-act="canvasSize">Canvas size...</button>
+        <button class="px" data-act="shrinkImage">Shrink and crop...</button>
+        <button class="px" data-act="cropToSel">Crop to selection</button>
+      </div>
+    </div>
+    <div class="menu">
+      <button>View</button>
+      <div class="items">
+        <button data-act="layoutView">Layout <kbd>L</kbd></button>
+        <button data-act="pixelView">Pixels <kbd>L</kbd></button>
+        <hr>
+        <button class="lay" data-act="central">Central half <kbd>C</kbd></button>
+        <button class="lay" data-act="peripheral">Peripheral half <kbd>P</kbd></button>
+        <button class="px" data-act="zoomIn">Zoom in <kbd>+</kbd></button>
+        <button class="px" data-act="zoomOut">Zoom out <kbd>-</kbd></button>
+        <button class="px" data-act="zoomFit">Fit to window <kbd>0</kbd></button>
+        <button data-act="grid">Grid <kbd>G</kbd></button>
+        <button class="px" data-act="onion">Onion skin <kbd>O</kbd></button>
+      </div>
+    </div>
+  </nav>
+  <div class="seg">
+    <button data-act="layoutView" title="Place the boxes of the display (L)">Layout</button>
+    <button data-act="pixelView" title="Draw the pixels of an image (L)">Pixels</button>
+  </div>
+
+  <div class="group lay">
+    <span class="glabel">Theme</span>
+    <select id="themeSel" title="The theme to open: a file of themes/" disabled></select>
+  </div>
+  <div class="group lay">
+    <span class="glabel">Half</span>
+    <button data-act="central" title="The layout of the central half (C)">Central</button>
+    <button data-act="peripheral" title="The layout of the peripheral half (P)">Peripheral</button>
+  </div>
+  <div class="group lay">
+    <span class="glabel">Box</span>
+    <button data-act="addBox" title="Add a widget, image or text (A)">Add</button>
+    <button data-act="deleteBox" title="Delete the selected box (Delete)">Delete</button>
+    <button data-act="openArt" title="Edit the art of the selected box (Enter)">Edit art</button>
+  </div>
+
+  <div class="group px">
+    <span class="glabel">Draw</span>
+    <button data-act="pen" title="Pen (B)">Pen</button>
+    <button data-act="eraser" title="Eraser (E)">Eraser</button>
+    <button data-act="select" title="Select and move (S)">Select</button>
+  </div>
+  <div class="group px">
+    <span class="glabel">Frame</span>
+    <button data-act="dup" title="Copy the frame (N)">+ Copy</button>
+    <button data-act="blank" title="Add a blank frame">+ Blank</button>
+    <button data-act="frameLeft" title="Move the frame left (Shift+Left)">&lt;</button>
+    <button data-act="frameRight" title="Move the frame right (Shift+Right)">&gt;</button>
+    <button data-act="deleteFrame" title="Delete the frame">Delete</button>
+  </div>
+  <div class="group px">
+    <span class="glabel">Zoom</span>
+    <button data-act="zoomOut" title="Zoom out (-)">-</button>
+    <span id="zoomLevel"></span>
+    <button data-act="zoomIn" title="Zoom in (+)">+</button>
+    <button data-act="zoomFit" title="Fit the canvas to the window (0)">Fit</button>
+  </div>
+  <span id="status"></span>
+  <input id="fileInput" type="file" accept="image/png,image/gif" hidden>
+  <input id="dirInput" type="file" webkitdirectory hidden>
+</header>
+
+<main id="layoutMain" class="lay">
+  <div id="layoutStage">
+    <canvas id="layoutCanvas" class="px-art"></canvas>
+    <div id="layoutEmpty">
+      <p>Open the nice-view-themes folder to place the boxes of the display and edit their art.</p>
+      <button data-act="openRepo">Open repo</button>
+      <button data-act="newImage">Edit an image</button>
+    </div>
+  </div>
+  <aside>
+    <h2>Boxes</h2>
+    <div id="boxList" class="list"></div>
+    <h2>Selected box</h2>
+    <div id="props"></div>
+    <h2 id="assetsTitle">Assets</h2>
+    <div id="artList"></div>
+    <details class="keys" open>
+      <summary>Keys</summary>
+      <dl class="keys">
+        <dt>Drag</dt><dd>move a box</dd>
+        <dt>Drag an edge</dt><dd>resize a box</dd>
+        <dt>Arrows</dt><dd>move 1 px (Shift: 8 px)</dd>
+        <dt>Alt+Arrows</dt><dd>resize 1 px (Shift: 8 px)</dd>
+        <dt>Double-click, Enter</dt><dd>edit the art</dd>
+        <dt>A, Delete</dt><dd>add, delete a box</dd>
+        <dt>Tab, Esc</dt><dd>next box, no box</dd>
+        <dt>C, P</dt><dd>central, peripheral</dd>
+        <dt>G, L</dt><dd>grid, pixels</dd>
+      </dl>
+    </details>
+    <p class="note">A red box is off the screen, overlaps a box or is too small. A box with a hatch
+      shows its preview after you save and run <kbd>make assets</kbd>. Save writes
+      the theme file (<kbd>themes/&lt;theme&gt;.toml</kbd>) and the new art files.</p>
+  </aside>
+</main>
+
+<main id="pixelMain" class="px">
+  <div id="stage"><canvas id="editor"></canvas></div>
+  <aside>
+    <div id="assetInfo"></div>
+    <h2>Preview (1x and 2x)</h2>
+    <div class="previews">
+      <canvas id="prev1" class="px-art" width="68" height="126"></canvas>
+      <canvas id="prev2" class="px-art" width="68" height="126" style="width:136px;height:252px"></canvas>
+    </div>
+    <div>
+      <button data-act="play" title="Play the animation in the preview (Space)">Play</button>
+      <label title="How long the selected frame stays on the display. Only a .gif keeps the frames and their durations."><input id="ms" type="number" min="10" max="65530" step="10" value="100"> ms</label>
+    </div>
+    <details class="keys" open>
+      <summary>Keys</summary>
+      <dl class="keys">
+        <dt>Left drag</dt><dd>draw with the tool</dd>
+        <dt>Right drag</dt><dd>use the other tool</dd>
+        <dt>B, E, S</dt><dd>pen, eraser, select</dd>
+        <dt>Arrows</dt><dd>move the selection (Shift: 8 px)</dd>
+        <dt>Cmd+A, Esc, Delete</dt><dd>select all, deselect, clear</dd>
+        <dt>Cmd+C, X, V</dt><dd>copy, cut, paste (an image from another app too)</dd>
+        <dt>Left, Right</dt><dd>frame (Shift: move it)</dd>
+        <dt>N, Space, O</dt><dd>copy frame, play, onion</dd>
+        <dt>Cmd+wheel, +, -, 0</dt><dd>zoom, fit</dd>
+        <dt>G, L</dt><dd>grid, layout</dd>
+      </dl>
+    </details>
+    <p class="note">An image with more than one frame saves as a <kbd>.gif</kbd>. A PNG is one frame. A font sheet that you open
+      from a box shows its cells, the baseline and the character of each cell.</p>
+  </aside>
+</main>
+
+<footer id="frames" class="px"></footer>
+
+<dialog id="sizeDialog">
+  <form method="dialog">
+    <h3 id="sizeTitle"></h3>
+    <label for="sizeW">Width</label><input id="sizeW" type="number" min="1" max="512">
+    <label for="sizeH">Height</label><input id="sizeH" type="number" min="1" max="512">
+    <div class="buttons"><button value="ok">OK</button><button value="cancel" formnovalidate>Cancel</button></div>
+  </form>
+</dialog>
+
+<dialog id="addDialog">
+  <form method="dialog">
+    <h3>Add a box</h3>
+    <label for="addKind">Kind</label>
+    <select id="addKind"><option value="widget">widget</option><option value="text">text</option></select>
+    <label for="addName">Name</label>
+    <span><select id="addName"></select><input id="addText" type="text" value="TXT"></span>
+    <label for="addFile" class="fileRow">File</label>
+    <select id="addFile" class="fileRow"></select>
+    <label for="addFont" class="fontRow">Font</label>
+    <select id="addFont" class="fontRow"></select>
+    <div class="buttons"><button value="ok">Add</button><button value="cancel" formnovalidate>Cancel</button></div>
+  </form>
+</dialog>
+
+<dialog id="artDialog">
+  <form method="dialog">
+    <h3>New art</h3>
+    <label for="artFrom">From</label>
+    <select id="artFrom"><option value="file">a file (PNG or GIF)</option><option value="blank">a blank image</option></select>
+    <label class="fromFile">File</label>
+    <span class="fromFile"><button type="button" id="artPick">Choose...</button> <span id="artFile" class="note">no file</span></span>
+    <label for="artName">Name</label>
+    <input id="artName" type="text" pattern="[a-z][a-z0-9_]*" required title="a-z, 0-9 and _: it is part of a C name">
+    <label for="artW" class="fromBlank">Width</label><input id="artW" class="fromBlank" type="number" min="1" max="512" value="68">
+    <label for="artH" class="fromBlank">Height</label><input id="artH" class="fromBlank" type="number" min="1" max="512" value="34">
+    <div class="buttons"><button value="ok">Create</button><button value="cancel" formnovalidate>Cancel</button></div>
+  </form>
+</dialog>
+
+<dialog id="shrinkDialog">
+  <form method="dialog">
+    <h3 id="shrinkTitle"></h3>
+    <label for="shrinkScale">Shrink</label>
+    <span class="row"><input id="shrinkRange" type="range" min="1" max="16" step="0.05" aria-label="Shrink">
+      <input id="shrinkScale" type="number" min="1" max="16" step="0.05"> <button type="button" id="shrinkFit">Fit</button></span>
+    <label for="shrinkTW">Target</label>
+    <span class="row"><input id="shrinkTW" type="number" min="1" max="512" aria-label="Target width"> x
+      <input id="shrinkTH" type="number" min="1" max="512" aria-label="Target height">
+      <span class="note">px: Fit and Shift+drag use it</span></span>
+    <label for="shrinkInk">Ink</label>
+    <span><input id="shrinkInk" type="number" min="0" max="100" step="5" value="40"> <span class="note">% of a cell that must be lit</span></span>
+    <label for="shrinkTrim">Border</label>
+    <label><input id="shrinkTrim" type="checkbox"> remove the empty border</label>
+    <label for="shrinkFrame" class="shrinkFrames">Frame</label>
+    <span class="row shrinkFrames"><input id="shrinkFrame" type="range" min="0" value="0"> <span id="shrinkFrameNo" class="note"></span></span>
+    <label for="shrinkMs" class="shrinkMany">Frame ms</label>
+    <input id="shrinkMs" class="shrinkMany" type="number" min="10" max="65530" value="100">
+    <label for="shrinkZoomIn">Zoom</label>
+    <span class="row"><button type="button" id="shrinkZoomOut" title="Zoom out (-)">-</button>
+      <button type="button" id="shrinkZoomIn" title="Zoom in (+)">+</button>
+      <button type="button" id="shrinkZoomAll" title="Show the whole image (0)">Show all</button>
+      <span id="shrinkZoomNo" class="note"></span></span>
+    <div id="shrinkStage" class="wide"><canvas id="shrinkCanvas"></canvas></div>
+    <p class="note wide">Drag to crop, also from outside the image. Shift keeps the shape of the target.
+      Drag in the crop to move it. Cmd+wheel zooms at the pointer.
+      <button type="button" id="shrinkWhole">Whole image</button></p>
+    <p id="shrinkSize" class="note wide"></p>
+    <div class="buttons"><button value="ok" id="shrinkOk">OK</button><button value="cancel" formnovalidate>Cancel</button></div>
+  </form>
+</dialog>
+
+<input id="pickInput" type="file" accept=".png,.gif,image/png,image/gif" multiple hidden>
+
+<script>
+let W = 68, H = 126;            // the canvas size, from New, Canvas size or the opened image
+const LIT = [230, 230, 230];   // a lit pixel shows light, as on a memory LCD
+const DARK = [15, 15, 15];
+const ONION = [52, 78, 112];
+const PNG_TYPE = { description: "PNG image", accept: { "image/png": [".png"] } };
+const GIF_TYPE = { description: "GIF animation", accept: { "image/gif": [".gif"] } };
+const OPEN_TYPE = { description: "PNG or GIF", accept: { "image/png": [".png"], "image/gif": [".gif"] } };
+const FRAME_MS = 100;          // the duration of a new frame; browsers show a 0 ms GIF frame this long
+const UNDO_LIMIT = 200;
+
+const state = {
+  frames: [new Uint8Array(W * H)],
+  durations: [FRAME_MS], // ms, one for each frame
+  cur: 0,
+  tool: "pen",       // pen, eraser or select
+  sel: null,         // {x, y, w, h}; also base and float after the first move
+  drag: null,        // a select-tool drag: {move, start or last}
+  onion: true,
+  grid: true,
+  undo: [],
+  redo: [],
+  fileHandle: null,
+  fileName: "untitled.png",
+  asset: null,       // {path} (a repo path) when the image is an asset file that Layout opened
+  dirty: false,
+  scale: 4,
+  zoom: null,        // null = fit to the window, else a fixed scale
+  hover: null,
+  stroke: null,
+  playTimer: null,
+  playFrame: 0,
+};
+
+const $ = (id) => document.getElementById(id);
+const editor = $("editor");
+const ectx = editor.getContext("2d");
+const buffer = document.createElement("canvas");
+buffer.width = W;
+buffer.height = H;
+const bctx = buffer.getContext("2d");
+
+// --- Rendering -------------------------------------------------------------
+
+function paint(ctx, frame, under) {
+  const img = ctx.createImageData(W, H);
+  for (let i = 0; i < W * H; i++) {
+    const c = frame[i] ? LIT : under && under[i] ? ONION : DARK;
+    img.data.set(c, i * 4);
+    img.data[i * 4 + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+function onionFrame() {
+  const n = state.frames.length;
+  return state.onion && n > 1 ? state.frames[(state.cur - 1 + n) % n] : null;
+}
+
+function renderEditor() {
+  const s = state.scale;
+  paint(bctx, state.frames[state.cur], onionFrame());
+  ectx.imageSmoothingEnabled = false;
+  ectx.drawImage(buffer, 0, 0, W * s, H * s);
+  const font = state.grid ? glyphGrid() : null;
+  if (state.grid && s >= 4) drawGrid(ectx, W, H, s, !font);
+  // The glyph grid shows at each zoom, so you can find a glyph from far out.
+  if (font && s >= 2) drawGlyphGrid(font, s);
+  if (state.sel) {
+    const { x, y, w, h } = state.sel;
+    ectx.lineWidth = 1;
+    ectx.setLineDash([4, 4]);
+    ectx.strokeStyle = "#000";
+    ectx.strokeRect(x * s + 0.5, y * s + 0.5, w * s - 1, h * s - 1);
+    ectx.lineDashOffset = 4;
+    ectx.strokeStyle = "#7aa2f7";
+    ectx.strokeRect(x * s + 0.5, y * s + 0.5, w * s - 1, h * s - 1);
+    ectx.setLineDash([]);
+    ectx.lineDashOffset = 0;
+  }
+  if (state.hover) {
+    ectx.strokeStyle = "#7aa2f7";
+    ectx.strokeRect(state.hover.x * s + 0.5, state.hover.y * s + 0.5, s - 1, s - 1);
+  }
+}
+
+// The font of the open image, if it is a font sheet that Layout opened, at
+// the size that its font.toml gives. Else null.
+// The pixel grid of a w x h image drawn at s canvas px for each px. The
+// center lines help with symmetric art and with boxes that you center.
+function drawGrid(ctx, w, h, s, center) {
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = "rgba(255,255,255,0.07)";
+  ctx.beginPath();
+  for (let x = 1; x < w; x++) { ctx.moveTo(x * s + 0.5, 0); ctx.lineTo(x * s + 0.5, h * s); }
+  for (let y = 1; y < h; y++) { ctx.moveTo(0, y * s + 0.5); ctx.lineTo(w * s, y * s + 0.5); }
+  ctx.stroke();
+  if (!center) return;
+  ctx.strokeStyle = "rgba(122,162,247,0.35)";
+  ctx.beginPath();
+  ctx.moveTo((w / 2) * s + 0.5, 0); ctx.lineTo((w / 2) * s + 0.5, h * s);
+  ctx.moveTo(0, (h / 2) * s + 0.5); ctx.lineTo(w * s, (h / 2) * s + 0.5);
+  ctx.stroke();
+}
+
+function glyphGrid() {
+  const folder = state.asset && sheetFont(state.asset.path);
+  const font = folder && layout.index.fonts[folder];
+  if (!font) return null;
+  const [cw, ch] = font.cell;
+  return W === font.columns * cw && H === Math.ceil([...font.chars].length / font.columns) * ch ? font : null;
+}
+
+// The cells of the font, the baseline of each cell, and the character of
+// each cell at its top left.
+function drawGlyphGrid(font, s) {
+  const [cw, ch] = font.cell;
+  ectx.lineWidth = 1;
+  ectx.strokeStyle = "rgba(122,162,247,0.7)";
+  ectx.beginPath();
+  for (let x = cw; x < W; x += cw) { ectx.moveTo(x * s + 0.5, 0); ectx.lineTo(x * s + 0.5, H * s); }
+  for (let y = ch; y < H; y += ch) { ectx.moveTo(0, y * s + 0.5); ectx.lineTo(W * s, y * s + 0.5); }
+  ectx.stroke();
+  ectx.strokeStyle = "rgba(247,118,142,0.45)";
+  ectx.beginPath();
+  for (let y = 0; y < H; y += ch) { ectx.moveTo(0, (y + font.baseline) * s + 0.5); ectx.lineTo(W * s, (y + font.baseline) * s + 0.5); }
+  ectx.stroke();
+  const size = Math.min(14, Math.max(9, s * 2));
+  ectx.font = `${size}px ui-monospace, Menlo, monospace`;
+  ectx.fillStyle = "rgba(122,162,247,0.9)";
+  [...font.chars].forEach((c, k) => {
+    ectx.fillText(c, (k % font.columns) * cw * s + 2, Math.floor(k / font.columns) * ch * s + size);
+  });
+}
+
+// The character of the cell under the pointer, in the glyph grid.
+function glyphAt(c) {
+  const font = glyphGrid();
+  if (!font || !c) return null;
+  const [cw, ch] = font.cell;
+  return [...font.chars][Math.floor(c.y / ch) * font.columns + Math.floor(c.x / cw)] ?? null;
+}
+
+function renderPreview(frame) {
+  paint($("prev1").getContext("2d"), frame, null);
+  paint($("prev2").getContext("2d"), frame, null);
+}
+
+// Thumbnails are at least about 60 px tall, in whole steps of the canvas
+// size. A canvas taller than 126 px, as a font sheet, shows 126 px tall.
+function thumbScale() {
+  return H > 126 ? 126 / H : Math.min(8, Math.floor(126 / H));
+}
+
+function rebuildThumbs() {
+  const strip = $("frames");
+  strip.replaceChildren();
+  state.frames.forEach((frame, k) => {
+    const box = document.createElement("div");
+    box.className = "thumb" + (k === state.cur ? " cur" : "");
+    const c = document.createElement("canvas");
+    c.className = "px-art";
+    c.width = W;
+    c.height = H;
+    c.style.width = `${W * thumbScale()}px`;
+    c.style.height = `${H * thumbScale()}px`;
+    paint(c.getContext("2d"), frame, null);
+    const label = document.createElement("span");
+    label.textContent = `${k + 1}: ${state.durations[k]} ms`;
+    box.append(c, label);
+    box.addEventListener("click", () => selectFrame(k));
+    strip.append(box);
+  });
+}
+
+function refreshCurrentThumb() {
+  const c = $("frames").children[state.cur]?.querySelector("canvas");
+  if (c) paint(c.getContext("2d"), state.frames[state.cur], null);
+}
+
+function updateChrome() {
+  const n = state.frames.length;
+  refreshActions();
+  document.querySelector('[data-act="play"]').textContent = state.playTimer !== null ? "Stop" : "Play";
+  if (document.activeElement !== $("ms")) $("ms").value = state.durations[state.cur];
+  $("zoomLevel").textContent = `${state.scale}x${state.zoom === null ? " fit" : ""}`;
+  renderAssetInfo();
+  if (view === "layout") return;
+  const glyph = glyphAt(state.hover);
+  const where = state.hover ? `x ${state.hover.x} y ${state.hover.y}${glyph ? ` glyph ${glyph}` : ""}   ` : "";
+  const sel = state.sel ? `sel ${state.sel.w}x${state.sel.h} at ${state.sel.x},${state.sel.y}   ` : "";
+  $("status").textContent = `${where}${sel}frame ${state.cur + 1}/${n}   ${state.fileName}${state.dirty ? " *" : ""}`;
+  document.title = `${state.dirty ? "* " : ""}${state.fileName} - 1-bit pixel editor`;
+}
+
+function renderAll() {
+  renderEditor();
+  if (state.playTimer === null) renderPreview(state.frames[state.cur]);
+  updateChrome();
+}
+
+// --- Zoom ------------------------------------------------------------------
+
+const ZOOMS = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24, 32];
+
+function fitScale() {
+  const stage = $("stage");
+  return Math.max(1, Math.floor(Math.min(stage.clientWidth / W, stage.clientHeight / H)));
+}
+
+function fit() {
+  const s = state.zoom ?? fitScale();
+  if (s !== state.scale || editor.width !== W * s) {
+    state.scale = s;
+    editor.width = W * s;
+    editor.height = H * s;
+  }
+  renderEditor();
+  updateChrome();
+}
+
+// Keep the art pixel under `anchor` (a client point) in the same place.
+// Without an anchor, keep the center of the stage in place.
+function setZoom(zoom, anchor) {
+  const stage = $("stage");
+  const sr = stage.getBoundingClientRect();
+  const a = anchor ?? { x: sr.left + sr.width / 2, y: sr.top + sr.height / 2 };
+  const r = editor.getBoundingClientRect();
+  const fx = (a.x - r.left) / state.scale;
+  const fy = (a.y - r.top) / state.scale;
+  state.zoom = zoom;
+  fit();
+  const r2 = editor.getBoundingClientRect();
+  stage.scrollLeft += r2.left + fx * state.scale - a.x;
+  stage.scrollTop += r2.top + fy * state.scale - a.y;
+}
+
+function zoomStep(dir, anchor) {
+  const s = state.scale;
+  const next = dir > 0 ? ZOOMS.find((z) => z > s) : ZOOMS.findLast((z) => z < s);
+  if (next) setZoom(next, anchor);
+}
+
+function zoomFit() {
+  state.zoom = null;
+  fit();
+}
+
+// Ctrl or Cmd with the wheel zooms. A trackpad pinch sends the same events.
+let wheelSum = 0;
+$("stage").addEventListener("wheel", (e) => {
+  if (!e.ctrlKey && !e.metaKey) return;
+  e.preventDefault();
+  wheelSum += e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
+  if (Math.abs(wheelSum) < 40) return;
+  zoomStep(wheelSum < 0 ? 1 : -1, { x: e.clientX, y: e.clientY });
+  wheelSum = 0;
+}, { passive: false });
+
+// --- Edit history ----------------------------------------------------------
+
+function snapshot() {
+  return { frames: state.frames.map((f) => f.slice()), durations: state.durations.slice(), cur: state.cur, w: W, h: H };
+}
+
+function pushUndo() {
+  state.undo.push(snapshot());
+  if (state.undo.length > UNDO_LIMIT) state.undo.shift();
+  state.redo = [];
+}
+
+function restore(snap) {
+  state.frames = snap.frames;
+  state.durations = snap.durations;
+  state.cur = snap.cur;
+  state.dirty = true;
+  if (snap.w !== W || snap.h !== H) setSize(snap.w, snap.h);
+  rebuildThumbs();
+  renderAll();
+}
+
+function undo() {
+  if (!state.undo.length) return;
+  state.sel = null;
+  state.redo.push(snapshot());
+  restore(state.undo.pop());
+}
+
+function redo() {
+  if (!state.redo.length) return;
+  state.sel = null;
+  state.undo.push(snapshot());
+  restore(state.redo.pop());
+}
+
+// --- Drawing ---------------------------------------------------------------
+
+function cellAt(e) {
+  const r = editor.getBoundingClientRect();
+  return {
+    x: Math.floor((e.clientX - r.left) / state.scale),
+    y: Math.floor((e.clientY - r.top) / state.scale),
+  };
+}
+
+function plot(x, y) {
+  if (x < 0 || y < 0 || x >= W || y >= H) return;
+  const frame = state.frames[state.cur];
+  const i = y * W + x;
+  if (frame[i] !== state.stroke.value) {
+    frame[i] = state.stroke.value;
+    state.stroke.changed = true;
+  }
+}
+
+// Bresenham line, so a fast drag leaves no gaps.
+function line(a, b) {
+  let { x, y } = a;
+  const dx = Math.abs(b.x - x), dy = -Math.abs(b.y - y);
+  const sx = x < b.x ? 1 : -1, sy = y < b.y ? 1 : -1;
+  let err = dx + dy;
+  for (;;) {
+    plot(x, y);
+    if (x === b.x && y === b.y) return;
+    const e2 = 2 * err;
+    if (e2 >= dy) { err += dy; x += sx; }
+    if (e2 <= dx) { err += dx; y += sy; }
+  }
+}
+
+// --- Selection -------------------------------------------------------------
+
+function inSel(c) {
+  const r = state.sel;
+  return r !== null && c.x >= r.x && c.y >= r.y && c.x < r.x + r.w && c.y < r.y + r.h;
+}
+
+function rectFrom(a, b) {
+  const clamp = (v, max) => Math.min(max - 1, Math.max(0, v));
+  const x1 = clamp(Math.min(a.x, b.x), W), x2 = clamp(Math.max(a.x, b.x), W);
+  const y1 = clamp(Math.min(a.y, b.y), H), y2 = clamp(Math.max(a.y, b.y), H);
+  return { x: x1, y: y1, w: x2 - x1 + 1, h: y2 - y1 + 1 };
+}
+
+// The first move lifts the pixels: `float` holds them and `base` is the frame
+// with background where they were. Each move draws the frame again from both,
+// so the frame always shows the result, and pixels moved off the canvas come
+// back while the selection is active. One selection is one undo step.
+function lift() {
+  const r = state.sel;
+  if (r.float) return;
+  pushUndo();
+  const frame = state.frames[state.cur];
+  r.float = new Uint8Array(r.w * r.h);
+  r.base = frame.slice();
+  for (let j = 0; j < r.h; j++) {
+    for (let i = 0; i < r.w; i++) {
+      const k = (r.y + j) * W + r.x + i;
+      r.float[j * r.w + i] = frame[k];
+      r.base[k] = 0;
+    }
+  }
+}
+
+function moveSel(dx, dy) {
+  if (!state.sel || (!dx && !dy)) return;
+  lift();
+  const r = state.sel;
+  r.x += dx;
+  r.y += dy;
+  drawFloat();
+}
+
+// The frame from the base and the lifted pixels at their place.
+function drawFloat() {
+  const r = state.sel;
+  const frame = state.frames[state.cur];
+  frame.set(r.base);
+  for (let j = 0; j < r.h; j++) {
+    for (let i = 0; i < r.w; i++) {
+      const x = r.x + i, y = r.y + j;
+      if (x >= 0 && y >= 0 && x < W && y < H) frame[y * W + x] = r.float[j * r.w + i];
+    }
+  }
+  state.dirty = true;
+  refreshCurrentThumb();
+  renderAll();
+}
+
+function clearSel() {
+  const r = state.sel;
+  if (!r) return;
+  pushUndo();
+  const frame = state.frames[state.cur];
+  for (let y = Math.max(0, r.y); y < Math.min(H, r.y + r.h); y++) {
+    for (let x = Math.max(0, r.x); x < Math.min(W, r.x + r.w); x++) frame[y * W + x] = 0;
+  }
+  state.sel = null;
+  state.dirty = true;
+  refreshCurrentThumb();
+  renderAll();
+}
+
+function selectAll() {
+  state.tool = "select";
+  state.sel = { x: 0, y: 0, w: W, h: H };
+  renderAll();
+}
+
+function endSel() {
+  state.sel = null;
+  renderAll();
+}
+
+// The clipboard of Pixels: {x, y, w, h, bits}. Copy also puts a PNG on the
+// clipboard of the system, and Paste takes an image from another app.
+let clip = null;
+
+// The selection, or the whole frame with no selection.
+function copySel() {
+  const r = state.sel ?? { x: 0, y: 0, w: W, h: H };
+  let bits = r.float?.slice();
+  if (!bits) {
+    bits = new Uint8Array(r.w * r.h);
+    const frame = state.frames[state.cur];
+    for (let j = 0; j < r.h; j++) {
+      for (let i = 0; i < r.w; i++) bits[j * r.w + i] = frame[(r.y + j) * W + r.x + i];
+    }
+  }
+  clip = { x: r.x, y: r.y, w: r.w, h: r.h, bits };
+  navigator.clipboard?.write?.([new ClipboardItem({ "image/png": pngBlob(bits, r.w, r.h) })]).catch(() => {});
+}
+
+function cutSel() {
+  copySel();
+  if (state.sel) return clearSel();
+  pushUndo();
+  state.frames[state.cur].fill(0);
+  state.dirty = true;
+  refreshCurrentThumb();
+  renderAll();
+}
+
+// Paste as a selection that the arrows and a drag move. An image larger
+// than the canvas can make the canvas larger.
+function pasteClip(c) {
+  if (!c) return;
+  if (state.playTimer !== null) stopPlay();
+  if ((c.w > W || c.h > H) && confirm(`The image is ${c.w} x ${c.h} px, larger than the ${W} x ${H} px canvas. Make the canvas larger?`)) {
+    resizeCanvas(Math.max(W, c.w), Math.max(H, c.h));
+  }
+  setTool("select");
+  pushUndo();
+  const x = Math.max(0, Math.min(c.x, W - c.w)), y = Math.max(0, Math.min(c.y, H - c.h));
+  state.sel = { x, y, w: c.w, h: c.h, float: c.bits.slice(), base: state.frames[state.cur].slice() };
+  drawFloat();
+}
+
+// An image from the clipboard of the system: {x, y, w, h, bits}. The copy of
+// Pixels keeps its place.
+async function clipFromImage(blob) {
+  const bitmap = await createImageBitmap(blob);
+  const bits = imageFrame(bitmap);
+  const c = { x: 0, y: 0, w: bitmap.width, h: bitmap.height, bits };
+  const ours = clip && clip.w === c.w && clip.h === c.h && clip.bits.every((v, i) => v === bits[i]);
+  return ours ? clip : c;
+}
+
+async function pasteMenu() {
+  try {
+    for (const item of await navigator.clipboard.read()) {
+      const type = item.types.find((t) => t.startsWith("image/"));
+      if (type) return pasteClip(await clipFromImage(await item.getType(type)));
+    }
+  } catch {
+    // No access to the clipboard of the system: paste the copy of Pixels.
+  }
+  pasteClip(clip);
+}
+
+const isField = (el) => ["INPUT", "SELECT", "TEXTAREA"].includes(el?.tagName);
+
+document.addEventListener("copy", (e) => {
+  if (view !== "pixels" || isField(e.target)) return;
+  e.preventDefault();
+  copySel();
+});
+document.addEventListener("cut", (e) => {
+  if (view !== "pixels" || isField(e.target)) return;
+  e.preventDefault();
+  cutSel();
+});
+document.addEventListener("paste", async (e) => {
+  if (view !== "pixels" || isField(e.target)) return;
+  e.preventDefault();
+  const file = [...(e.clipboardData?.items ?? [])].find((i) => i.type.startsWith("image/"))?.getAsFile();
+  pasteClip(file ? await clipFromImage(file) : clip);
+});
+
+editor.addEventListener("contextmenu", (e) => e.preventDefault());
+
+editor.addEventListener("pointerdown", (e) => {
+  if (e.button !== 0 && e.button !== 2) return;
+  e.preventDefault();
+  editor.setPointerCapture(e.pointerId);
+  const cell = cellAt(e);
+  if (state.tool === "select") {
+    if (e.button !== 0) return;
+    if (inSel(cell)) state.drag = { move: true, last: cell };
+    else {
+      state.sel = null;
+      state.drag = { move: false, start: cell };
+    }
+    renderAll();
+    return;
+  }
+  state.sel = null;
+  pushUndo();
+  const value = state.tool === "pen" ? 1 : 0;
+  state.stroke = { value: e.button === 2 ? 1 - value : value, last: cell, changed: false };
+  plot(cell.x, cell.y);
+  renderEditor();
+  refreshCurrentThumb();
+});
+
+editor.addEventListener("pointermove", (e) => {
+  const cell = cellAt(e);
+  const inside = cell.x >= 0 && cell.y >= 0 && cell.x < W && cell.y < H;
+  state.hover = inside ? cell : null;
+  if (state.drag?.move) {
+    moveSel(cell.x - state.drag.last.x, cell.y - state.drag.last.y);
+    state.drag.last = cell;
+  } else if (state.drag) {
+    state.sel = rectFrom(state.drag.start, cell);
+  }
+  const moving = state.tool === "select" && (state.drag?.move || inSel(cell));
+  editor.style.cursor = moving ? "move" : "crosshair";
+  if (state.stroke) {
+    line(state.stroke.last, cell);
+    state.stroke.last = cell;
+    refreshCurrentThumb();
+    if (state.playTimer === null) renderPreview(state.frames[state.cur]);
+  }
+  renderEditor();
+  updateChrome();
+});
+
+function endStroke() {
+  if (state.drag) {
+    state.drag = null;
+    renderAll();
+    return;
+  }
+  if (!state.stroke) return;
+  if (state.stroke.changed) state.dirty = true;
+  else state.undo.pop();
+  state.stroke = null;
+  renderAll();
+}
+
+editor.addEventListener("pointerup", endStroke);
+editor.addEventListener("pointercancel", endStroke);
+editor.addEventListener("pointerleave", () => {
+  state.hover = null;
+  renderEditor();
+  updateChrome();
+});
+
+// --- Frames ----------------------------------------------------------------
+
+function selectFrame(k) {
+  if (k < 0 || k >= state.frames.length || k === state.cur) return;
+  state.sel = null;
+  state.cur = k;
+  rebuildThumbs();
+  renderAll();
+  $("frames").children[k]?.scrollIntoView({ inline: "nearest", block: "nearest" });
+}
+
+function changeFrames(fn) {
+  state.sel = null;
+  pushUndo();
+  fn();
+  state.dirty = true;
+  rebuildThumbs();
+  renderAll();
+}
+
+function addFrame(copy) {
+  changeFrames(() => {
+    const frame = copy ? state.frames[state.cur].slice() : new Uint8Array(W * H);
+    state.frames.splice(state.cur + 1, 0, frame);
+    state.durations.splice(state.cur + 1, 0, state.durations[state.cur]);
+    state.cur += 1;
+  });
+}
+
+function deleteFrame() {
+  if (state.frames.length === 1) return;
+  changeFrames(() => {
+    state.frames.splice(state.cur, 1);
+    state.durations.splice(state.cur, 1);
+    state.cur = Math.min(state.cur, state.frames.length - 1);
+  });
+}
+
+function moveFrame(d) {
+  const to = state.cur + d;
+  if (to < 0 || to >= state.frames.length) return;
+  changeFrames(() => {
+    for (const f of [state.frames, state.durations]) [f[state.cur], f[to]] = [f[to], f[state.cur]];
+    state.cur = to;
+  });
+}
+
+// --- Playback --------------------------------------------------------------
+
+function stopPlay() {
+  clearTimeout(state.playTimer);
+  state.playTimer = null;
+  renderAll();
+}
+
+// Each frame stays for its own duration, as on the display.
+function startPlay() {
+  state.playFrame = state.cur;
+  const next = () => {
+    state.playTimer = setTimeout(() => {
+      state.playFrame = (state.playFrame + 1) % state.frames.length;
+      renderPreview(state.frames[state.playFrame]);
+      next();
+    }, state.durations[state.playFrame]);
+  };
+  next();
+  updateChrome();
+}
+
+function togglePlay() {
+  if (state.playTimer !== null) stopPlay();
+  else startPlay();
+}
+
+$("ms").addEventListener("change", () => {
+  const ms = Math.round(Number($("ms").value) / 10) * 10;
+  if (ms >= 10 && ms <= 65530 && ms !== state.durations[state.cur]) {
+    pushUndo();
+    state.durations[state.cur] = ms;
+    state.dirty = true;
+    rebuildThumbs();
+  }
+  renderAll();
+});
+
+// --- GIF -------------------------------------------------------------------
+
+// GIF LZW: variable-width codes, least significant bit first, at most 12 bits.
+function lzwDecode(data, minCode, count) {
+  const out = new Uint8Array(count);
+  const clear = 1 << minCode, eoi = clear + 1;
+  const prefix = new Int16Array(4096), suffix = new Uint8Array(4096), first = new Uint8Array(4096);
+  for (let c = 0; c < clear; c++) { prefix[c] = -1; suffix[c] = c; first[c] = c; }
+  const stack = new Uint8Array(4096);
+  let size = minCode + 1, next = eoi + 1, prev = -1, acc = 0, bits = 0, i = 0, o = 0;
+  while (o < count) {
+    while (bits < size) {
+      if (i >= data.length) return out;
+      acc |= data[i++] << bits;
+      bits += 8;
+    }
+    const code = acc & ((1 << size) - 1);
+    acc >>>= size;
+    bits -= size;
+    if (code === clear) { size = minCode + 1; next = eoi + 1; prev = -1; continue; }
+    if (code === eoi || code > next || (code === next && prev === -1)) break;
+    if (prev !== -1 && next < 4096) {
+      prefix[next] = prev;
+      suffix[next] = code < next ? first[code] : first[prev];
+      first[next] = first[prev];
+      next++;
+      if (next === 1 << size && size < 12) size++;
+    }
+    let n = 0;
+    for (let c = code; c !== -1; c = prefix[c]) stack[n++] = suffix[c];
+    while (n && o < count) out[o++] = stack[--n];
+    prev = code;
+  }
+  return out;
+}
+
+function lzwEncode(idx, minCode) {
+  const clear = 1 << minCode, eoi = clear + 1;
+  const out = [];
+  let size = minCode + 1, next = eoi + 1, acc = 0, bits = 0;
+  let dict = new Map();
+  const put = (code) => {
+    acc |= code << bits;
+    bits += size;
+    while (bits >= 8) { out.push(acc & 255); acc >>>= 8; bits -= 8; }
+  };
+  put(clear);
+  let cur = idx[0];
+  for (let i = 1; i < idx.length; i++) {
+    const key = cur * 256 + idx[i];
+    const hit = dict.get(key);
+    if (hit !== undefined) { cur = hit; continue; }
+    put(cur);
+    if (next === 4096) {
+      put(clear);
+      dict = new Map();
+      size = minCode + 1;
+      next = eoi + 1;
+    } else {
+      if (next >= 1 << size) size++;
+      dict.set(key, next++);
+    }
+    cur = idx[i];
+  }
+  put(cur);
+  if (next === 1 << size && size < 12) size++;  // the decoder grows the code here too
+  put(eoi);
+  if (bits) out.push(acc & 255);
+  return out;
+}
+
+// Frames as RGBA, after each frame's disposal, and durations in ms.
+function decodeGif(buf) {
+  const u8 = new Uint8Array(buf);
+  let p = 6;
+  const sig = String.fromCharCode(...u8.subarray(0, 6));
+  if (sig !== "GIF87a" && sig !== "GIF89a") throw new Error("not a GIF file");
+  const byte = () => u8[p++];
+  const word = () => { p += 2; return u8[p - 2] | (u8[p - 1] << 8); };
+  const table = (flags) => { const n = 3 * (2 << (flags & 7)); p += n; return u8.subarray(p - n, p); };
+  const blocks = () => {
+    const parts = [];
+    for (let n = byte(); n; n = byte()) { parts.push(u8.subarray(p, p + n)); p += n; }
+    return parts;
+  };
+  const w = word(), h = word(), flags = byte();
+  p += 2;
+  const globalTable = flags & 0x80 ? table(flags) : null;
+  const canvas = new Uint8ClampedArray(w * h * 4);
+  const frames = [], durations = [];
+  let gce = { disposal: 0, delay: 0, transparent: -1 };
+  while (p < u8.length) {
+    const b = byte();
+    if (b === 0x3b) break;
+    if (b === 0x21) {
+      const label = byte(), ext = blocks();
+      if (label === 0xf9 && ext[0]?.length >= 4) {
+        const d = ext[0];
+        gce = { disposal: (d[0] >> 2) & 7, delay: d[1] | (d[2] << 8), transparent: d[0] & 1 ? d[3] : -1 };
+      }
+      continue;
+    }
+    if (b !== 0x2c) throw new Error("damaged GIF file");
+    const fx = word(), fy = word(), fw = word(), fh = word(), f = byte();
+    const colors = f & 0x80 ? table(f) : globalTable;
+    if (!colors) throw new Error("the GIF has no color table");
+    const minCode = byte();
+    const parts = blocks();
+    const data = new Uint8Array(parts.reduce((n, a) => n + a.length, 0));
+    parts.reduce((o, a) => (data.set(a, o), o + a.length), 0);
+    const idx = lzwDecode(data, minCode, fw * fh);
+    const rows = [];
+    if (f & 0x40) {
+      for (const [start, step] of [[0, 8], [4, 8], [2, 4], [1, 2]]) for (let y = start; y < fh; y += step) rows.push(y);
+    } else {
+      for (let y = 0; y < fh; y++) rows.push(y);
+    }
+    const before = gce.disposal === 3 ? canvas.slice() : null;
+    rows.forEach((ry, r) => {
+      const y = fy + ry;
+      for (let x = 0; x < fw && y < h; x++) {
+        const c = idx[r * fw + x];
+        if (c === gce.transparent || fx + x >= w) continue;
+        canvas.set([colors[c * 3] ?? 0, colors[c * 3 + 1] ?? 0, colors[c * 3 + 2] ?? 0, 255], (y * w + fx + x) * 4);
+      }
+    });
+    frames.push(canvas.slice());
+    durations.push(gce.delay ? gce.delay * 10 : FRAME_MS);
+    if (gce.disposal === 2) {
+      for (let y = fy; y < Math.min(h, fy + fh); y++) canvas.fill(0, (y * w + fx) * 4, (y * w + Math.min(w, fx + fw)) * 4);
+    } else if (before) canvas.set(before);
+    gce = { disposal: 0, delay: 0, transparent: -1 };
+  }
+  if (!frames.length) throw new Error("the GIF has no frames");
+  return { w, h, frames, durations };
+}
+
+// A looping GIF with a black and white palette. Each frame is the full image.
+function encodeGif(w, h, frames, durations) {
+  const out = [...new TextEncoder().encode("GIF89a"), w & 255, w >> 8, h & 255, h >> 8, 0x80, 0, 0];
+  out.push(0, 0, 0, 255, 255, 255);
+  out.push(0x21, 0xff, 11, ...new TextEncoder().encode("NETSCAPE2.0"), 3, 1, 0, 0, 0);
+  frames.forEach((f, k) => {
+    const delay = Math.max(1, Math.min(65535, Math.round(durations[k] / 10)));
+    out.push(0x21, 0xf9, 4, 1 << 2, delay & 255, delay >> 8, 0, 0);
+    out.push(0x2c, 0, 0, 0, 0, w & 255, w >> 8, h & 255, h >> 8, 0, 2);
+    const data = lzwEncode(f, 2);
+    for (let i = 0; i < data.length; i += 255) {
+      const part = data.slice(i, i + 255);
+      out.push(part.length, ...part);
+    }
+    out.push(0);
+  });
+  out.push(0x3b);
+  return new Uint8Array(out);
+}
+
+// --- Files -----------------------------------------------------------------
+
+// Pixel i of RGBA data d is lit when it is opaque (alpha 128 or more) and
+// its brightest channel is 128 or more, so a color such as red is lit too.
+// to_1bit in tools/gen_assets.py has the same rule: keep them in step.
+const isLit = (d, i) => d[i * 4 + 3] >= 128 && Math.max(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]) >= 128 ? 1 : 0;
+
+// A PNG is one frame, at the size of the image.
+function imageFrame(bitmap) {
+  const c = document.createElement("canvas");
+  c.width = bitmap.width;
+  c.height = bitmap.height;
+  const ctx = c.getContext("2d");
+  ctx.drawImage(bitmap, 0, 0);
+  const d = ctx.getImageData(0, 0, c.width, c.height).data;
+  const f = new Uint8Array(c.width * c.height);
+  for (let i = 0; i < f.length; i++) f[i] = isLit(d, i);
+  return f;
+}
+
+// A PNG of 1-bit pixels: white is lit.
+function pngBlob(bits, w, h) {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext("2d");
+  const img = ctx.createImageData(w, h);
+  for (let i = 0; i < bits.length; i++) {
+    const v = bits[i] ? 255 : 0;
+    img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = v;
+    img.data[i * 4 + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  return new Promise((resolve) => c.toBlob(resolve, "image/png"));
+}
+
+function setSize(w, h) {
+  W = w;
+  H = h;
+  buffer.width = W;
+  buffer.height = H;
+  for (const [id, k] of [["prev1", 1], ["prev2", 2]]) {
+    const c = $(id);
+    c.width = W;
+    c.height = H;
+    c.style.width = `${W * k}px`;
+    c.style.height = `${H * k}px`;
+  }
+  editor.width = 0;  // fit() sets the editor size again
+  fit();
+}
+
+function resetDocument(frames, durations, name, handle, asset = null) {
+  if (state.playTimer !== null) stopPlay();
+  state.frames = frames;
+  state.durations = durations;
+  state.sel = null;
+  state.cur = 0;
+  state.undo = [];
+  state.redo = [];
+  state.fileHandle = handle;
+  state.fileName = name;
+  state.asset = asset;
+  state.dirty = false;
+  rebuildThumbs();
+  renderAll();
+}
+
+// The size dialog: {w, h}, or null if the user cancels or gives a bad size.
+function askSize(title) {
+  const dialog = $("sizeDialog");
+  $("sizeTitle").textContent = title;
+  $("sizeW").value = W;
+  $("sizeH").value = H;
+  dialog.returnValue = "";
+  dialog.showModal();
+  return new Promise((resolve) => {
+    dialog.addEventListener("close", () => {
+      if (dialog.returnValue !== "ok") return resolve(null);
+      const w = Math.round(Number($("sizeW").value));
+      const h = Math.round(Number($("sizeH").value));
+      if (w >= 1 && w <= 512 && h >= 1 && h <= 512) return resolve({ w, h });
+      alert("The canvas size must be from 1 to 512 px on each side.");
+      resolve(null);
+    }, { once: true });
+  });
+}
+
+async function newImage() {
+  if (state.dirty && !confirm("Discard the unsaved changes?")) return;
+  const size = await askSize("New image");
+  if (!size) return;
+  setView("pixels");
+  setSize(size.w, size.h);
+  resetDocument([new Uint8Array(W * H)], [FRAME_MS], "untitled.png", null);
+}
+
+// Change the canvas size of every frame. Pixels keep their place from the
+// top left: a smaller size crops the right and bottom, a larger one adds
+// background there.
+async function canvasSize() {
+  const size = await askSize("Canvas size");
+  if (size) resizeCanvas(size.w, size.h);
+}
+
+function resizeCanvas(w, h) {
+  if (w === W && h === H) return;
+  if (state.playTimer !== null) stopPlay();
+  pushUndo();
+  state.frames = state.frames.map((f) => {
+    const out = new Uint8Array(w * h);
+    for (let y = 0; y < Math.min(h, H); y++) {
+      for (let x = 0; x < Math.min(w, W); x++) out[y * w + x] = f[y * W + x];
+    }
+    return out;
+  });
+  state.sel = null;
+  state.dirty = true;
+  setSize(w, h);
+  rebuildThumbs();
+  renderAll();
+}
+
+const isGif = (name) => name.toLowerCase().endsWith(".gif");
+
+function loadGif(buf) {
+  const gif = decodeGif(buf);
+  const frames = gif.frames.map((rgba) => {
+    const f = new Uint8Array(gif.w * gif.h);
+    for (let i = 0; i < f.length; i++) f[i] = isLit(rgba, i);
+    return f;
+  });
+  return { ...gif, frames };
+}
+
+async function loadFile(file, handle, asset = null) {
+  if (isGif(file.name)) {
+    let gif;
+    try {
+      gif = loadGif(await file.arrayBuffer());
+    } catch (e) {
+      alert(`Cannot open ${file.name}: ${e.message}`);
+      return;
+    }
+    setView("pixels");
+    setSize(gif.w, gif.h);
+    resetDocument(gif.frames, gif.durations, file.name, handle ?? null, asset);
+    return;
+  }
+  const bitmap = await createImageBitmap(file);
+  setView("pixels");
+  setSize(bitmap.width, bitmap.height);
+  resetDocument([imageFrame(bitmap)], [FRAME_MS], file.name, handle ?? null, asset);
+}
+
+async function openImage() {
+  if (state.dirty && !confirm("Discard the unsaved changes?")) return;
+  if (!window.showOpenFilePicker) {
+    $("fileInput").click();
+    return;
+  }
+  let handle;
+  try {
+    [handle] = await showOpenFilePicker({ types: [OPEN_TYPE] });
+  } catch {
+    return;  // the user closed the picker
+  }
+  await openImageFile(await handle.getFile(), handle);
+}
+
+$("fileInput").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (file) await openImageFile(file, null);
+  e.target.value = "";
+});
+
+// Open a PNG or GIF in Pixels. An image that is not ready for the display
+// (art pixels of more than 1 px, or larger than the display) goes through
+// the Shrink and crop dialog first. A changed image has no file handle:
+// Save asks where to save it, and the original file stays as it is.
+async function openImageFile(file, handle) {
+  let src;
+  try {
+    src = await readFrames([file], FRAME_MS);
+  } catch (e) {
+    alert(e.message);
+    return;
+  }
+  const found = pixelSize(src.frames, src.w, src.h);
+  if (found > 1 || src.w > SCREEN_W || src.h > SCREEN_H) {
+    const res = await shrinkDialog(src, { title: `Open ${file.name}`, ok: "Open", found });
+    if (!res) return;
+    if (res.w !== src.w || res.h !== src.h) handle = null;
+    src = res;
+  }
+  setView("pixels");
+  setSize(src.w, src.h);
+  resetDocument(src.frames, src.durations, file.name, handle ?? null);
+}
+
+// The frames of the image become res: {w, h, frames, durations}. Undo
+// gives the old frames and size back.
+function setFrames(res) {
+  if (state.playTimer !== null) stopPlay();
+  pushUndo();
+  state.frames = res.frames;
+  state.durations = res.durations;
+  state.cur = Math.min(state.cur, res.frames.length - 1);
+  state.sel = null;
+  state.dirty = true;
+  setSize(res.w, res.h);
+  rebuildThumbs();
+  renderAll();
+}
+
+async function shrinkImage() {
+  state.sel = null;
+  const res = await shrinkDialog({ w: W, h: H, frames: state.frames, durations: state.durations }, { title: "Shrink and crop", ok: "Apply" });
+  if (res) setFrames(res);
+}
+
+// Crop every frame to the selection.
+function cropToSel() {
+  if (!state.sel) return;
+  const x0 = Math.max(0, state.sel.x), y0 = Math.max(0, state.sel.y);
+  const x1 = Math.min(W, state.sel.x + state.sel.w), y1 = Math.min(H, state.sel.y + state.sel.h);
+  if (x1 <= x0 || y1 <= y0) return;
+  const box = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+  setFrames({ ...box, frames: state.frames.map((f) => cropBits(f, W, box)), durations: state.durations.slice() });
+}
+
+// The file name sets the format: .gif or else PNG.
+async function encodeFile(name) {
+  if (isGif(name)) return new Blob([encodeGif(W, H, state.frames, state.durations)], { type: "image/gif" });
+  return pngBlob(state.frames[0], W, H);
+}
+
+const gifName = (name) => name.replace(/\.[^./]*$/, "") + ".gif";
+
+// Only a GIF keeps more than one frame. Save writes the asset of a box only
+// to its own file in the repo folder (a new asset makes its file).
+async function save(saveAs) {
+  const many = state.frames.length > 1;
+  const toAsset = Boolean(state.asset && layout.dir && !saveAs && window.showSaveFilePicker);
+  if (toAsset && many && !isGif(state.asset.path)) {
+    const path = state.asset.path;
+    if (!path.startsWith(`${ART_DIR}/`)) {
+      alert(`${assetName(path)} is a PNG: one frame. Delete the other frames, or use Save image as.`);
+      return;
+    }
+    // Art can be a GIF: the frames go into a GIF, and the boxes of the PNG show it.
+    const old = path.slice(ART_DIR.length + 1), added = Boolean(layout.files[path]?.blob);
+    const gif = `${freeStem(stemOf(old), "gif", added ? old : null)}.gif`;
+    if (!confirm(`A PNG is one frame. Save the ${state.frames.length} frames as ${gif}, and show it in the boxes of ${old}?`)) return;
+    layoutPush();
+    for (const b of allBoxes()) if (isArt(b) && b.file === old) b.file = gif;
+    if (added) delete layout.files[path];
+    state.asset.path = artPath(gif);
+    state.fileHandle = null;
+  }
+  if (window.showSaveFilePicker) {
+    try {
+      if (toAsset && !state.fileHandle) state.fileHandle = await handleAt(layout.dir, state.asset.path, true);
+      if (!state.fileHandle || saveAs) {
+        const name = many ? gifName(state.fileName) : state.fileName;
+        const types = many ? [GIF_TYPE] : isGif(name) ? [GIF_TYPE, PNG_TYPE] : [PNG_TYPE, GIF_TYPE];
+        state.fileHandle = await showSaveFilePicker({ suggestedName: name, types });
+      }
+      if (many && !isGif(state.fileHandle.name)) {
+        alert(`${state.fileHandle.name}: a PNG is one frame. Give a .gif name to keep the ${state.frames.length} frames.`);
+        state.fileHandle = null;
+        return;
+      }
+      const blob = await encodeFile(state.fileHandle.name);
+      const out = await state.fileHandle.createWritable();
+      await out.write(blob);
+      await out.close();
+      state.fileName = state.fileHandle.name;
+    } catch (e) {
+      if (e.name !== "AbortError") alert(`Save failed: ${e.message}`);
+      return;
+    }
+  } else {
+    const name = many ? gifName(state.fileName) : state.fileName;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(await encodeFile(name));
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  state.dirty = false;
+  if (toAsset) await artSaved(state.asset.path);
+  else state.asset = null;  // the image is now a file of its own
+  updateChrome();
+}
+
+window.addEventListener("beforeunload", (e) => {
+  if (state.dirty || layoutDirty()) e.preventDefault();
+});
+
+// --- Layout ----------------------------------------------------------------
+
+// Layout places the boxes of a theme. docs/themes.json gives the themes.
+// The files of theme t are themes/t.toml and the generator output in
+// docs/themes/t/. A box shows its part of central.png or peripheral.png,
+// which the generator draws from the theme, so it looks as it does on the
+// display. A widget box at the size that Add gives it shows its part of
+// widgets.png, also when no box of the theme has the widget. An art box
+// shows its file. A widget or text box at another size shows a hatch until
+// make assets draws the previews again. editor.json, from the generator,
+// gives the widgets with their images, the art files, the smallest box of
+// each widget and the fonts. All themes share these files. Save writes the
+// lines of the new and changed boxes and keeps all other lines, so the
+// comments stay.
+
+const SCREEN_W = 68, SCREEN_H = 160;  // portrait, as in the theme files
+const HALVES = ["central", "peripheral"];
+const KINDS = ["widget", "text"];
+const ALIGNS = ["left", "center", "right"];
+const FIELDS = ["kind", "name", "file", "x", "y", "w", "h", "align", "font"];
+const EDGE = 5;  // css px around a box edge where a drag resizes the box
+const BAD = "#f7768e";
+const ART = "art";  // the widget that shows the image that a box names with file
+const ART_DIR = "art";  // the images that the art boxes name
+const NAME_RE = /^[a-z][a-z0-9_]*$/;  // the name of an art file is part of a C name
+
+let view = "layout";  // the view on the screen: "layout" or "pixels"
+
+const layout = {
+  theme: null,       // the open theme: themes/<theme>.toml
+  themes: [],        // docs/themes.json: the themes
+  text: null,        // the theme file as opened or last saved
+  lines: [],         // its lines
+  ends: {},          // half -> the line of the ] that ends its list
+  empty: {},         // half -> true if its list is "half = []" on one line
+  original: { central: [], peripheral: [] },  // half -> the lines of its boxes in the file
+  boxes: { central: [], peripheral: [] },
+  index: null,       // editor.json of the theme: the widgets and the fonts
+  files: {},         // repo path -> {bits, w, h, canvas} of a widget image or art file, or {missing}. A new file has its blob too.
+  previews: {},      // half or "widgets" -> {img, scale}: <half>.png, widgets.png of the theme
+  shots: [],         // where each box of the file is in the previews: {half, kind, name, x, y, w, h, align}
+  fonts: {},         // font folder -> makeFont(): the glyphs of its sheet
+  half: "central",
+  sel: null,         // the index of the selected box in boxes[half]
+  grid: false,       // the pixel grid (G), off until you need it to align boxes
+  hover: null,       // the screen pixel under the pointer
+  drag: null,        // {start, rect, edges, pushed}; edges is null for a move
+  undo: [],
+  redo: [],
+  read: null,        // path -> Blob in the open repo
+  dir: null,         // the repo folder (Chrome, Edge): Save writes back to it
+  fetched: false,    // make editor: the layout of the served repo was tried
+  message: "",
+  scale: 1,
+};
+
+const lcanvas = $("layoutCanvas");
+const lctx = lcanvas.getContext("2d");
+
+// The line without its comment. A # in a string is not a comment.
+function codeOf(line) {
+  let quoted = false;
+  for (let i = 0; i < line.length; i++) {
+    if (quoted && line[i] === "\\") i++;
+    else if (line[i] === '"') quoted = !quoted;
+    else if (!quoted && line[i] === "#") return line.slice(0, i);
+  }
+  return line;
+}
+
+const fieldsOf = (b) => Object.fromEntries(FIELDS.map((k) => [k, b[k]]));
+const sameFields = (a, b) => FIELDS.every((k) => a[k] === b[k]);
+
+// Each box is an inline table on its own line in `central = [` or
+// `peripheral = [`. The generator reads the same file with a full TOML parser.
+// A text with no font uses defaultFont, the font of the theme.
+function parseLayout(text, defaultFont) {
+  const lines = text.split("\n");
+  const boxes = { central: [], peripheral: [] }, ends = {}, empty = {};
+  let half = null;
+  lines.forEach((raw, i) => {
+    const code = codeOf(raw).trim();
+    const none = code.match(/^(central|peripheral)\s*=\s*\[\s*\]$/);
+    if (none) { ends[none[1]] = i; empty[none[1]] = true; return; }
+    const start = code.match(/^(central|peripheral)\s*=\s*\[$/);
+    if (start) { half = start[1]; return; }
+    if (half && code === "]") { ends[half] = i; half = null; return; }
+    if (!half || !code) return;
+    const m = code.match(/^\{(.*)\},?$/);
+    if (!m) throw new Error(`line ${i + 1}: put each box on one line, for example { widget = "battery", x = 26, y = 18, w = 42, h = 16 },`);
+    const v = {};
+    for (const [, key, value] of m[1].matchAll(/(\w+)\s*=\s*("(?:[^"\\]|\\.)*"|-?\d+)/g)) {
+      v[key] = value.startsWith('"') ? JSON.parse(value) : Number(value);
+    }
+    const kind = KINDS.find((k) => typeof v[k] === "string");
+    if (!kind || ![v.x, v.y, v.w, v.h].every(Number.isInteger)) {
+      throw new Error(`line ${i + 1}: a box needs widget or text, and x, y, w and h`);
+    }
+    const font = kind === "text" ? v.font ?? defaultFont : "";
+    const b = { kind, name: v[kind], file: v.file ?? "", x: v.x, y: v.y, w: v.w, h: v.h, align: v.align ?? "left", font, line: i };
+    b.orig = fieldsOf(b);  // as in the file: a line changes only if the box changes
+    b.shot = fieldsOf(b);  // where the box is in the preview images
+    boxes[half].push(b);
+  });
+  for (const half of HALVES) {
+    if (ends[half] === undefined) throw new Error(`the file has no ${half} = [ ... ] list`);
+  }
+  return { lines, ends, empty, boxes };
+}
+
+function formatBox(b) {
+  const align = b.kind === "text" && b.align !== "left" ? `, align = "${b.align}"` : "";
+  const font = b.kind === "text" && b.font && b.font !== layout.index.text_font ? `, font = ${JSON.stringify(b.font)}` : "";
+  const file = b.file ? `, file = ${JSON.stringify(b.file)}` : "";
+  return `{ ${b.kind} = ${JSON.stringify(b.name)}${file}, x = ${b.x}, y = ${b.y}, w = ${b.w}, h = ${b.h}${align}${font} },`;
+}
+
+// The file with the changes: a changed box gets a new line (its comment
+// stays), a deleted box loses its line, and a new box goes at the end of its
+// list. All other lines stay as they are.
+function layoutText() {
+  const current = new Map(), indent = {};
+  for (const half of HALVES) {
+    for (const b of layout.boxes[half]) if (b.line !== null) current.set(b.line, b);
+  }
+  const boxLines = new Set();
+  for (const half of HALVES) {
+    const lines = layout.original[half];
+    lines.forEach((i) => boxLines.add(i));
+    indent[half] = lines.length ? layout.lines[lines[0]].match(/^\s*/)[0] : "  ";
+  }
+  const out = [];
+  layout.lines.forEach((raw, i) => {
+    const half = HALVES.find((h) => layout.ends[h] === i);
+    if (half) {
+      const added = layout.boxes[half].filter((b) => b.line === null).map((b) => indent[half] + formatBox(b));
+      if (layout.empty[half]) {
+        // An empty list on one line: write it on more lines if it gets boxes.
+        const lead = raw.match(/^\s*/)[0];
+        out.push(...(added.length ? [`${lead}${half} = [`, ...added, lead + "]" + raw.slice(codeOf(raw).trimEnd().length)] : [raw]));
+        return;
+      }
+      out.push(...added);
+    }
+    const b = current.get(i);
+    if (b) {
+      out.push(sameFields(b, b.orig) ? raw : raw.match(/^\s*/)[0] + formatBox(b) + raw.slice(codeOf(raw).trimEnd().length));
+    } else if (!boxLines.has(i)) {
+      out.push(raw);
+    }
+  });
+  return out.join("\n");
+}
+
+const layoutDirty = () => layout.text !== null && (layoutText() !== layout.text || newFiles().length > 0);
+const allBoxes = () => HALVES.flatMap((r) => layout.boxes[r]);
+
+const isArt = (b) => b.kind === "widget" && b.name === ART;
+const artPath = (file) => `${ART_DIR}/${file}`;
+const stemOf = (name) => name.replace(/\.[^.]*$/, "");
+
+// The art files that the editor knows, by name: the files of ART_DIR.
+const artFiles = () => Object.keys(layout.files)
+  .filter((p) => p.startsWith(`${ART_DIR}/`) && !layout.files[p].missing)
+  .map((p) => p.slice(ART_DIR.length + 1)).sort();
+
+// The font folder of a font sheet (a repo path), or undefined.
+const sheetFont = (path) => Object.keys(layout.index?.fonts ?? {}).find((f) => layout.index.fonts[f].sheet === path);
+
+// An asset file (a repo path): {path, w, h, missing?}.
+function assetInfo(path) {
+  const font = sheetFont(path);
+  if (font) return { path, w: layout.index.fonts[font].w, h: layout.index.fonts[font].h };
+  const f = layout.files[path];
+  return { path, w: f?.w ?? 0, h: f?.h ?? 0, missing: !f || f.missing };
+}
+
+// The short name of an asset file: <widget folder>/<file>, or
+// fonts/<folder>/sheet.png.
+const assetName = (path) => path.split("/").slice(-3).filter((p) => p !== "assets").join("/");
+
+// A file that is not in the repo yet keeps its blob: Edit opens it, and
+// Save layout writes it (or downloads it with no repo folder).
+const newFiles = () => Object.entries(layout.files).filter(([, f]) => f.blob && !f.downloaded);
+
+// The C name part of a file name: a-z, 0-9 and _, from a letter.
+function cName(name) {
+  const r = name.toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "");
+  return /^[a-z]/.test(r) ? r : `art_${r}`.replace(/_$/, "");
+}
+
+// A name for an art file with extension ext: stem, else stem_2, stem_3 and
+// so on. Two art files with one name and other extensions have one C name.
+// except is an art file that does not count.
+function freeStem(stem, ext, except = null) {
+  const taken = (s) => artFiles().some((f) => stemOf(f) === s && f !== `${s}.${ext}` && f !== except);
+  let s = stem;
+  for (let n = 2; taken(s); n++) s = `${stem}_${n}`;
+  return s;
+}
+
+async function sameBytes(a, b) {
+  const [x, y] = await Promise.all([a.arrayBuffer(), b.arrayBuffer()]);
+  if (x.byteLength !== y.byteLength) return false;
+  const u = new Uint8Array(x), v = new Uint8Array(y);
+  return u.every((n, i) => n === v[i]);
+}
+
+// The folder ART_DIR of the open repo folder, or undefined.
+async function artDir() {
+  let d = layout.dir;
+  for (const p of ART_DIR.split("/")) d = d && await d.getDirectoryHandle(p).catch(() => null);
+  return d ?? undefined;
+}
+
+// PNG or GIF files that the user picks from any folder, in name order (f2
+// before f10): {files, file}. file is the name of one file of ART_DIR in
+// the repo folder, else null.
+async function pickImages() {
+  const byName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true });
+  if (window.showOpenFilePicker) {
+    const startIn = await artDir();
+    let handles;
+    try {
+      handles = await showOpenFilePicker({ types: [OPEN_TYPE], multiple: true, ...(startIn && { startIn }) });
+    } catch {
+      return null;  // the user closed the picker
+    }
+    const files = (await Promise.all(handles.map((h) => h.getFile()))).sort(byName);
+    const parts = layout.dir && handles.length === 1 ? await layout.dir.resolve(handles[0]) : null;
+    const file = parts && parts.slice(0, -1).join("/") === ART_DIR ? parts.at(-1) : null;
+    return { files, file };
+  }
+  const input = $("pickInput");
+  input.value = "";
+  const files = await new Promise((resolve) => {
+    input.addEventListener("change", () => resolve([...input.files]), { once: true });
+    input.addEventListener("cancel", () => resolve([]), { once: true });
+    input.click();
+  });
+  return files.length ? { files: files.sort(byName), file: null } : null;
+}
+
+// The name of picked files without the extension: the stem of one file, or
+// the stem of the first file without its frame number (f1.png -> f).
+function pickStem(files) {
+  const stem = files[0].name.replace(/\.[^.]*$/, "");
+  const base = files.length > 1 ? stem.replace(/[-_ ]*\d+$/, "") : stem;
+  return base || "frames";
+}
+
+// The art file (a name in ART_DIR) of picked files, or null. A file of
+// ART_DIR keeps its name. Files from other folders go through the Shrink
+// and crop dialog, and the result becomes a new file of ART_DIR: a GIF for
+// more than one frame, else a PNG. stem is its name, by default from the
+// name of the picked file.
+async function importArt(pick, stem = null) {
+  if (pick.file) {
+    const art = await readArt(async () => pick.files[0], pick.file);
+    if (art.missing) {
+      alert(`Cannot read ${pick.files[0].name}: give a PNG or GIF file.`);
+      return null;
+    }
+    layout.files[artPath(pick.file)] = art;
+    return pick.file;
+  }
+  let img;
+  try {
+    img = await importImages(pick.files);
+  } catch (e) {
+    alert(e.message);
+    return null;
+  }
+  if (!img) return null;
+  const gif = img.frames.length > 1, ext = gif ? "gif" : "png";
+  if (stem === null) {
+    stem = freeStem(cName(pickStem(pick.files)), ext);
+  } else if (freeStem(stem, ext) !== stem) {
+    alert(`${stem} is the name of other art: give another name.`);
+    return null;
+  }
+  const name = `${stem}.${ext}`, full = artPath(name);
+  const blob = gif
+    ? new Blob([encodeGif(img.w, img.h, img.frames, img.durations)], { type: "image/gif" })
+    : await pngBlob(img.frames[0], img.w, img.h);
+  const art = { bits: img.frames[0], w: img.w, h: img.h, canvas: bitsCanvas(img.frames[0], img.w, img.h) };
+  const old = layout.files[full]?.blob ?? await layout.read(full).catch(() => null);
+  if (old && await sameBytes(old, blob)) {
+    if (!layout.files[full] || layout.files[full].missing) layout.files[full] = art;
+    return name;
+  }
+  if (old && !confirm(`${full} exists. Replace it with the imported art when you save the layout?`)) return null;
+  layout.files[full] = { ...art, blob };
+  return name;
+}
+
+// --- Import: art from any folder, as 1-bit frames at 1 px for each display px
+
+// The frames of picked files: {w, h, frames, durations}. A GIF gives its
+// frames and durations, a PNG one frame of ms. All files must have one size.
+async function readFrames(files, ms) {
+  let w = 0, h = 0;
+  const frames = [], durations = [];
+  for (const file of files) {
+    let img;
+    try {
+      if (isGif(file.name)) {
+        img = loadGif(await file.arrayBuffer());
+      } else {
+        const bitmap = await createImageBitmap(file);
+        img = { w: bitmap.width, h: bitmap.height, frames: [imageFrame(bitmap)], durations: [ms] };
+      }
+    } catch {
+      throw new Error(`Cannot read ${file.name}: give a PNG or GIF file.`);
+    }
+    if (frames.length && (img.w !== w || img.h !== h)) {
+      throw new Error(`${file.name} is ${img.w} x ${img.h} px, and ${files[0].name} is ${w} x ${h} px: the frames must have one size.`);
+    }
+    [w, h] = [img.w, img.h];
+    frames.push(...img.frames);
+    durations.push(...img.durations);
+  }
+  return { w, h, frames, durations };
+}
+
+function popcount(v) {
+  v -= (v >>> 1) & 0x55555555;
+  v = (v & 0x33333333) + ((v >>> 2) & 0x33333333);
+  return (((v + (v >>> 4)) & 0x0f0f0f0f) * 0x01010101) >>> 24;
+}
+
+// The lines of one axis of a 1-bit image as bit sets: the columns (x) or the
+// rows (y), so that two lines compare with XOR.
+function axisLines(bits, w, h, axis) {
+  const [n, len] = axis === "x" ? [w, h] : [h, w];
+  const words = (len + 31) >>> 5;
+  const lines = new Uint32Array(n * words);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (!bits[y * w + x]) continue;
+      const [line, k] = axis === "x" ? [x, y] : [y, x];
+      lines[line * words + (k >>> 5)] |= 1 << (k & 31);
+    }
+  }
+  return { n, words, lines };
+}
+
+// The line at the center of the cell of line i, at pixel size s and phase ph.
+const centerOf = (i, s, ph, n) => Math.min(n - 1, Math.max(0, Math.floor(ph + (Math.floor((i - ph) / s) + 0.5) * s)));
+
+// The error of pixel size s on one axis at its best phase: the lit pixels
+// that change when each line becomes the line at the center of its cell.
+function axisError(a, s) {
+  let best = { err: Infinity, ph: 0 };
+  for (let ph = 0; ph < s; ph += 0.1) {
+    let err = 0;
+    for (let i = 0; i < a.n && err < best.err; i++) {
+      const c = centerOf(i, s, ph, a.n);
+      if (c === i) continue;
+      for (let k = 0; k < a.words; k++) err += popcount(a.lines[i * a.words + k] ^ a.lines[c * a.words + k]);
+    }
+    if (err < best.err) best = { err, ph };
+  }
+  return best;
+}
+
+const SIZES = Array.from({ length: 141 }, (_, k) => 1 + k * 0.05);
+
+// The lit pixels of all frames together.
+function unionBits(frames, n) {
+  const all = new Uint8Array(n);
+  for (const f of frames) for (let i = 0; i < n; i++) all[i] |= f[i];
+  return all;
+}
+
+// The pixel size of art drawn with blocks or dots of more than 1 px, maybe
+// not a whole number (2.25). At the size, the error is a sharp low point:
+// less than half the error 0.25 px to each side. A smaller size that takes
+// more samples than art pixels (1.8 for 2.25) can also be a low point, so
+// the size is the largest one. With no low point the art is at 1 px.
+function pixelSize(frames, w, h) {
+  const all = unionBits(frames, w * h);
+  const total = all.reduce((a, v) => a + v, 0) || 1;
+  const ax = axisLines(all, w, h, "x"), ay = axisLines(all, w, h, "y");
+  const err = SIZES.map((s) => (axisError(ax, s).err + axisError(ay, s).err) / total);
+  let best = 1;
+  SIZES.forEach((s, k) => {
+    if (k < 5) return;
+    const near = [err[k - 5], err[k + 5]].filter((e) => e !== undefined);
+    const around = near.reduce((a, e) => a + e, 0) / near.length;
+    if (err[k] < 0.5 && err[k] < 0.5 * around) best = s;
+  });
+  return Math.round(best * 100) / 100;
+}
+
+// --- Shrink and crop
+
+// An image to shrink: the frames, the lit pixels of all frames, their lines
+// for the phase search, and the grids and shrunk unions found so far.
+function shrinkSource(src) {
+  const all = unionBits(src.frames, src.w * src.h);
+  return { ...src, all, ax: axisLines(all, src.w, src.h, "x"), ay: axisLines(all, src.w, src.h, "y"), grids: new Map(), unions: new Map() };
+}
+
+// The grid of shrink s: s px of the file for 1 px of the result, from the
+// phase on each axis that fits the art best.
+function gridOf(ss, s) {
+  const key = s.toFixed(2);
+  if (!ss.grids.has(key)) {
+    const phx = s > 1 ? axisError(ss.ax, s).ph : 0, phy = s > 1 ? axisError(ss.ay, s).ph : 0;
+    ss.grids.set(key, { key, s, phx, phy, w: Math.max(1, Math.floor((ss.w - phx) / s)), h: Math.max(1, Math.floor((ss.h - phy) / s)) });
+  }
+  return ss.grids.get(key);
+}
+
+// One frame on grid g: a pixel is lit when ink (0 to 1) or more of its cell
+// is lit. At the pixel size of the art, a cell is one art pixel.
+function shrinkFrame(bits, sw, sh, g, ink) {
+  if (g.s === 1) return bits.slice();
+  const W1 = sw + 1, sat = new Uint32Array(W1 * (sh + 1));
+  for (let y = 0; y < sh; y++) {
+    let row = 0;
+    for (let x = 0; x < sw; x++) {
+      row += bits[y * sw + x];
+      sat[(y + 1) * W1 + x + 1] = sat[y * W1 + x + 1] + row;
+    }
+  }
+  const edges = (n, ph, size) => Array.from({ length: n + 1 }, (_, i) => Math.min(size, Math.round(ph + i * g.s)));
+  const xs = edges(g.w, g.phx, sw), ys = edges(g.h, g.phy, sh);
+  const out = new Uint8Array(g.w * g.h);
+  for (let j = 0; j < g.h; j++) {
+    const y0 = Math.min(ys[j], sh - 1), y1 = Math.max(y0 + 1, ys[j + 1]);
+    for (let i = 0; i < g.w; i++) {
+      const x0 = Math.min(xs[i], sw - 1), x1 = Math.max(x0 + 1, xs[i + 1]);
+      const n = sat[y1 * W1 + x1] - sat[y0 * W1 + x1] - sat[y1 * W1 + x0] + sat[y0 * W1 + x0];
+      out[j * g.w + i] = n > 0 && n >= ink * (x1 - x0) * (y1 - y0) ? 1 : 0;
+    }
+  }
+  return out;
+}
+
+function cropBits(bits, w, box) {
+  const out = new Uint8Array(box.w * box.h);
+  for (let j = 0; j < box.h; j++) out.set(bits.subarray((box.y + j) * w + box.x, (box.y + j) * w + box.x + box.w), j * box.w);
+  return out;
+}
+
+// The part of the shrunk image that the result keeps: the crop (fractions of
+// the image, so it stays on the same part at another shrink), then without
+// the rows and columns that no frame lights if trim.
+function keptBox(ss, g, ink, crop, trim) {
+  const x0 = Math.min(g.w - 1, Math.floor(crop.x0 * g.w)), y0 = Math.min(g.h - 1, Math.floor(crop.y0 * g.h));
+  const x1 = Math.max(x0 + 1, Math.min(g.w, Math.ceil(crop.x1 * g.w))), y1 = Math.max(y0 + 1, Math.min(g.h, Math.ceil(crop.y1 * g.h)));
+  const box = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+  if (!trim) return box;
+  const key = `${g.key} ${ink}`;
+  if (!ss.unions.has(key)) ss.unions.set(key, shrinkFrame(ss.all, ss.w, ss.h, g, ink));
+  const lit = ss.unions.get(key);
+  let lx0 = x1, ly0 = y1, lx1 = -1, ly1 = -1;
+  for (let y = y0; y < y1; y++) {
+    for (let x = x0; x < x1; x++) {
+      if (!lit[y * g.w + x]) continue;
+      lx0 = Math.min(lx0, x); lx1 = Math.max(lx1, x); ly0 = Math.min(ly0, y); ly1 = Math.max(ly1, y);
+    }
+  }
+  return lx1 < 0 ? box : { x: lx0, y: ly0, w: lx1 - lx0 + 1, h: ly1 - ly0 + 1 };
+}
+
+function shrinkAll(ss, s, ink, crop, trim) {
+  const g = gridOf(ss, s), box = keptBox(ss, g, ink, crop, trim);
+  const frames = ss.frames.map((f) => cropBits(shrinkFrame(f, ss.w, ss.h, g, ink), g.w, box));
+  return { w: box.w, h: box.h, frames, durations: ss.durations.slice() };
+}
+
+const roundSize = (v) => Math.round(v * 20) / 20;  // steps of 0.05
+
+// The smallest shrink at which the result fits target {w, h}.
+function fitShrink(ss, s, ink, crop, trim, target) {
+  const box = keptBox(ss, gridOf(ss, s), ink, crop, trim);
+  let t = Math.max(1, roundSize(s * Math.max(box.w / target.w, box.h / target.h) - 0.5));
+  for (; t < 16; t = roundSize(t + 0.05)) {
+    const b = keptBox(ss, gridOf(ss, t), ink, crop, trim);
+    if (b.w <= target.w && b.h <= target.h) return t;
+  }
+  return 16;
+}
+
+// The target of the Shrink and crop dialog: the whole display, or the size
+// that the user gave last (for example the box of the art), in this browser.
+const TARGET_KEY = "nice-view-themes.shrinkTarget";
+function savedTarget() {
+  const m = /^(\d+)x(\d+)$/.exec(localStorage.getItem(TARGET_KEY) ?? "");
+  return m ? { w: Number(m[1]), h: Number(m[2]) } : { w: SCREEN_W, h: SCREEN_H };
+}
+
+// The CSS px for each px of a w x h image that fits in the stage of the
+// Shrink and crop dialog: whole px when the image is smaller than the stage.
+function shrinkFitScale(w, h) {
+  const stage = $("shrinkStage");
+  const z = Math.min(stage.clientWidth / w, stage.clientHeight / h);
+  return z >= 1 ? Math.floor(z) : z;
+}
+
+// The shrunk frame, with the part outside box dimmed and box outlined.
+// zoom is the CSS px for each px, or null to fit the image in the stage.
+function drawShrinkPreview(bits, w, h, box, zoom) {
+  const c = $("shrinkCanvas");
+  const z = zoom ?? shrinkFitScale(w, h);
+  const k = Math.max(1, Math.floor(z));  // canvas px for each image px
+  const css = z >= 1 ? k : z;            // CSS px for each image px
+  c.width = w * k;
+  c.height = h * k;
+  c.style.width = `${w * css}px`;
+  c.style.height = `${h * css}px`;
+  const ctx = c.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(bitsCanvas(bits, w, h), 0, 0, w * k, h * k);
+  const [bx, by, bw, bh] = [box.x * k, box.y * k, box.w * k, box.h * k];
+  ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
+  ctx.fillRect(0, 0, c.width, by);
+  ctx.fillRect(0, by + bh, c.width, c.height - by - bh);
+  ctx.fillRect(0, by, bx, bh);
+  ctx.fillRect(bx + bw, by, c.width - bx - bw, bh);
+  const line = Math.max(1, Math.ceil(k / css));
+  ctx.strokeStyle = getComputedStyle(document.body).getPropertyValue("--accent");
+  ctx.lineWidth = line;
+  ctx.strokeRect(bx + line / 2, by + line / 2, bw - line, bh - line);
+}
+
+// The Shrink and crop dialog for frames src {w, h, frames, durations}. The
+// shrink starts at the pixel size of the art (found), so that each art pixel
+// becomes one display pixel. many: the frames come from several PNGs, and
+// the dialog asks for their duration. Gives {w, h, frames, durations}, or
+// null if the user cancels.
+async function shrinkDialog(src, { title, ok, many = false, found = pixelSize(src.frames, src.w, src.h) }) {
+  const ss = shrinkSource(src);
+  const dialog = $("shrinkDialog"), c = $("shrinkCanvas");
+  $("shrinkTitle").textContent = title;
+  $("shrinkOk").textContent = ok;
+  for (const el of document.querySelectorAll(".shrinkMany")) el.classList.toggle("off", !many);
+  for (const el of document.querySelectorAll(".shrinkFrames")) el.classList.toggle("off", src.frames.length < 2);
+  $("shrinkFrame").max = src.frames.length - 1;
+  $("shrinkFrame").value = 0;
+  $("shrinkInk").value = 40;
+  const setScale = (v) => { $("shrinkScale").value = v; $("shrinkRange").value = v; };
+  setScale(found);
+  const t0 = savedTarget();
+  $("shrinkTW").value = t0.w;
+  $("shrinkTH").value = t0.h;
+  const target = () => ({
+    w: Math.min(512, Math.max(1, Math.round(Number($("shrinkTW").value) || SCREEN_W))),
+    h: Math.min(512, Math.max(1, Math.round(Number($("shrinkTH").value) || SCREEN_H))),
+  });
+  const g0 = gridOf(ss, found);
+  // Keep the border of art that fits the target: it places the art in its box.
+  $("shrinkTrim").checked = g0.w > t0.w || g0.h > t0.h;
+  let crop = { x0: 0, y0: 0, x1: 1, y1: 1 }, drag = null, zoom = null;
+  const params = () => ({
+    s: roundSize(Math.min(16, Math.max(1, Number($("shrinkScale").value) || 1))),
+    ink: Math.min(100, Math.max(0, Number($("shrinkInk").value) || 0)) / 100,
+    trim: $("shrinkTrim").checked,
+  });
+  const show = () => {
+    const { s, ink, trim } = params();
+    const g = gridOf(ss, s);
+    const box = drag ? drag.box : keptBox(ss, g, ink, crop, trim);
+    const fi = Number($("shrinkFrame").value);
+    drawShrinkPreview(shrinkFrame(src.frames[fi], src.w, src.h, g, ink), g.w, g.h, box, zoom);
+    const px = zoom ?? shrinkFitScale(g.w, g.h);
+    $("shrinkZoomNo").textContent = `${Math.round(px * 100) / 100} screen px for each px${zoom ? "" : " (all)"}`;
+    $("shrinkFrameNo").textContent = `${fi + 1} of ${src.frames.length}`;
+    const t = target(), big = box.w > t.w || box.h > t.h;
+    const count = src.frames.length > 1 ? ` (${src.frames.length} frames)` : "";
+    const size = $("shrinkSize");
+    size.textContent = `The file is ${src.w} x ${src.h} px${count}. The result is ${box.w} x ${box.h} px.` +
+      (big ? ` That is larger than the ${t.w} x ${t.h} px target: shrink more, crop, or click Fit.` : "");
+    size.classList.toggle("bad", big);
+  };
+  $("shrinkRange").oninput = () => { $("shrinkScale").value = $("shrinkRange").value; show(); };
+  $("shrinkScale").oninput = () => { $("shrinkRange").value = $("shrinkScale").value; show(); };
+  $("shrinkInk").oninput = show;
+  $("shrinkTrim").onchange = show;
+  $("shrinkFrame").oninput = show;
+  $("shrinkFit").onclick = () => { const { s, ink, trim } = params(); setScale(fitShrink(ss, s, ink, crop, trim, target())); show(); };
+  $("shrinkTW").oninput = $("shrinkTH").oninput = () => {
+    const t = target();
+    localStorage.setItem(TARGET_KEY, `${t.w}x${t.h}`);
+    show();
+  };
+  $("shrinkWhole").onclick = () => { crop = { x0: 0, y0: 0, x1: 1, y1: 1 }; show(); };
+  // Drag to crop: the box is in px of the shrunk image. A drag can start
+  // outside the image, on the black of the stage: its points stop at the
+  // edges of the image, so a drag across the whole width crops only the top
+  // and the bottom. With Shift the box has the shape of the target, so Fit
+  // makes it fill the target. A drag that starts in the crop box moves the
+  // box, and the box stays in the image.
+  const stage = $("shrinkStage");
+  stage.style.cursor = "";
+  const at = (e, round = Math.round) => {
+    const g = gridOf(ss, params().s), r = c.getBoundingClientRect();
+    return {
+      x: Math.min(g.w, Math.max(0, round(((e.clientX - r.left) / r.width) * g.w))),
+      y: Math.min(g.h, Math.max(0, round(((e.clientY - r.top) / r.height) * g.h))),
+    };
+  };
+  const cropBox = () => {
+    const g = gridOf(ss, params().s);
+    const x = Math.round(crop.x0 * g.w), y = Math.round(crop.y0 * g.h);
+    return { x, y, w: Math.round(crop.x1 * g.w) - x, h: Math.round(crop.y1 * g.h) - y };
+  };
+  // The whole image is no crop: a drag on it makes a crop.
+  const onCrop = (e) => {
+    if (e.shiftKey || (crop.x0 === 0 && crop.y0 === 0 && crop.x1 === 1 && crop.y1 === 1)) return false;
+    const p = at(e, (v) => v), b = cropBox();
+    return p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h;
+  };
+  const dragBox = (a, b, shape) => {
+    let w = Math.abs(b.x - a.x), h = Math.abs(b.y - a.y);
+    if (shape) {
+      const g = gridOf(ss, params().s);
+      const room = { w: b.x >= a.x ? g.w - a.x : a.x, h: b.y >= a.y ? g.h - a.y : a.y };
+      const t = target(), k = t.w / t.h;
+      w = Math.min(Math.max(w, h * k), room.w, room.h * k);
+      h = Math.round(w / k);
+      w = Math.round(w);
+    }
+    w = Math.max(1, w);
+    h = Math.max(1, h);
+    return { x: b.x >= a.x ? a.x : a.x - w, y: b.y >= a.y ? a.y : a.y - h, w, h };
+  };
+  stage.onpointerdown = (e) => {
+    if (e.button !== 0) return;
+    stage.setPointerCapture(e.pointerId);
+    const p = at(e);
+    drag = onCrop(e) ? { move: p, start: cropBox(), box: cropBox() } : { from: p, box: dragBox(p, p, e.shiftKey) };
+    show();
+  };
+  stage.onpointermove = (e) => {
+    if (!drag) {
+      stage.style.cursor = onCrop(e) ? "move" : "";
+      return;
+    }
+    if (drag.move) {
+      const g = gridOf(ss, params().s), p = at(e), b = drag.start;
+      const x = Math.min(g.w - b.w, Math.max(0, b.x + p.x - drag.move.x));
+      const y = Math.min(g.h - b.h, Math.max(0, b.y + p.y - drag.move.y));
+      drag.box = { ...b, x, y };
+    } else {
+      drag.box = dragBox(drag.from, at(e), e.shiftKey);
+    }
+    show();
+  };
+  stage.onpointerup = () => {
+    if (!drag) return;
+    const g = gridOf(ss, params().s), b = drag.box;
+    drag = null;
+    if (b.w > 1 && b.h > 1) crop = { x0: b.x / g.w, y0: b.y / g.h, x1: (b.x + b.w) / g.w, y1: (b.y + b.h) / g.h };
+    show();
+  };
+  // Zoom keeps the px under the pointer (or the center of the stage) in
+  // place. Zoom out stops when the whole image shows, and zoom in stops
+  // before the canvas is larger than browsers draw.
+  const setZoom = (z, anchor) => {
+    const sr = stage.getBoundingClientRect();
+    const a = anchor ?? { x: sr.left + sr.width / 2, y: sr.top + sr.height / 2 };
+    const r = c.getBoundingClientRect();
+    const fx = (a.x - r.left) / r.width, fy = (a.y - r.top) / r.height;
+    zoom = z;
+    show();
+    const r2 = c.getBoundingClientRect();
+    stage.scrollLeft += r2.left + fx * r2.width - a.x;
+    stage.scrollTop += r2.top + fy * r2.height - a.y;
+  };
+  const zoomStep = (dir, anchor) => {
+    const g = gridOf(ss, params().s), all = shrinkFitScale(g.w, g.h), cur = zoom ?? all;
+    if (dir < 0) {
+      const next = ZOOMS.findLast((z) => z < cur);
+      setZoom(next && next > all ? next : null, anchor);
+    } else {
+      const next = ZOOMS.find((z) => z > cur && z * Math.max(g.w, g.h) <= 8192);
+      if (next) setZoom(next, anchor);
+    }
+  };
+  $("shrinkZoomIn").onclick = () => zoomStep(1);
+  $("shrinkZoomOut").onclick = () => zoomStep(-1);
+  $("shrinkZoomAll").onclick = () => setZoom(null);
+  let wheelSum = 0;
+  stage.onwheel = (e) => {
+    if (!e.ctrlKey && !e.metaKey) return;
+    e.preventDefault();
+    wheelSum += e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
+    if (Math.abs(wheelSum) < 40) return;
+    zoomStep(wheelSum < 0 ? 1 : -1, { x: e.clientX, y: e.clientY });
+    wheelSum = 0;
+  };
+  // +, - and 0 zoom, except in a field where they are part of a number.
+  dialog.onkeydown = (e) => {
+    if (e.target.matches?.("input[type=number], input[type=text]") || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === "+" || e.key === "=") zoomStep(1);
+    else if (e.key === "-") zoomStep(-1);
+    else if (e.key === "0") setZoom(null);
+    else return;
+    e.preventDefault();
+  };
+  dialog.returnValue = "";
+  dialog.showModal();
+  stage.scrollLeft = stage.scrollTop = 0;
+  show();
+  await new Promise((resolve) => dialog.addEventListener("close", resolve, { once: true }));
+  if (dialog.returnValue !== "ok") return null;
+  const { s, ink, trim } = params();
+  const res = shrinkAll(ss, s, ink, crop, trim);
+  if (many) {
+    const ms = Math.min(65530, Math.max(10, Math.round(Number($("shrinkMs").value) || FRAME_MS)));
+    res.durations = res.durations.map(() => ms);
+  }
+  return res;
+}
+
+// The Shrink and crop dialog for picked files.
+async function importImages(files) {
+  const src = await readFrames(files, FRAME_MS);
+  const many = files.length > 1;
+  return shrinkDialog(src, { title: many ? `Import ${files.length} files as frames` : `Import ${files[0].name}`, ok: "Import", many });
+}
+
+async function readArt(read, path) {
+  try {
+    const img = await firstFrame(await read(path), path);
+    return { bits: img.bits, w: img.w, h: img.h, canvas: bitsCanvas(img.bits, img.w, img.h) };
+  } catch {
+    return { missing: true };
+  }
+}
+const curBoxes = () => layout.boxes[layout.half];
+const selBox = () => (view === "layout" && layout.sel !== null ? curBoxes()[layout.sel] ?? null : null);
+// The kind and the name of a box as the editor shows them: an art box
+// shows its file.
+const labelParts = (b) => (isArt(b) ? [ART, b.file || "no file"] : [b.kind, b.name]);
+const label = (b) => labelParts(b).join(": ");
+
+// The asset files of a box (repo paths): the files that make up what it shows.
+function boxAssets(b) {
+  const index = layout.index;
+  if (!index || !b) return [];
+  if (isArt(b)) return b.file ? [artPath(b.file)] : [];
+  if (b.kind === "text") return index.fonts[b.font] ? [index.fonts[b.font].sheet] : [];
+  return index.widgets[b.name]?.assets ?? [];
+}
+
+// The size of an art file, or null: an art box is the size of its art.
+function artSize(file) {
+  const f = layout.files[artPath(file)];
+  return f && !f.missing ? { w: f.w, h: f.h } : null;
+}
+
+// The same checks as tools/gen_assets.py: box index -> the problem.
+function problems(boxes) {
+  const bad = new Map();
+  const index = layout.index;
+  boxes.forEach((b, i) => {
+    if (b.w < 1 || b.h < 1 || b.x < 0 || b.y < 0 || b.x + b.w > SCREEN_W || b.y + b.h > SCREEN_H) {
+      bad.set(i, "off the screen");
+    } else if (index && b.kind === "widget" && !index.widgets[b.name]) {
+      bad.set(i, `no widget ${b.name}`);
+    } else if (b.file && !isArt(b)) {
+      bad.set(i, `file is only for an ${ART} box`);
+    } else if (index && isArt(b)) {
+      const size = b.file ? artSize(b.file) : null;
+      if (!b.file) bad.set(i, `no file: name a PNG or GIF of ${ART_DIR}/`);
+      else if (!size) bad.set(i, `no art ${b.file}`);
+      else if (b.w !== size.w || b.h !== size.h) bad.set(i, `the art is ${size.w} x ${size.h} px`);
+    } else if (index && b.kind === "widget" && index.widgets[b.name].min) {
+      const [w, h] = index.widgets[b.name].min;
+      if (b.w < w || b.h < h) bad.set(i, `too small: its icons need ${w} x ${h} px`);
+    } else if (b.kind === "text" && !b.name) {
+      bad.set(i, "no text");
+    } else if (index && b.kind === "text" && !b.font) {
+      bad.set(i, "no font: the theme has no font");
+    } else if (index && b.kind === "text" && !index.fonts[b.font]) {
+      bad.set(i, `no font ${b.font}`);
+    } else if (b.kind === "text" && layout.fonts[b.font]) {
+      const problem = textBits(layout.fonts[b.font], b.name, b.w, b.h, b.align).problem;
+      if (problem) bad.set(i, problem);
+    }
+  });
+  boxes.forEach((b, i) => {
+    if (bad.has(i)) return;
+    boxes.forEach((o, j) => {
+      if (i !== j && b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.h && o.y < b.y + b.h) {
+        bad.set(i, `overlaps ${label(o)}`);
+      }
+    });
+  });
+  return bad;
+}
+
+// --- Layout: open and save
+
+// A 1-bit image as the display shows it.
+function bitsCanvas(bits, w, h) {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  paintBits(c.getContext("2d"), bits, w, h);
+  return c;
+}
+
+function paintBits(ctx, bits, w, h) {
+  const img = ctx.createImageData(w, h);
+  for (let i = 0; i < w * h; i++) {
+    img.data.set(bits[i] ? LIT : DARK, i * 4);
+    img.data[i * 4 + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+// The first frame of a PNG or GIF asset: {bits, w, h}.
+async function firstFrame(blob, path) {
+  if (isGif(path)) {
+    const gif = loadGif(await blob.arrayBuffer());
+    return { bits: gif.frames[0], w: gif.w, h: gif.h };
+  }
+  const bitmap = await createImageBitmap(blob);
+  return { bits: imageFrame(bitmap), w: bitmap.width, h: bitmap.height };
+}
+
+// A font of fonts/, as Font in tools/gen_assets.py reads it: the
+// glyph of a character is the ink of its cell, drawn from the left edge of
+// the cell. Its advance is the width from that edge to the right of the ink,
+// plus 1 px. An empty cell has no glyph. meta is the font in editor.json.
+function makeFont(meta, bits, sheetW) {
+  const [cw, ch] = meta.cell;
+  const glyphs = new Map([[" ", { adv: meta.space_advance, cx: -1, cy: -1 }]]);
+  [...meta.chars].forEach((c, k) => {
+    const cx = (k % meta.columns) * cw, cy = Math.floor(k / meta.columns) * ch;
+    let right = -1;
+    for (let y = 0; y < ch; y++) {
+      for (let x = 0; x < cw; x++) if (bits[(cy + y) * sheetW + cx + x] && x > right) right = x;
+    }
+    if (right >= 0) glyphs.set(c, { adv: meta.advance ?? right + 2, cx, cy });
+  });
+  return { meta, bits, sheetW, glyphs };
+}
+
+// A text in a w x h box as LVGL draws it: {bits}, or {problem} when the
+// generator would stop. The area of a label is 1 px wider than its box.
+function textBits(font, text, w, h, align) {
+  const chars = [...text];
+  const missing = chars.find((c) => !font.glyphs.has(c));
+  if (missing !== undefined) return { problem: `the font has no glyph for "${missing}"` };
+  const width = chars.reduce((n, c) => n + font.glyphs.get(c).adv, 0);
+  const area = w + 1;
+  if (width > area) return { problem: `"${text}" is ${width} px wide, more than its ${area} px area`, width };
+  const m = font.meta, [cw, ch] = m.cell;
+  const dy = m.line_height - m.base_line - m.baseline;  // from the top of the box to the top of a cell
+  let x = align === "center" ? Math.floor((area - width) / 2) : align === "right" ? area - width : 0;
+  const bits = new Uint8Array(w * h);
+  for (const c of chars) {
+    const g = font.glyphs.get(c);
+    for (let y = 0; g.cx >= 0 && y < ch; y++) {
+      for (let i = 0; i < cw; i++) {
+        const px = x + i, py = dy + y;
+        if (font.bits[(g.cy + y) * font.sheetW + g.cx + i] && px >= 0 && py >= 0 && px < w && py < h) bits[py * w + px] = 1;
+      }
+    }
+    x += g.adv;
+  }
+  return { bits, width };
+}
+
+// The files of a theme, relative to the repo folder.
+const themeFile = (theme) => `themes/${theme}.toml`;
+const themeDoc = (theme, name) => `docs/themes/${theme}/${name}`;
+
+// read(path) gives the file at path, relative to the repo folder, as a Blob.
+// theme is the theme to open, or null for the default theme.
+async function loadLayout(read, dir, quiet, theme = null) {
+  try {
+    let themes;
+    try {
+      themes = JSON.parse(await (await read("docs/themes.json")).text());
+      if (!themes.themes?.length) throw new Error();
+    } catch {
+      throw new Error("docs/themes.json is missing: run make assets");
+    }
+    theme = themes.themes.includes(theme) ? theme : themes.default;
+    const text = await (await read(themeFile(theme))).text();
+    let index;
+    try {
+      index = JSON.parse(await (await read(themeDoc(theme, "editor.json"))).text());
+      if (!index.fonts || !index.art) throw new Error();
+    } catch {
+      throw new Error(`${themeDoc(theme, "editor.json")} is missing or old: run make assets`);
+    }
+    const parsed = parseLayout(text, index.text_font);
+    const previews = {};
+    for (const sheet of [...HALVES, "widgets"]) {
+      const img = await createImageBitmap(await read(themeDoc(theme, `${sheet}.png`)));
+      previews[sheet] = { img, scale: img.width / SCREEN_W };
+    }
+    const files = {}, fonts = {};
+    for (const path of new Set([...index.art, ...Object.values(index.widgets).flatMap((w) => w.assets)])) {
+      files[path] = await readArt(read, path);
+    }
+    for (const [folder, meta] of Object.entries(index.fonts)) {
+      const img = await firstFrame(await read(meta.sheet), meta.sheet);
+      fonts[folder] = makeFont(meta, img.bits, img.w);
+    }
+    // The boxes of the layout first, then each widget at the size that Add gives it.
+    const shots = [
+      ...HALVES.flatMap((half) => parsed.boxes[half].map((b) => ({ ...b.shot, half }))),
+      ...Object.entries(index.widgets).filter(([, w]) => w.shot)
+        .map(([name, w]) => ({ kind: "widget", name, align: "left", ...w.shot, half: "widgets" })),
+    ];
+    Object.assign(layout, parsed, { theme, themes: themes.themes, text, index, files, previews, shots, fonts, read, dir, sel: null, undo: [], redo: [], message: "" });
+    layout.original = Object.fromEntries(HALVES.map((r) => [r, parsed.boxes[r].map((b) => b.line)]));
+  } catch (e) {
+    if (!quiet) alert(`Cannot open the layout: ${e.message}`);
+  }
+  renderThemes();
+  renderLayout();
+}
+
+// The Theme select: the themes of docs/themes.json, with the open theme.
+function renderThemes() {
+  const sel = $("themeSel");
+  sel.replaceChildren(...layout.themes.map((name) => new Option(name, name, false, name === layout.theme)));
+  sel.disabled = layout.text === null;
+}
+
+$("themeSel").addEventListener("change", async (e) => {
+  const sel = e.target;
+  sel.blur();
+  if (sel.value === layout.theme) return;
+  if (layoutDirty() && !confirm(`Discard the unsaved changes of the ${layout.theme} theme?`)) {
+    sel.value = layout.theme;
+    return;
+  }
+  const half = layout.half;
+  await loadLayout(layout.read, layout.dir, false, sel.value);
+  setHalf(half);
+});
+
+async function handleAt(dir, path, create = false) {
+  const parts = path.split("/");
+  let d = dir;
+  for (const p of parts.slice(0, -1)) d = await d.getDirectoryHandle(p, { create });
+  return d.getFileHandle(parts.at(-1), { create });
+}
+
+const dirReader = (dir) => async (path) => (await handleAt(dir, path)).getFile();
+
+// make editor serves the repo, so the files are next to tools/.
+async function fetchReader(path) {
+  const r = await fetch(`../${path}`);
+  if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`);
+  return r.blob();
+}
+
+async function openRepo() {
+  if (layoutDirty() && !confirm("Discard the unsaved layout changes?")) return;
+  if (!window.showDirectoryPicker) {
+    $("dirInput").click();
+    return;
+  }
+  let dir;
+  try {
+    dir = await showDirectoryPicker({ id: "repo", mode: "readwrite" });
+  } catch {
+    return;  // the user closed the picker
+  }
+  await loadLayout(dirReader(dir), dir, false);
+}
+
+// Other browsers: the files of the folder, read only. Save downloads.
+$("dirInput").addEventListener("change", async (e) => {
+  const files = new Map([...e.target.files].map((f) => [f.webkitRelativePath.split("/").slice(1).join("/"), f]));
+  e.target.value = "";
+  await loadLayout(async (path) => {
+    if (!files.has(path)) throw new Error(`the folder has no ${path}. Select the nice-view-themes folder.`);
+    return files.get(path);
+  }, null, false);
+});
+
+async function saveLayout() {
+  if (layout.text === null) return;
+  const bad = HALVES.find((half) => problems(layout.boxes[half]).size);
+  if (bad) {
+    alert(`Correct the red boxes of the ${bad} layout first: the generator does not accept them.`);
+    return;
+  }
+  const text = layoutText(), added = newFiles();
+  const writes = [[themeFile(layout.theme), text], ...added.map(([path, f]) => [path, f.blob])];
+  try {
+    for (const [path, now] of writes) {
+      const data = typeof now === "string" ? new Blob([now], { type: "text/plain" }) : now;
+      if (layout.dir) {
+        const out = await (await handleAt(layout.dir, path, true)).createWritable();
+        await out.write(data);
+        await out.close();
+      } else {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(data);
+        a.download = path.split("/").at(-1);
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      }
+    }
+  } catch (e) {
+    alert(`Save failed: ${e.message}`);
+    return;
+  }
+  for (const [, f] of added) {
+    if (layout.dir) delete f.blob;
+    else f.downloaded = true;
+  }
+  const names = writes.map(([path]) => path).join(", ");
+  // The saved file has the same boxes in the same order. The previews stay
+  // as they are until make assets.
+  const parsed = parseLayout(text, layout.index.text_font);
+  for (const half of HALVES) parsed.boxes[half].forEach((b, i) => { b.shot = layout.boxes[half][i].shot; });
+  Object.assign(layout, parsed, { text });
+  layout.original = Object.fromEntries(HALVES.map((r) => [r, parsed.boxes[r].map((b) => b.line)]));
+  // The undo steps refer to the lines of the file before the save.
+  layout.undo = [];
+  layout.redo = [];
+  layout.message = layout.dir
+    ? `Saved ${names}. Run make assets.`
+    : `Downloaded ${names}. Put each in its folder and run make assets.`;
+  renderLayout();
+}
+
+// Open an asset file (a repo path) in Pixels. With a repo folder (Chrome,
+// Edge), Save writes back to the file.
+async function openAsset(path) {
+  const info = assetInfo(path);
+  if (info.missing) {
+    alert(`${path} does not exist.`);
+    return;
+  }
+  if (state.dirty && !confirm("Discard the unsaved changes of the image?")) return;
+  try {
+    const added = layout.files[path]?.blob;
+    const blob = added ?? await layout.read(path);
+    const name = path.split("/").at(-1);
+    const file = blob instanceof File ? blob : new File([blob], name, { type: blob.type });
+    const handle = layout.dir && !added ? await handleAt(layout.dir, path) : null;
+    await loadFile(file, handle, { path });
+  } catch (e) {
+    alert(`Cannot open ${path}: ${e.message}`);
+  }
+}
+
+function openArt() {
+  const paths = boxAssets(selBox());
+  if (paths.length) openAsset(paths[0]);
+}
+
+// After a save in Pixels: the boxes show the new image at once, and an art
+// box keeps the size of its art. The text boxes of a font sheet show the
+// new glyphs.
+async function artSaved(path) {
+  const font = sheetFont(path);
+  if (font) {
+    layout.fonts[font] = makeFont(layout.index.fonts[font], state.frames[0].slice(), W);
+    return;
+  }
+  const bits = state.frames[0].slice();
+  layout.files[path] = { bits, w: W, h: H, canvas: bitsCanvas(bits, W, H) };
+  const boxes = allBoxes().filter((b) => isArt(b) && artPath(b.file) === path);
+  if (boxes.some((b) => b.w !== W || b.h !== H)) {
+    layoutPush();
+    for (const b of boxes) Object.assign(b, { w: W, h: H });
+  }
+}
+
+// --- Layout: edit
+
+const layoutSnapshot = () => structuredClone(layout.boxes);
+
+function layoutPush() {
+  layout.undo.push(layoutSnapshot());
+  if (layout.undo.length > UNDO_LIMIT) layout.undo.shift();
+  layout.redo = [];
+  layout.message = "";
+}
+
+function layoutRestore(from, to) {
+  if (!from.length) return;
+  to.push(layoutSnapshot());
+  const snap = from.pop();
+  layout.boxes = snap;
+  if (layout.sel !== null && layout.sel >= curBoxes().length) layout.sel = null;
+  renderLayout();
+}
+
+const layoutUndo = () => layoutRestore(layout.undo, layout.redo);
+const layoutRedo = () => layoutRestore(layout.redo, layout.undo);
+
+// Change box b (by default the selected box) as one undo step.
+function editBox(fn, b = selBox()) {
+  if (!b || !curBoxes().includes(b)) return;
+  layoutPush();
+  fn(b);
+  renderLayout();
+}
+
+// Show another file in an art box: a file from any folder. A file from
+// outside ART_DIR goes into it when the layout is saved. The box takes the
+// size of the file.
+async function chooseArt(b) {
+  const pick = await pickImages();
+  if (!pick) return;
+  const file = await importArt(pick);
+  if (file === null) return renderLayout();
+  editBox((x) => Object.assign(x, { file }, artSize(file)), b);
+}
+
+let artPick = null;
+
+function fillArtDialog() {
+  const file = $("artFrom").value === "file";
+  for (const el of document.querySelectorAll(".fromFile")) el.classList.toggle("off", !file);
+  for (const el of document.querySelectorAll(".fromBlank")) el.classList.toggle("off", file);
+}
+$("artFrom").addEventListener("change", fillArtDialog);
+$("artPick").addEventListener("click", async () => {
+  const pick = await pickImages();
+  if (!pick) return;
+  artPick = pick;
+  const n = pick.files.length;
+  $("artFile").textContent = pick.file ? artPath(pick.file)
+    : n > 1 ? `${n} files, ${pick.files[0].name} to ${pick.files[n - 1].name}` : pick.files[0].name;
+  if (!$("artName").value) $("artName").value = cName(pickStem(pick.files));
+});
+
+// New art: from a file in any folder, or a blank image that opens in
+// Pixels. The new file goes into ART_DIR when the layout is saved.
+async function newArt() {
+  if (!layout.index) return;
+  const dialog = $("artDialog");
+  artPick = null;
+  $("artFile").textContent = "no file";
+  $("artName").value = "";
+  fillArtDialog();
+  dialog.returnValue = "";
+  dialog.showModal();
+  await new Promise((resolve) => dialog.addEventListener("close", resolve, { once: true }));
+  if (dialog.returnValue !== "ok") return;
+  const stem = $("artName").value.trim();
+  if (!NAME_RE.test(stem)) {
+    alert(`${stem}: give a name of a-z, 0-9 and _ that starts with a letter (it is part of a C name).`);
+    return;
+  }
+  if ($("artFrom").value === "file") {
+    if (!artPick) {
+      alert("Choose a file for the new art.");
+      return;
+    }
+    const file = await importArt(artPick, artPick.file ? null : stem);
+    if (file === null) return;
+    const path = artPath(file);
+    layout.message = layout.files[path].blob ? `${path} is new. Save the layout to write it.` : `${path} is art of the repo.`;
+    renderLayout();
+    return;
+  }
+  const w = Math.round(Number($("artW").value)), h = Math.round(Number($("artH").value));
+  if (!(w >= 1 && w <= 512 && h >= 1 && h <= 512)) {
+    alert("The size must be from 1 to 512 px on each side.");
+    return;
+  }
+  const path = artPath(`${stem}.png`);
+  if (artFiles().some((f) => stemOf(f) === stem) || !(await readArt(layout.read, path)).missing) {
+    alert(`${stem} is the name of other art: give another name.`);
+    return;
+  }
+  if (state.dirty && !confirm("Discard the unsaved changes of the image?")) return;
+  const bits = new Uint8Array(w * h);
+  layout.files[path] = { bits, w, h, canvas: bitsCanvas(bits, w, h), blob: await pngBlob(bits, w, h) };
+  setView("pixels");
+  setSize(w, h);
+  resetDocument([new Uint8Array(w * h)], [FRAME_MS], `${stem}.png`, null, { path });
+  state.dirty = true;
+  updateChrome();
+}
+
+// An art box is the size of its art: a new size changes the canvas of the
+// art in Pixels, and Save there resizes the box.
+async function resizeArt(b, w, h) {
+  if (w < 1 || h < 1 || !b.file) return renderLayout();
+  await openAsset(artPath(b.file));
+  if (state.asset?.path === artPath(b.file)) resizeCanvas(w, h);
+}
+
+function moveBox(dx, dy) {
+  if (dx || dy) editBox((b) => { b.x += dx; b.y += dy; });
+}
+
+function resizeBox(dw, dh) {
+  const b = selBox();
+  if (!b || isArt(b)) return;
+  const w = Math.max(1, b.w + dw), h = Math.max(1, b.h + dh);
+  if (w !== b.w || h !== b.h) editBox((x) => { x.w = w; x.h = h; });
+}
+
+function deleteBox() {
+  if (!selBox()) return;
+  layoutPush();
+  curBoxes().splice(layout.sel, 1);
+  layout.sel = null;
+  renderLayout();
+}
+
+// The first place, from the top left, where a w x h box overlaps no box.
+function freeSpot(w, h) {
+  const boxes = curBoxes();
+  for (let y = 0; y + h <= SCREEN_H; y++) {
+    for (let x = 0; x + w <= SCREEN_W; x++) {
+      if (!boxes.some((o) => x < o.x + o.w && o.x < x + w && y < o.y + o.h && o.y < y + h)) return { x, y };
+    }
+  }
+  return { x: 0, y: 0 };
+}
+
+function fillAddNames() {
+  const kind = $("addKind").value;
+  $("addName").replaceChildren(...Object.keys(layout.index.widgets).map((n) => new Option(n, n)));
+  $("addName").classList.toggle("off", kind === "text");
+  $("addText").classList.toggle("off", kind !== "text");
+  for (const el of document.querySelectorAll(".fontRow")) el.classList.toggle("off", kind !== "text");
+  const fonts = Object.keys(layout.index.fonts);
+  if ([...$("addFont").options].map((o) => o.value).join() !== fonts.join()) {
+    $("addFont").replaceChildren(...fonts.map((f) => new Option(f, f, false, f === layout.index.text_font)));
+  }
+  $("addFile").replaceChildren(...artFiles().map((f) => new Option(f, f)));
+  fillAddFile();
+}
+$("addKind").addEventListener("change", fillAddNames);
+
+// The File row is for the art widget only.
+function fillAddFile() {
+  const art = $("addKind").value === "widget" && $("addName").value === ART;
+  for (const el of document.querySelectorAll(".fileRow")) el.classList.toggle("off", !art);
+}
+$("addName").addEventListener("change", fillAddFile);
+
+// A new box gets the smallest size of its widget, the size of its art, or
+// the size of its text. It goes to the first free place.
+async function addBox() {
+  if (!layout.index) return;
+  const dialog = $("addDialog");
+  fillAddNames();
+  dialog.returnValue = "";
+  dialog.showModal();
+  await new Promise((resolve) => dialog.addEventListener("close", resolve, { once: true }));
+  if (dialog.returnValue !== "ok") return;
+  const kind = $("addKind").value;
+  const name = kind === "text" ? $("addText").value : $("addName").value;
+  const font = kind === "text" ? $("addFont").value : "";
+  const file = kind === "widget" && name === ART ? $("addFile").value : "";
+  if (!name) return;
+  if (kind === "widget" && name === ART && !file) {
+    alert("There is no art file: make one with Edit > New art.");
+    return;
+  }
+  let size = { w: SCREEN_W, h: 16 };
+  const widget = kind === "widget" ? layout.index.widgets[name] : null;
+  if (file) {
+    size = artSize(file);
+  } else if (widget?.size || widget?.min) {
+    const [w, h] = widget.size ?? widget.min;
+    size = { w, h };
+  } else if (kind === "text") {
+    const f = layout.fonts[font];
+    const width = f ? textBits(f, name, SCREEN_W, 1, "left").width ?? SCREEN_W : SCREEN_W;
+    size = { w: Math.max(1, Math.min(SCREEN_W, width - 1)), h: f ? f.meta.line_height : 16 };
+  }
+  layoutPush();
+  const b = { kind, name, file, ...size, ...freeSpot(size.w, size.h), align: "left", font, line: null, orig: null, shot: null };
+  curBoxes().push(b);
+  layout.sel = curBoxes().length - 1;
+  renderLayout();
+}
+
+function selectBox(i) {
+  layout.sel = i;
+  renderLayout();
+}
+
+function setHalf(half) {
+  layout.half = half;
+  layout.sel = null;
+  renderLayout();
+}
+
+function layoutCell(e) {
+  const r = lcanvas.getBoundingClientRect();
+  return {
+    x: Math.floor((e.clientX - r.left) / layout.scale),
+    y: Math.floor((e.clientY - r.top) / layout.scale),
+  };
+}
+
+// The last box that contains c, as the last one draws on top.
+function boxAt(c) {
+  const boxes = curBoxes();
+  for (let i = boxes.length - 1; i >= 0; i--) {
+    const b = boxes[i];
+    if (c.x >= b.x && c.y >= b.y && c.x < b.x + b.w && c.y < b.y + b.h) return i;
+  }
+  return null;
+}
+
+// The edges of the selected box under the pointer, or null. An art box
+// keeps the size of its art.
+function edgesAt(e) {
+  const b = selBox();
+  if (!b || isArt(b)) return null;
+  const r = lcanvas.getBoundingClientRect(), s = layout.scale;
+  const px = e.clientX - r.left, py = e.clientY - r.top;
+  const x0 = b.x * s, x1 = (b.x + b.w) * s, y0 = b.y * s, y1 = (b.y + b.h) * s;
+  if (px < x0 - EDGE || px > x1 + EDGE || py < y0 - EDGE || py > y1 + EDGE) return null;
+  const near = (a, z) => Math.abs(a - z) <= EDGE;
+  const edges = { l: near(px, x0), r: near(px, x1), t: near(py, y0), b: near(py, y1) };
+  if (edges.l && edges.r) edges[Math.abs(px - x0) < Math.abs(px - x1) ? "r" : "l"] = false;
+  if (edges.t && edges.b) edges[Math.abs(py - y0) < Math.abs(py - y1) ? "b" : "t"] = false;
+  return edges.l || edges.r || edges.t || edges.b ? edges : null;
+}
+
+function edgeCursor(edges) {
+  if ((edges.l && edges.t) || (edges.r && edges.b)) return "nwse-resize";
+  if ((edges.r && edges.t) || (edges.l && edges.b)) return "nesw-resize";
+  return edges.l || edges.r ? "ew-resize" : "ns-resize";
+}
+
+// preventDefault keeps the focus where it is, so first blur a field of the
+// panel: its change event then edits the box that the field is for.
+function blurProps() {
+  const el = document.activeElement;
+  if ($("props").contains(el) || $("artList").contains(el)) el.blur();
+}
+
+lcanvas.addEventListener("pointerdown", (e) => {
+  if (e.button !== 0) return;
+  e.preventDefault();
+  blurProps();
+  const c = layoutCell(e);
+  const edges = edgesAt(e);
+  if (!edges) layout.sel = boxAt(c);
+  const b = selBox();
+  if (b) {
+    lcanvas.setPointerCapture(e.pointerId);
+    layout.drag = { start: c, rect: { x: b.x, y: b.y, w: b.w, h: b.h }, edges, pushed: false };
+  }
+  renderLayout();
+});
+
+lcanvas.addEventListener("pointermove", (e) => {
+  const c = layoutCell(e);
+  layout.hover = c.x >= 0 && c.y >= 0 && c.x < SCREEN_W && c.y < SCREEN_H ? c : null;
+  const d = layout.drag;
+  if (d) {
+    const b = selBox();
+    const dx = c.x - d.start.x, dy = c.y - d.start.y;
+    let { x, y, w, h } = d.rect;
+    if (!d.edges) {
+      x += dx;
+      y += dy;
+    } else {
+      if (d.edges.l) { const nx = Math.min(x + dx, x + w - 1); w += x - nx; x = nx; }
+      if (d.edges.r) w = Math.max(1, w + dx);
+      if (d.edges.t) { const ny = Math.min(y + dy, y + h - 1); h += y - ny; y = ny; }
+      if (d.edges.b) h = Math.max(1, h + dy);
+    }
+    if ((x !== b.x || y !== b.y || w !== b.w || h !== b.h) && !d.pushed) {
+      layoutPush();
+      d.pushed = true;
+    }
+    Object.assign(b, { x, y, w, h });
+  }
+  const edges = d ? d.edges : edgesAt(e);
+  lcanvas.style.cursor = edges ? edgeCursor(edges) : d || boxAt(c) !== null ? "move" : "default";
+  renderLayout();
+});
+
+function endDrag() {
+  layout.drag = null;
+  renderLayout();
+}
+
+lcanvas.addEventListener("pointerup", endDrag);
+lcanvas.addEventListener("pointercancel", endDrag);
+lcanvas.addEventListener("pointerleave", () => {
+  layout.hover = null;
+  renderLayout();
+});
+lcanvas.addEventListener("dblclick", (e) => {
+  layout.sel = boxAt(layoutCell(e));
+  renderLayout();
+  openArt();
+});
+
+// --- Layout: rendering
+
+// The hatch of a widget box that has no preview yet, or of a text that does
+// not fit.
+const hatch = (() => {
+  const c = document.createElement("canvas");
+  c.width = c.height = 8;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#24242a";
+  ctx.fillRect(0, 0, 8, 8);
+  ctx.strokeStyle = "#3a3a44";
+  ctx.beginPath();
+  ctx.moveTo(0, 8);
+  ctx.lineTo(8, 0);
+  ctx.stroke();
+  return lctx.createPattern(c, "repeat");
+})();
+
+function drawBox(b, s) {
+  const art = isArt(b) ? layout.files[artPath(b.file)]?.canvas ?? null : null;
+  if (art) {
+    lctx.drawImage(art, b.x * s, b.y * s, art.width * s, art.height * s);
+    return;
+  }
+  const font = b.kind === "text" ? layout.fonts[b.font] : null;
+  const text = font ? textBits(font, b.name, b.w, b.h, b.align) : null;
+  if (text?.bits) {
+    lctx.drawImage(bitsCanvas(text.bits, b.w, b.h), b.x * s, b.y * s, b.w * s, b.h * s);
+    return;
+  }
+  const same = (shot) => shot && ["kind", "name", "w", "h", "align"].every((k) => shot[k] === b[k]);
+  const shot = same(b.shot) ? { ...b.shot, half: layout.half } : layout.shots.find(same);
+  const preview = shot && layout.previews[shot.half];
+  if (preview) {
+    const p = preview.scale;
+    lctx.drawImage(preview.img, shot.x * p, shot.y * p, b.w * p, b.h * p, b.x * s, b.y * s, b.w * s, b.h * s);
+    return;
+  }
+  lctx.save();
+  lctx.fillStyle = hatch;
+  lctx.fillRect(b.x * s, b.y * s, b.w * s, b.h * s);
+  lctx.beginPath();
+  lctx.rect(b.x * s, b.y * s, b.w * s, b.h * s);
+  lctx.clip();
+  lctx.fillStyle = "#8a8a93";
+  lctx.font = "11px ui-monospace, Menlo, monospace";
+  lctx.fillText(b.name, b.x * s + 4, b.y * s + Math.min(b.h * s - 3, 14));
+  lctx.restore();
+}
+
+function renderProps(b, problem) {
+  const props = $("props");
+  // Keep the field that the user types in, if it is for this box.
+  if (props.box === b && props.contains(document.activeElement)) return;
+  props.box = b;
+  if (!b) {
+    props.replaceChildren(Object.assign(document.createElement("span"), { className: "note", textContent: "Select a box." }));
+    return;
+  }
+  const row = (text, field) => {
+    const l = document.createElement("label");
+    l.textContent = text;
+    props.append(l, field);
+  };
+  const number = (key) => {
+    const input = Object.assign(document.createElement("input"), { type: "number", value: b[key] });
+    const art = isArt(b) && (key === "w" || key === "h");
+    input.title = art ? `${key}: an art box is the size of its art. A new size changes the art canvas in Pixels.` : key;
+    input.addEventListener("change", () => {
+      const v = Math.round(Number(input.value));
+      if (!Number.isFinite(v) || v === b[key]) return;
+      if (art) resizeArt(b, key === "w" ? v : b.w, key === "h" ? v : b.h);
+      else editBox((x) => { x[key] = v; }, b);
+    });
+    return input;
+  };
+  const select = (key, values) => {
+    const s = document.createElement("select");
+    s.append(...values.map((v) => new Option(v, v, false, v === b[key])));
+    s.addEventListener("change", () => editBox((x) => {
+      x[key] = s.value;
+      if (key === "file") Object.assign(x, artSize(x.file));
+    }, b));
+    return s;
+  };
+  props.replaceChildren();
+  row("kind", Object.assign(document.createElement("span"), { textContent: b.kind }));
+  if (b.kind === "text") {
+    const input = Object.assign(document.createElement("input"), { type: "text", value: b.name });
+    input.addEventListener("change", () => editBox((x) => { x.name = input.value; }, b));
+    row("text", input);
+  } else if (isArt(b)) {
+    row("widget", Object.assign(document.createElement("span"), { textContent: ART }));
+    const files = artFiles();
+    row("file", select("file", files.includes(b.file) ? files : [b.file, ...files]));
+  } else {
+    const names = Object.keys(layout.index?.widgets ?? {}).filter((n) => n !== ART);
+    row("widget", select("name", names.includes(b.name) ? names : [b.name, ...names]));
+  }
+  const xywh = document.createElement("span");
+  xywh.className = "xywh";
+  xywh.append(number("x"), number("y"), number("w"), number("h"));
+  row("x y w h", xywh);
+  if (b.kind === "text") {
+    row("font", select("font", Object.keys(layout.index?.fonts ?? {})));
+    row("align", select("align", ALIGNS));
+  }
+  if (problem) props.append(Object.assign(document.createElement("span"), { className: "problem", textContent: problem }));
+}
+
+// The asset files of the selected box, or with no box all art files and the
+// images of the widgets. Edit opens a file in Pixels. Choose gives an art
+// box a file from any folder.
+function renderArtList(b) {
+  const list = $("artList");
+  list.box = b;
+  $("assetsTitle").textContent = b ? "Assets of the box" : "Assets";
+  const images = Object.values(layout.index?.widgets ?? {}).flatMap((w) => w.assets);
+  const paths = b ? boxAssets(b) : layout.index ? [...new Set([...artFiles().map(artPath), ...images])] : [];
+  const span = (className, textContent) => Object.assign(document.createElement("span"), { className, textContent });
+  const rows = paths.map((path) => {
+    const info = assetInfo(path);
+    const row = document.createElement("div");
+    row.className = "asset" + (info.missing ? " bad" : "");
+    row.dataset.path = path;
+    const edit = Object.assign(document.createElement("button"), { textContent: "Edit", title: `Edit ${path} in Pixels` });
+    edit.addEventListener("click", () => openAsset(path));
+    const file = document.createElement("div");
+    file.className = "file";
+    file.append(Object.assign(span("path", path), { title: path }));
+    if (layout.files[path]?.blob && !layout.files[path].downloaded) {
+      file.append(Object.assign(span("new", "new"), { title: "Save layout writes this file" }));
+    }
+    if (b && isArt(b)) {
+      const choose = Object.assign(document.createElement("button"), { textContent: "Choose...", title: "Show a PNG or GIF from any folder in the box" });
+      choose.addEventListener("click", () => chooseArt(b));
+      file.append(choose);
+    }
+    row.append(span("name", assetName(path)), span("size", info.missing ? "no file" : `${info.w}x${info.h}`), edit, file);
+    return row;
+  });
+  if (!b && layout.index) {
+    const add = Object.assign(document.createElement("button"), { textContent: "New art..." });
+    add.dataset.act = "newArt";
+    rows.push(add);
+  }
+  if (b && isArt(b) && !b.file) {
+    const choose = Object.assign(document.createElement("button"), { textContent: "Choose...", title: "Show a PNG or GIF from any folder in the box" });
+    choose.addEventListener("click", () => chooseArt(b));
+    rows.push(choose);
+  }
+  if (!rows.length) {
+    const text = b ? "This box has no asset files." : "Open the repo to see its assets.";
+    rows.push(span("note", text));
+  }
+  list.replaceChildren(...rows);
+}
+
+function renderLayout() {
+  const open = layout.text !== null;
+  lcanvas.classList.toggle("off", !open);
+  $("layoutEmpty").classList.toggle("off", open);
+  const stage = $("layoutStage");
+  const s = Math.max(1, Math.floor(Math.min(stage.clientWidth / SCREEN_W, stage.clientHeight / SCREEN_H)));
+  if (s !== layout.scale || lcanvas.width !== SCREEN_W * s) {
+    layout.scale = s;
+    lcanvas.width = SCREEN_W * s;
+    lcanvas.height = SCREEN_H * s;
+  }
+  const boxes = curBoxes();
+  const bad = problems(boxes);
+  const sel = selBox();
+
+  lctx.imageSmoothingEnabled = false;
+  lctx.fillStyle = `rgb(${DARK})`;
+  lctx.fillRect(0, 0, lcanvas.width, lcanvas.height);
+  for (const b of boxes) drawBox(b, s);
+  if (layout.grid && s >= 3) drawGrid(lctx, SCREEN_W, SCREEN_H, s, true);
+  boxes.forEach((b, i) => {
+    const cur = i === layout.sel;
+    lctx.lineWidth = cur ? 2 : 1;
+    lctx.strokeStyle = bad.has(i) ? BAD : cur ? "#7aa2f7" : "rgba(255,255,255,0.3)";
+    const o = cur ? 1 : 0.5;
+    lctx.strokeRect(b.x * s + o, b.y * s + o, b.w * s - 2 * o, b.h * s - 2 * o);
+  });
+  if (sel) {
+    // The tag of the selected box: its kind in bold, then its name.
+    const bold = "bold 11px ui-monospace, Menlo, monospace", plain = "11px ui-monospace, Menlo, monospace";
+    const [k, n] = labelParts(sel);
+    const kind = `${k}:`, name = ` ${n}`;
+    lctx.font = bold;
+    const kw = lctx.measureText(kind).width;
+    lctx.font = plain;
+    const tw = kw + lctx.measureText(name).width + 10;
+    const tx = Math.max(0, Math.min(sel.x * s, lcanvas.width - tw));
+    const ty = sel.y > 0 ? sel.y * s - 16 : (sel.y + sel.h) * s + 1;
+    lctx.fillStyle = bad.has(layout.sel) ? BAD : "#7aa2f7";
+    lctx.fillRect(tx, ty, tw, 15);
+    lctx.fillStyle = "#111";
+    lctx.font = bold;
+    lctx.fillText(kind, tx + 5, ty + 11);
+    lctx.font = plain;
+    lctx.fillText(name, tx + 5 + kw, ty + 11);
+  }
+
+  $("boxList").replaceChildren(...boxes.map((b, i) => {
+    const row = document.createElement("div");
+    row.className = (i === layout.sel ? "cur " : "") + (bad.has(i) ? "bad" : "");
+    const span = (className, text) => Object.assign(document.createElement("span"), { className, textContent: text });
+    const [kind, name] = labelParts(b);
+    row.append(span("kind", kind), ` ${name} `, span("where", `${b.x},${b.y} ${b.w}x${b.h}`));
+    row.title = bad.get(i) ?? "";
+    row.addEventListener("click", () => selectBox(i));
+    return row;
+  }));
+  renderProps(sel, bad.get(layout.sel));
+  renderArtList(sel);
+  refreshActions();
+
+  if (view !== "layout") return;
+  let status;
+  if (!open) {
+    status = "Open repo: select the nice-view-themes folder";
+  } else {
+    const where = layout.hover ? `x ${layout.hover.x} y ${layout.hover.y}   ` : "";
+    const what = sel ? `${label(sel)} at ${sel.x},${sel.y} ${sel.w}x${sel.h}${bad.has(layout.sel) ? ": " + bad.get(layout.sel) : ""}   ` : "";
+    status = `${where}${what}${layout.message || `${layout.theme}.toml`}${layoutDirty() ? " *" : ""}`;
+  }
+  $("status").textContent = status;
+  document.title = `${layoutDirty() ? "* " : ""}${layout.theme ?? "layout"} - 1-bit pixel editor`;
+}
+
+// Pixels: the asset that Layout opened, and the way back.
+function renderAssetInfo() {
+  const info = $("assetInfo");
+  if (!state.asset) {
+    info.replaceChildren();
+    return;
+  }
+  const back = Object.assign(document.createElement("button"), { textContent: "Back to layout" });
+  back.dataset.act = "layoutView";
+  info.replaceChildren(assetName(state.asset.path), back);
+  info.title = state.asset.path;
+}
+
+function setView(name) {
+  view = name;
+  const on = name === "layout";
+  if (on && state.playTimer !== null) stopPlay();
+  document.body.classList.toggle("layout", on);
+  document.body.classList.toggle("pixels", !on);
+  if (!on) {
+    fit();
+    renderAll();
+    return;
+  }
+  renderLayout();
+  // Served by make editor: open the layout of this repo without a picker.
+  if (layout.text === null && !layout.fetched && location.protocol.startsWith("http")) {
+    layout.fetched = true;
+    loadLayout(fetchReader, null, true);
+  }
+}
+
+function layoutKey(e) {
+  // A drag changes the selected box until the pointer goes up. A key that
+  // changes the selection or the half would change another box.
+  if (layout.drag) {
+    e.preventDefault();
+    return;
+  }
+  const mod = e.metaKey || e.ctrlKey;
+  const k = e.key.toLowerCase();
+  if (mod) {
+    if (k === "z") e.shiftKey ? layoutRedo() : layoutUndo();
+    else if (k === "y") layoutRedo();
+    else if (k === "s") saveLayout();
+    else if (k === "o") openRepo();
+    else return;
+  } else if (selBox() && k.startsWith("arrow")) {
+    const n = e.shiftKey ? 8 : 1;
+    const dx = { arrowleft: -n, arrowright: n }[k] ?? 0, dy = { arrowup: -n, arrowdown: n }[k] ?? 0;
+    e.altKey ? resizeBox(dx, dy) : moveBox(dx, dy);
+  } else if (k === "delete" || k === "backspace") deleteBox();
+  else if (k === "enter") openArt();
+  else if (k === "a") addBox();
+  else if (k === "tab") {
+    const n = curBoxes().length;
+    const cur = layout.sel ?? (e.shiftKey ? 0 : -1);
+    if (n) selectBox((cur + (e.shiftKey ? n - 1 : 1)) % n);
+  } else if (k === "escape") selectBox(null);
+  else if (k === "c") setHalf("central");
+  else if (k === "p") setHalf("peripheral");
+  else if (k === "g") ACTIONS.grid.run();
+  else if (k === "l") setView("pixels");
+  else return;
+  e.preventDefault();
+}
+
+// --- Controls --------------------------------------------------------------
+
+function setTool(tool) {
+  state.tool = tool;
+  if (tool !== "select") state.sel = null;
+  renderAll();
+}
+function toggle(key) { state[key] = !state[key]; renderAll(); }
+
+// The menus and the buttons run these actions by their data-act name.
+// enabled() and pressed() set the look of each button and menu item.
+const ACTIONS = {
+  openRepo: { run: openRepo },
+  saveLayout: { run: saveLayout, enabled: () => layout.text !== null },
+  newImage: { run: newImage },
+  openImage: { run: openImage },
+  save: { run: () => save(false) },
+  saveAs: { run: () => save(true) },
+  undo: { run: () => (view === "layout" ? layoutUndo() : undo()), enabled: () => (view === "layout" ? layout.undo : state.undo).length > 0 },
+  redo: { run: () => (view === "layout" ? layoutRedo() : redo()), enabled: () => (view === "layout" ? layout.redo : state.redo).length > 0 },
+  addBox: { run: addBox, enabled: () => layout.index !== null },
+  deleteBox: { run: deleteBox, enabled: () => selBox() !== null },
+  openArt: { run: openArt, enabled: () => boxAssets(selBox()).length > 0 },
+  selectAll: { run: selectAll },
+  endSel: { run: endSel, enabled: () => state.sel !== null },
+  canvasSize: { run: canvasSize },
+  shrinkImage: { run: shrinkImage },
+  cropToSel: { run: cropToSel, enabled: () => state.sel !== null },
+  copy: { run: copySel },
+  cut: { run: cutSel },
+  paste: { run: pasteMenu },
+  newArt: { run: newArt, enabled: () => layout.index !== null },
+  layoutView: { run: () => setView("layout"), pressed: () => view === "layout" },
+  pixelView: { run: () => setView("pixels"), pressed: () => view !== "layout" },
+  central: { run: () => setHalf("central"), pressed: () => layout.half === "central" },
+  peripheral: { run: () => setHalf("peripheral"), pressed: () => layout.half === "peripheral" },
+  zoomIn: { run: () => zoomStep(1), enabled: () => state.scale < ZOOMS.at(-1) },
+  zoomOut: { run: () => zoomStep(-1), enabled: () => state.scale > ZOOMS[0] },
+  zoomFit: { run: zoomFit },
+  grid: {
+    run: () => (view === "layout" ? ((layout.grid = !layout.grid), renderLayout()) : toggle("grid")),
+    pressed: () => (view === "layout" ? layout.grid : state.grid),
+  },
+  onion: { run: () => toggle("onion"), pressed: () => state.onion },
+  pen: { run: () => setTool("pen"), pressed: () => state.tool === "pen" },
+  eraser: { run: () => setTool("eraser"), pressed: () => state.tool === "eraser" },
+  select: { run: () => setTool("select"), pressed: () => state.tool === "select" },
+  dup: { run: () => addFrame(true) },
+  blank: { run: () => addFrame(false) },
+  frameLeft: { run: () => moveFrame(-1), enabled: () => state.cur > 0 },
+  frameRight: { run: () => moveFrame(1), enabled: () => state.cur < state.frames.length - 1 },
+  deleteFrame: { run: deleteFrame, enabled: () => state.frames.length > 1 },
+  play: { run: togglePlay, pressed: () => state.playTimer !== null },
+};
+
+function refreshActions() {
+  for (const el of document.querySelectorAll("[data-act]")) {
+    const a = ACTIONS[el.dataset.act];
+    el.disabled = a.enabled ? !a.enabled() : false;
+    el.classList.toggle("pressed", a.pressed?.() ?? false);
+  }
+}
+
+function closeMenus() {
+  document.querySelector(".menu.open")?.classList.remove("open");
+}
+
+function openMenu(menu) {
+  closeMenus();
+  refreshActions();
+  menu.classList.add("open");
+}
+
+// One click handler for the menu titles, the menu items and the buttons. A
+// focused button would also take Space and the arrow keys, so each blurs.
+document.addEventListener("click", (e) => {
+  const title = e.target.closest(".menu > button");
+  if (title) {
+    const menu = title.parentElement;
+    menu.classList.contains("open") ? closeMenus() : openMenu(menu);
+    title.blur();
+    return;
+  }
+  closeMenus();
+  const el = e.target.closest("[data-act]");
+  if (el && !el.disabled) {
+    el.blur();
+    ACTIONS[el.dataset.act].run();
+  }
+});
+
+// With a menu open, the pointer on another title opens that menu.
+for (const title of document.querySelectorAll(".menu > button")) {
+  title.addEventListener("pointerenter", () => {
+    const open = document.querySelector(".menu.open");
+    if (open && open !== title.parentElement) openMenu(title.parentElement);
+  });
+}
+
+document.addEventListener("keydown", (e) => {
+  if (["INPUT", "SELECT"].includes(e.target.tagName) || document.querySelector("dialog[open]")) return;
+  if (document.querySelector(".menu.open")) {
+    if (e.key === "Escape") {
+      closeMenus();
+      e.preventDefault();
+      return;
+    }
+    closeMenus();
+  }
+  if (view === "layout") {
+    layoutKey(e);
+    return;
+  }
+  const mod = e.metaKey || e.ctrlKey;
+  const k = e.key.toLowerCase();
+  if (mod) {
+    if (k === "z") e.shiftKey ? redo() : undo();
+    else if (k === "y") redo();
+    else if (k === "s") save(e.shiftKey);
+    else if (k === "o") openImage();
+    else if (k === "a") selectAll();
+    else if (k === "d") endSel();
+    else return;
+  } else if (state.sel && k.startsWith("arrow")) {
+    const n = e.shiftKey ? 8 : 1;
+    moveSel({ arrowleft: -n, arrowright: n }[k] ?? 0, { arrowup: -n, arrowdown: n }[k] ?? 0);
+  } else if (state.sel && (k === "escape" || k === "enter")) endSel();
+  else if (state.sel && (k === "delete" || k === "backspace")) clearSel();
+  else if (k === "arrowleft") e.shiftKey ? moveFrame(-1) : selectFrame(state.cur - 1);
+  else if (k === "arrowright") e.shiftKey ? moveFrame(1) : selectFrame(state.cur + 1);
+  else if (k === " ") togglePlay();
+  else if (k === "b") setTool("pen");
+  else if (k === "e") setTool("eraser");
+  else if (k === "s") setTool("select");
+  else if (k === "n") addFrame(true);
+  else if (k === "o") toggle("onion");
+  else if (k === "g") toggle("grid");
+  else if (k === "l") setView("layout");
+  else if (k === "+" || k === "=") zoomStep(1);
+  else if (k === "-") zoomStep(-1);
+  else if (k === "0") zoomFit();
+  else return;
+  e.preventDefault();
+});
+
+window.addEventListener("resize", () => (view === "layout" ? renderLayout() : fit()));
+rebuildThumbs();
+fit();
+renderAll();
+setView("layout");
+</script>
+</body>
+</html>

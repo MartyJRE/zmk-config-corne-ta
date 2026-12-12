@@ -2,16 +2,11 @@ manifest:
     remotes:
         -   name: zmkfirmware
             url-base: https://github.com/zmkfirmware
-        -   name: am
-            url-base: https://github.com/am
     projects:
         -   name: zmk
             remote: zmkfirmware
             revision: 603bc3c75759ae59ead26d7e772f91157833a2e8
             import: app/west.yml
-        # nice!view status screen (Strata). ZMK and Strata are pinned to commits that build together; bump them as a pair.
-        -   name: nice-view-strata
-            remote: am
-            revision: c5cf2988b22a144b98b0aeaf872acd371ba7c29c
+        # The nice!view status screen is vendored in screen/ (see zephyr/module.yml).
     self:
         path: config

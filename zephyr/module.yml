@@ -1,0 +1,6 @@
+# This repo is also a Zephyr module, so the build finds the vendored
+# nice!view themes shield in screen/ (no west project needed).
+name: martin-corne-screen
+build:
+  settings:
+    board_root: screen

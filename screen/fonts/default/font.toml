@@ -1,0 +1,22 @@
+# The LVGL default font of the firmware (LV_FONT_DEFAULT): unscii 8 in the
+# ZMK default config. The firmware has it already, so the generator does not
+# compile it: a text box with font = "default" uses LV_FONT_DEFAULT, and the
+# previews and the editor draw it from this sheet. The sheet comes from
+# lv_font_unscii_8.c of the LVGL revision that ZMK pins. Each glyph is at its
+# LVGL offset in its cell, and each character advances 8 px.
+
+name = "unscii 8"
+author = "Viznut"
+license = "Public domain"
+url = "http://viznut.fi/unscii/"
+lvgl = "LV_FONT_DEFAULT"  # the C font that the firmware uses
+kconfig = "CONFIG_LV_FONT_DEFAULT_UNSCII_8"  # a build with another default font stops
+
+cell = [8, 8]
+columns = 16
+baseline = 8       # rows above the baseline in a cell
+line_height = 9    # px, LVGL line_height
+base_line = 0      # px below the baseline, LVGL base_line
+space_advance = 8  # px, the space has no cell
+advance = 8        # px, the advance of each character (a monospace font)
+chars = '''!"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~'''

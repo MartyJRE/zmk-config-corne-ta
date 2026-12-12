@@ -1,0 +1,9 @@
+{
+  "default": "gem",
+  "themes": [
+    "eye",
+    "gem",
+    "martin",
+    "skulls"
+  ]
+}

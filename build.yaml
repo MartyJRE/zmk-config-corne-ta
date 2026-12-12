@@ -16,7 +16,7 @@
 ---
 include:
   - board: nice_nano//zmk
-    shield: corne_left nice_view_adapter nice_view
+    shield: corne_left nice_view_adapter nice_view_themes
     cmake-args: -DCONFIG_BT_MAX_PAIRED=4  # 3 host profiles + 1 slot for the right half
   - board: nice_nano//zmk
-    shield: corne_right nice_view_adapter nice_view
+    shield: corne_right nice_view_adapter nice_view_themes

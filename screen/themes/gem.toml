@@ -1,0 +1,28 @@
+# A theme: what shows where on each half of the screen. See "Customize the
+# screen" in README.md for the boxes, and run `make assets` after a change.
+# Keep each box on one line: the pixel editor reads and writes the file one
+# line at a time.
+
+description = "The screen of nice-view-gem in its font, Pixel Operator Mono: a WPM gauge, the Bluetooth profiles as squares, and a crystal that turns on the peripheral half."
+font = "pixel_operator_mono"
+
+central = [
+  { text = "SIG", x = 0, y = 1, w = 25, h = 13 },
+  { widget = "output", x = 43, y = 0, w = 24, h = 15 },
+  { text = "BAT", x = 0, y = 19, w = 25, h = 13 },
+  { widget = "battery", x = 26, y = 19, w = 42, h = 13 },
+  { widget = "wpm_gauge", x = 15, y = 42, w = 37, h = 17 },
+  { widget = "wpm_chart", x = 0, y = 64, w = 68, h = 35 },
+  { text = "WPM", x = 0, y = 101, w = 25, h = 13 },
+  { widget = "wpm", x = 26, y = 101, w = 42, h = 13 },
+  { widget = "profiles_squares", x = 0, y = 129, w = 68, h = 3 },
+  { widget = "layer_upper", x = 0, y = 146, w = 68, h = 14 },
+]
+
+peripheral = [
+  { text = "SIG", x = 0, y = 1, w = 25, h = 13 },
+  { widget = "output", x = 43, y = 0, w = 24, h = 15 },
+  { text = "BAT", x = 0, y = 19, w = 25, h = 13 },
+  { widget = "battery", x = 26, y = 19, w = 42, h = 13 },
+  { widget = "art", file = "crystal.gif", x = 0, y = 55, w = 68, h = 69 },
+]

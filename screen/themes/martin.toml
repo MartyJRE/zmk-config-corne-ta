@@ -1,0 +1,29 @@
+# A theme: what shows where on each half of the screen. See "Customize the
+# screen" in README.md for the boxes, and run `make assets` after a change.
+# Keep each box on one line: the pixel editor reads and writes the file one
+# line at a time.
+
+description = "Martin's Corne: connection, battery, the layer in large letters, the last key with its modifiers and the Bluetooth profiles on the left half; battery, link and an art slot on the right half."
+font = "pixel_operator_mono"
+
+central = [
+  { text = "SIG", x = 0, y = 1, w = 25, h = 13 },
+  { widget = "output", x = 43, y = 0, w = 24, h = 15 },
+  { text = "BAT", x = 0, y = 19, w = 25, h = 13 },
+  { widget = "battery", x = 26, y = 19, w = 42, h = 13 },
+  { text = "LAYER", x = 0, y = 48, w = 68, h = 13, align = "center" },
+  { widget = "layer_upper", x = 0, y = 64, w = 68, h = 14 },
+  { text = "KEY", x = 0, y = 94, w = 68, h = 13, align = "center" },
+  { widget = "keyname", x = 0, y = 110, w = 68, h = 14 },
+  { widget = "profiles_squares", x = 0, y = 146, w = 68, h = 3 },
+]
+
+peripheral = [
+  { text = "SIG", x = 0, y = 1, w = 25, h = 13 },
+  { widget = "output", x = 43, y = 0, w = 24, h = 15 },
+  { text = "BAT", x = 0, y = 19, w = 25, h = 13 },
+  { widget = "battery", x = 26, y = 19, w = 42, h = 13 },
+  # Art slot: put your PNG or animated GIF in art/ and point `file` at it.
+  # `w` and `h` must be the image's size; the free area is 68 x 120 (y 38-158).
+  { widget = "art", file = "crystal.gif", x = 0, y = 55, w = 68, h = 69 },
+]

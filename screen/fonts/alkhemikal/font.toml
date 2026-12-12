@@ -1,0 +1,19 @@
+# sheet.png holds one glyph for each character of `chars`, in reading order,
+# in cells of `cell` px (width, height), `columns` cells for each row. Draw
+# each glyph from the left edge of its cell. Rows 0 to baseline - 1 are
+# above the baseline, the rows below it are for descenders, and the last row
+# stays empty. The advance width is the width of the ink plus 1 px. An empty
+# cell leaves its character out of the font.
+
+name = "Alkhemikal"
+author = "jeti"
+license = "CC BY 4.0"
+url = "https://www.dafont.com/alkhemikal.font"
+
+cell = [16, 17]
+columns = 5
+baseline = 12      # rows above the baseline in a cell
+line_height = 16   # px, LVGL line_height
+base_line = 4      # px below the baseline, LVGL base_line
+space_advance = 5  # px, the space has no cell
+chars = '''abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!"#$%&'()*+,-./:;<=>?@[\]^_`{|}~'''

@@ -1,0 +1,28 @@
+# A theme: what shows where on each half of the screen. See "Customize the
+# screen" in README.md for the boxes, and run `make assets` after a change.
+# Keep each box on one line: the pixel editor reads and writes the file one
+# line at a time.
+
+description = "The Bluetooth profiles as eyes, and an eye that blinks on the peripheral half."
+font = "alkhemikal"
+
+central = [
+  { text = "SIG", x = 0, y = 0, w = 25, h = 16 },
+  { widget = "output", x = 43, y = 0, w = 24, h = 15 },
+  { text = "BAT", x = 0, y = 18, w = 25, h = 16 },
+  { widget = "battery", x = 26, y = 18, w = 42, h = 16 },
+  { widget = "keyname", x = 0, y = 47, w = 68, h = 16 },
+  { widget = "wpm_chart", x = 0, y = 64, w = 68, h = 35 },
+  { text = "WPM", x = 0, y = 100, w = 29, h = 16 },
+  { widget = "wpm", x = 30, y = 100, w = 38, h = 16 },
+  { widget = "profiles", x = 0, y = 126, w = 68, h = 9 },
+  { widget = "layer", x = 0, y = 145, w = 68, h = 15 },
+]
+
+peripheral = [
+  { text = "SIG", x = 0, y = 0, w = 25, h = 16 },
+  { widget = "output", x = 43, y = 0, w = 24, h = 15 },
+  { text = "BAT", x = 0, y = 18, w = 25, h = 16 },
+  { widget = "battery", x = 26, y = 18, w = 42, h = 16 },
+  { widget = "art", file = "eye.gif", x = 0, y = 34, w = 68, h = 126 },
+]
