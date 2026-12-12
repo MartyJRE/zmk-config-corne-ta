@@ -25,7 +25,7 @@ jobs:
       contents: write # commits the pictures and uploads the video
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2
       - run: command -v ffmpeg || brew install ffmpeg
       - run: make gallery video
         working-directory: screen
