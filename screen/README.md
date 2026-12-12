@@ -29,9 +29,16 @@ The scenes are functions in `tools/gen_scenes.py`, which draws them as GIFs.
    compiler). It checks the layout, writes the C to
    `boards/shields/nice_view_themes/generated/` and previews to
    `docs/themes/martin/`.
-4. For the pictures of the main README, add a new scene to `WORLDS` in
-   `tools/gen_scenes.py` and run `uv run --locked tools/gen_scenes.py --gallery`.
-5. Commit everything and push; GitHub Actions builds the firmware.
+4. Add a new scene to `WORLDS` in `tools/gen_scenes.py`: the pictures of the
+   main README show the scenes in that order.
+5. Commit everything and push; GitHub Actions builds the firmware. On `master`
+   the Gallery workflow also redraws those pictures and replaces the video of
+   the `gallery` release. `make gallery` and `make video` do the same here.
+
+The player in the main README is the one part that no workflow can replace:
+GitHub plays only videos that were dropped into a text box on its site. Drop
+the new one into a new issue, without sending it, and put its link in the
+README.
 
 A scene takes about 3 KB of flash. The build log of `corne_right` shows how
 much is left: the nice!nano bootloader writes only up to 0xEA000, so
@@ -41,7 +48,9 @@ bootloader drive shows the version.
 
 The lion in `tools/scene_masks/` comes from
 [Heraldic Lion Rampant - Red](https://commons.wikimedia.org/wiki/File:Heraldic_Lion_Rampant_-_Red.svg)
-by Pbrks (CC0).
+by Pbrks (CC0). The tengwar of `ring_verse.png` are set in
+[Alcarin Tengwar](https://github.com/Tosche/Alcarin-Tengwar) by Toshi Omagari (SIL Open Font
+License 1.1), from its sample text of the Ring-verse.
 
 `make editor` opens the pixel editor in the browser for drawing art and
 moving boxes. `README-upstream.md` is the module's full documentation.

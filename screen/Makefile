@@ -1,7 +1,7 @@
 # Regenerate the generated sources and the docs/ previews, serve the pixel
 # editor, format the C code, and run the tests. Run `make` alone for the list of targets.
 
-.PHONY: help assets editor format test
+.PHONY: help assets gallery video editor format test
 .DEFAULT_GOAL := help
 
 EDITOR_PORT ?= 8000
@@ -19,6 +19,13 @@ help: ## Show this list
 # and its previews in docs/themes/<theme>/.
 assets: ## Generate the C assets and the docs/ previews of each theme
 	uv run --locked tools/gen_assets.py
+
+# The Gallery workflow runs both of these when a scene changes on master.
+gallery: ## Draw the pictures of the main README from art/
+	uv run --locked tools/gen_scenes.py --gallery
+
+video: ## Make the video of the gallery in ../build/video/ (macOS, ffmpeg)
+	uv run --locked tools/gen_video.py ../build/video/corne-fantasy-screens.mp4
 
 # Chrome and Edge can save back to the file that you opened.
 editor: ## Serve the repo on 127.0.0.1 and open the pixel editor (EDITOR_PORT=8000)

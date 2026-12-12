@@ -40,32 +40,49 @@ TITLE_H = 6  # an empty row, then letters of 5 px
 SCENES = {}
 TITLES = {
     "ainulindale": "AINULINDALE",
+    "alqualonde": "ALQUALONDE",
+    "anduril": "ANDURIL",
     "argonath": "THE ARGONATH",
     "arrakis": "ARRAKIS",
+    "ash_nazg": "ASH NAZG",
     "bag_end": "BAG END",
     "balrog": "DURIN'S BANE",
     "barad_dur": "BARAD-DUR",
+    "bombadil": "TOM BOMBADIL",
     "cintra": "CINTRA",
+    "coronation": "YOU BOW TO NO ONE",
     "cuivienen": "CUIVIENEN",
     "doriath": "DORIATH",
     "dragon_moon": "DRAGONSTONE",
     "durin_doors": "DOORS OF DURIN",
     "earendil": "EARENDIL",
+    "edoras": "EDORAS",
+    "erebor": "EREBOR",
+    "esgaroth": "ESGAROTH",
+    "feanor": "OATH OF FEANOR",
+    "fellowship": "THE FELLOWSHIP",
     "fremen_rider": "SHAI-HULUD",
     "god_emperor": "GOD EMPEROR",
     "gondolin": "GONDOLIN",
     "harrenhal": "HARRENHAL",
+    "helms_deep": "HELM'S DEEP",
     "imladris": "IMLADRIS",
     "iron_throne": "IRON THRONE",
     "kaer_morhen": "KAER MORHEN",
     "kings_landing": "KING'S LANDING",
+    "kinslaying": "THE KINSLAYING",
     "lothlorien": "LOTHLORIEN",
+    "mandos": "DOOM OF MANDOS",
     "minas_tirith": "MINAS TIRITH",
     "moria_halls": "KHAZAD-DUM",
     "nargothrond": "NARGOTHROND",
+    "narsil": "NARSIL",
     "nazgul": "NAZGUL",
+    "nimloth": "NIMLOTH",
     "numenor": "NUMENOR",
     "one_ring": "THE ONE RING",
+    "orthanc": "ORTHANC",
+    "palantir": "PALANTIR",
     "sandworm": "THE MAKER",
     "sauron_crown": "SAURON",
     "sigil_arryn": "ARRYN",
@@ -76,32 +93,42 @@ TITLES = {
     "sigil_stark": "STARK",
     "sigil_targaryen": "TARGARYEN",
     "sigil_tully": "TULLY",
+    "silmarils": "SILMARILLI",
     "smaug": "SMAUG",
     "thangorodrim": "THANGORODRIM",
     "the_wall": "THE WALL",
+    "trolls": "THE TROLLS",
     "two_trees": "THE TWO TREES",
+    "valinor": "VALINOR",
     "weirwood": "WEIRWOOD",
     "witcher": "THE WITCHER",
 }
 WORLDS = {  # the pictures of the main README
-    "middle-earth": [
-        "ainulindale", "two_trees", "cuivienen", "thangorodrim", "doriath", "nargothrond", "gondolin", "earendil",
-        "numenor", "imladris", "lothlorien", "bag_end", "smaug", "durin_doors", "moria_halls", "balrog",
-        "argonath", "minas_tirith", "barad_dur", "one_ring", "sauron_crown", "nazgul",
+    "elder-days": [
+        "ainulindale", "two_trees", "valinor", "cuivienen", "silmarils", "feanor", "alqualonde", "mandos",
+        "thangorodrim", "doriath", "nargothrond", "gondolin", "earendil", "numenor", "nimloth", "narsil",
+    ],
+    "third-age": [
+        "bag_end", "trolls", "erebor", "esgaroth", "smaug", "bombadil", "imladris", "fellowship",
+        "durin_doors", "moria_halls", "balrog", "lothlorien", "argonath", "edoras", "helms_deep", "orthanc",
+        "palantir", "anduril", "minas_tirith", "barad_dur", "one_ring", "ash_nazg", "sauron_crown", "nazgul",
+        "coronation",
     ],
     "westeros": [
-        "the_wall", "weirwood", "dragon_moon", "harrenhal", "iron_throne", "kings_landing",
-        "sigil_stark", "sigil_lannister", "sigil_targaryen", "sigil_greyjoy",
-        "sigil_martell", "sigil_baratheon", "sigil_arryn", "sigil_tully",
+        "the_wall", "weirwood", "dragon_moon", "harrenhal", "iron_throne", "kings_landing", "sigil_stark",
+        "sigil_lannister", "sigil_targaryen", "sigil_greyjoy", "sigil_martell", "sigil_baratheon",
+        "sigil_arryn", "sigil_tully",
     ],
-    "dune-and-the-witcher": ["arrakis", "sandworm", "fremen_rider", "god_emperor", "witcher", "kaer_morhen", "cintra"],
+    "dune-and-the-witcher": [
+        "arrakis", "sandworm", "fremen_rider", "god_emperor", "witcher", "kaer_morhen", "cintra",
+    ],
 }  # fmt: skip
 LETTERS = {
     "A": ".#./#.#/###/#.#/#.#", "B": "##./#.#/##./#.#/##.", "C": ".##/#../#../#../.##", "D": "##./#.#/#.#/#.#/##.",
     "E": "###/#../##./#../###", "F": "###/#../##./#../#..", "G": ".##/#../#.#/#.#/.##", "H": "#.#/#.#/###/#.#/#.#",
     "I": "#/#/#/#/#", "J": "..#/..#/..#/#.#/.#.", "K": "#.#/#.#/##./#.#/#.#", "L": "#../#../#../#../###",
     "M": "#...#/##.##/#.#.#/#...#/#...#", "N": "##./#.#/#.#/#.#/#.#", "O": ".#./#.#/#.#/#.#/.#.", "P": "##./#.#/##./#../#..",
-    "R": "##./#.#/##./#.#/#.#", "S": ".##/#../.#./..#/##.", "T": "###/.#./.#./.#./.#.", "U": "#.#/#.#/#.#/#.#/###",
+    "Q": ".#./#.#/#.#/.#./..#", "R": "##./#.#/##./#.#/#.#", "S": ".##/#../.#./..#/##.", "T": "###/.#./.#./.#./.#.", "U": "#.#/#.#/#.#/#.#/###",
     "V": "#.#/#.#/#.#/#.#/.#.", "W": "#...#/#...#/#.#.#/##.##/#...#", "Y": "#.#/#.#/.#./.#./.#.", "Z": "###/..#/.#./#../###",
     "-": "../../##/../..", "'": "#/#/./././.", " ": "../../../../..",
 }  # fmt: skip
@@ -827,82 +854,6 @@ def sauron_crown():
     return frames
 
 
-@scene(160)
-def balrog():
-    n = 16
-    cx = 40.5
-    body = mirrored((0, 42), (5, 42), (9, 45), (10, 51), (7, 58), (5.5, 66), (7.5, 74), (8.5, 92), (2, 92), (0, 80), cx=cx)
-    head = mirrored((0, 31), (3, 31), (4.4, 35), (3.2, 40), (1.6, 45), (0, 46), cx=cx)
-    horns = brush([(cx + 3.5, 33), (cx + 8, 33), (cx + 10.5, 28), (cx + 8.5, 22)], 3, 2.6, 1.8, 0.6)
-    horns |= brush([(cx - 2.5, 33), (cx - 7, 33), (cx - 9.5, 28), (cx - 7.5, 22)], 3, 2.6, 1.8, 0.6)
-    arms = brush([(cx + 8, 47), (cx + 14, 51), (cx + 17, 45), (cx + 17, 40)], 5, 4, 3, 3)
-    arms |= brush([(cx - 7, 47), (cx - 14, 54), (cx - 17, 62)], 5, 4, 3)
-
-    def wing(side, lift):
-        pts = [(7, 47), (12, 33 - lift), (17, 14 - lift), (19, 4 - lift), (22, 14 - lift), (30, 28 - lift * 0.5), (33, 46), (27, 40), (24, 51), (19, 43), (14, 54)]
-        if side < 0:
-            pts = [(d * 1.22, y) for d, y in pts]
-        return poly(*[(cx + 0.5 + side * d, y) for d, y in pts])
-
-    arc = ((XX - 34) / 34) ** 2
-    bridge = (YY >= 92 + arc * 5) & (YY < 96 + arc * 22)
-    frames = []
-    for f in range(n):
-        q = f / n
-        t = q * math.tau
-        # Bright at the beast, so horns, wings and limbs stand out in black.
-        halo = 1.0 - np.hypot(XX - cx, (YY - 48) * 0.85) / 66 + 0.3 * (noise(52, 8, 9, 36 * q, rows=4) - 0.5)
-        lit = np.clip(np.maximum(halo, (fire(51, q, 112, 60) - 0.36) * 1.5), 0, 1)
-        img = dither(np.where(YY > 93, 0, lit))
-        lift = 1.5 * math.sin(t)
-        beast = body | head | horns | arms | wing(1, lift) | wing(-1, lift)
-        img[beast] = False
-        for side in (-1, 1):
-            k = 1.22 if side < 0 else 1
-            for ex, ey in ((24, 48), (30, 38)):
-                rib = pen([(cx + side * 18 * k, 12 - lift), (cx + side * ex * k, ey)])
-                img[rib & beast & ((XX + YY) % 2 == 0)] = True
-        for sx in (0, 3):
-            img[rect(cx - 1.5 + sx, 37, cx - 0.5 + sx, 39)] = True
-        img[rect(cx - 0.5, 42, cx + 1.5, 43)] = f % 4 < 2
-        for k in range(4):
-            crack = pen([(cx - 4 + k * 0.5, 49 + k * 5), (cx + 0.5, 52 + k * 5), (cx + 5 - k * 0.5, 49 + k * 5)])
-            img[crack & body] = (f + k * 3) % 8 < 6
-        # The sword of flame, and the whip that curls towards the wizard.
-        for k in range(26):
-            w = 2.2 * (1 - k / 26) + 0.4
-            x = cx + 17.5 + 0.9 * math.sin(k / 3 - 2 * t) * k / 20
-            img[rect(x - w - 1, 39 - k, x + w + 1, 40 - k)] = False
-            img[rect(x - w, 39 - k, x + w, 40 - k)] = True
-        s = math.sin(t)
-        lash = brush([(cx - 17, 62), (cx - 22, 70 + s), (cx - 18, 77 - 2 * s), (cx - 24, 82 + 2 * s), (cx - 30, 74 + 4 * s)], 1.8, 1)
-        img[grow(lash)] = False
-        img[lash] = True
-
-        img[grow(bridge)] = False
-        top = 92 + arc * 5
-        img[bridge & (YY < top + 1.5)] = True
-        img[bridge & (YY > top + 2)] = dither(np.full((H, W), 0.5))[bridge & (YY > top + 2)]
-        img[bridge & (XX.astype(int) % 8 == 3) & (YY > top + 1)] = False
-        # The abyss.
-        deep = (YY > 100 + arc * 22) & (YY < 121)
-        img[deep] = dither(np.clip((YY - 108) / 26 + 0.1 * math.sin(t), 0, 0.5))[deep]
-
-        ring = np.hypot(XX - 12, YY - 80)
-        img[ring < 6.5] = False
-        wizard = np.zeros((H, W), bool)
-        sprite(wizard, GANDALF, 2, 83)
-        wizard |= rect(12, 82, 13, 95)
-        img[grow(wizard)] = False
-        img[wizard] = True
-        star(img, 12, 80, 3 + f % 2)
-        for d in (1, 2):
-            for a, b in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
-                put(img, 12 + a * d, 80 + b * d)
-        frames.append(img)
-    return frames
-
-
 @scene(190)
 def moria_halls():
     """The Dwarrowdelf: pillars in one-point perspective, lit by a single staff."""
@@ -1262,84 +1213,6 @@ def doriath():
             px, py = 15 + r0.uniform(0, 38) + 3 * math.sin(a * 8 + i), 92 - a * 50
             if (f + i) % 5:
                 put(img, px, py)
-        frames.append(img)
-    return frames
-
-
-@scene(190)
-def smaug():
-    """The dragon sleeps on his hoard, with one eye open."""
-    n = 16
-    heap_line = 78 + wave(XX, (4, 0.085, 0.4), (1.5, 0.31, 1))
-    rng = random.Random(41)
-    coins = [(rng.randrange(W), rng.randrange(76, 120)) for _ in range(150)]
-    coil = brush([(74, 66), (60, 46), (42, 40), (24, 46), (12, 60), (-6, 66)], 26, 30, 32, 28, 20, 14)
-    frames = []
-    for f in range(n):
-        q = f / n
-        t = q * math.tau
-        breath = 1.2 * math.sin(t)
-        img = np.zeros((H, W), bool)
-        # The pillared hall, far behind.
-        for x, w in ((4, 5), (18, 4), (46, 4), (59, 5)):
-            p = rect(x, 0, x + w, 60)
-            img[p] = dither(np.clip(0.4 - YY / 120, 0, 1))[p]
-        light = np.hypot(XX - 33, YY - 2)
-        img |= dither(np.clip(0.42 - light / 48, 0, 0.5)) & ~rect(0, 0, 0, 0)
-
-        back = shift(coil, 0, round(-breath))
-        img[grow(back)] = False
-        along = np.hypot(XX - 34, (YY - 84 + breath) * 1.1)
-        rings = (np.arctan2(YY - 84, XX - 34) * 11 + along * 0.12) % 1.9 < 0.45
-        tone = np.clip(1.0 - (YY - 26 + breath) / 46 - np.abs(XX - 30) / 130, 0.05, 1)
-        img[back] = (dither(tone) & ~rings)[back]
-        img[back & ~shift(back, 0, 1)] = True
-        for x, y in ((14, 47), (21, 38), (29, 31), (38, 25), (47, 25), (56, 29), (63, 36)):
-            fin = poly((x - 3, y + 3 - breath), (x + 2, y - 7 - breath), (x + 4, y + 3 - breath))
-            img[grow(fin)] = False
-            img[fin] = (XX < x + 1)[fin]
-            img[outline(fin)] = True
-
-        heap = YY >= heap_line
-        img[grow(heap)] = False
-        img[heap] = dither(np.clip(0.8 - (YY - heap_line) / 60, 0.2, 0.8))[heap]
-        for i, (x, y) in enumerate(coins):
-            if heap[y, x]:
-                img[rect(x - 1, y - 1, x + 3, y + 2)] = False
-                img[rect(x, y, x + 2, y + 1)] = True
-                if (i + f) % 16 == 0:
-                    star(img, x, y, 2)
-
-        # The head rests on the gold.
-        y = 78 - breath * 0.5
-        skull = blob((66, y - 8), (56, y - 14), (44, y - 12), (33, y - 6), (20, y - 3), (8, y - 1), (4, y + 4), (7, y + 9), (22, y + 10), (40, y + 12), (56, y + 14), (68, y + 12))
-        horn = brush([(54, y - 10), (62, y - 20), (72, y - 24)], 6, 4, 2) | brush([(48, y - 11), (53, y - 19), (60, y - 25)], 4, 2.6, 1)
-        jaw = blob((10, y + 11), (24, y + 12), (44, y + 14), (60, y + 18), (44, y + 20), (22, y + 17))
-        img[grow(grow(skull | horn | jaw))] = False
-        img[skull | horn | jaw] = True
-        shade = (skull & (YY > y + 4 + (XX - 8) * 0.03)) | jaw
-        img[shade] = dither(np.full((H, W), 0.62))[shade]
-        for k in range(8):
-            put_x = 12 + k * 5
-            tooth = poly((put_x, y + 9.5), (put_x + 3, y + 9.5), (put_x + 1.5, y + 13))
-            img[grow(tooth)] = False
-            img[tooth] = True
-        for sx, sy in ((58, y - 3), (62, y + 3), (54, y + 4), (60, y + 8), (50, y + 8), (64, y - 4), (48, y + 3), (52, y - 1)):
-            img[pen([(sx - 1, sy), (sx + 1, sy + 1), (sx + 2, sy - 1)]) & skull] = False
-        img[brush([(34, y - 5.5), (40, y - 7.5), (47, y - 5)], 2, 2.4, 1.4) & skull] = False
-        # The lid lifts, the pupil follows, and the lid falls again.
-        lid = 0.5 - 0.5 * math.cos(t)
-        eye = ellipse(41, y - 1.5, 5.4, 0.9 + 2.8 * lid)
-        img[grow(eye)] = False
-        img[eye] = True
-        if lid > 0.25:
-            img[ellipse(41 - 2 * math.sin(t), y - 1.5, 0.9, 3.4) & eye] = False
-        img[ellipse(9, y + 2, 1.8, 1.1)] = False
-        for k in range(5):
-            age = (k + q) / 5
-            x, yy = 8 + 9 * math.sin(age * 4) * age, y - 3 - age * 54
-            puff = ellipse(x, yy, 1 + 4 * age, 1 + 2.8 * age)
-            img[puff] = dither(np.full((H, W), 0.85 - 0.75 * age))[puff]
         frames.append(img)
     return frames
 
@@ -2455,6 +2328,2113 @@ def sigil_tully():
     return banner(crop(m), n=12)
 
 
+@scene(170)
+def smaug():
+    """Smaug on the hoard of Erebor, and a burglar who flatters him."""
+    n = 16
+    rng = random.Random(41)
+    heap_line = 86 + 7 * np.cos((XX - 42) / 26) * -1 + 7 + wave(XX, (1.2, 0.5, 1), (0.8, 1.1, 0))
+    coins = [(rng.randrange(W), rng.randrange(80, 119)) for _ in range(120)]
+    frames = []
+    for f in range(n):
+        q = f / n
+        t = q * math.tau
+        breath = math.sin(t)
+        img = np.zeros((H, W), bool)
+        # Pillars of the great hall.
+        for x, w in ((2, 7), (20, 5), (59, 7)):
+            p = rect(x, 0, x + w, 100)
+            img[p] = dither(np.clip(0.36 - np.abs(XX - x - 1.5) / 14 - YY / 420, 0, 1))[p]
+            img[p & ((YY.astype(int) + x) % 23 == 0)] = False
+
+        # The far wing, half open.
+        lift = 1.5 * breath
+        wing = poly((45, 60), (49, 40 - lift), (46, 16 - lift), (52, 3 - lift), (58, 14 - lift), (69, 24), (69, 66), (61, 58), (58, 68), (52, 60))
+        ribs = pen([(49, 42 - lift), (52, 4 - lift)], [(52, 5 - lift), (61, 58)], [(52, 5 - lift), (69, 46)], [(52, 5 - lift), (54, 60)])
+        img[grow(wing)] = False
+        img[wing] = dither(np.clip(0.34 - (YY - 10) / 200, 0.1, 1))[wing]
+        img[(outline(wing) | ribs) & wing] = True
+
+        # Body, neck and tail: thick brushes with a lit back and a plated belly.
+        def coil(points, widths, plates):
+            m = brush(points, *widths)
+            curve = spline(points)
+            xs, ys = np.array([p[0] for p in curve]), np.array([p[1] for p in curve])
+            near = np.argmin((XX[..., None] - xs) ** 2 + (YY[..., None] - ys) ** 2, axis=-1)
+            tx, ty = np.gradient(xs)[near], np.gradient(ys)[near]
+            off = ((XX - xs[near]) * ty - (YY - ys[near]) * tx) / (np.hypot(tx, ty) + 1e-6)
+            half = np.interp(near / (len(curve) - 1), np.linspace(0, 1, len(widths)), widths) / 2
+            side = off / half
+            along = np.cumsum(np.hypot(np.gradient(xs), np.gradient(ys)))[near]
+            img[grow(m)] = False
+            scales = ((along + 3 * np.abs(side)) % 4 < 1) | (np.abs(side * half % 4 - 2) < 0.5)
+            tone = np.clip(0.95 - 0.35 * (side + 1), 0.15, 1)
+            img[m] = (dither(tone) & ~(scales & (side < 0.2)))[m]
+            belly = m & (side > 0.25)
+            img[belly] = (along % 4 > 1.1)[belly] if plates else img[belly]
+            img[outline(m)] = True
+            return xs, ys
+
+        coil([(70, 92), (58, 78), (44, 72), (30, 78), (20, 90)], (16, 26, 30, 24, 14), False)
+        haunch = blob((44, 96), (42, 80), (50, 70), (61, 74), (65, 86), (62, 98))
+        img[grow(haunch)] = False
+        img[haunch] = dither(np.clip(0.9 - np.hypot(XX - 48, YY - 74) / 34, 0.1, 1))[haunch]
+        img[outline(haunch)] = True
+        neck = [(34, 80), (46, 66), (50, 50), (43, 36 - breath * 0.5), (31, 31 - breath)]
+        coil(neck, (20, 16, 12, 10, 9), True)
+        # Spines down the neck.
+        curve = spline(neck)
+        for i in range(8, len(curve) - 3, 4):
+            x, y = curve[i]
+            x0, y0 = curve[i - 2]
+            dx, dy = x - x0, y - y0
+            norm = math.hypot(dx, dy) or 1
+            nx, ny = -dy / norm, dx / norm
+            r = np.interp(i / (len(curve) - 1), np.linspace(0, 1, 5), (10, 8, 6, 5, 4.5))
+            tip = (x + nx * (r + 4), y + ny * (r + 4))
+            spine = poly((x + nx * r - dx * 0.6, y + ny * r - dy * 0.6), tip, (x + nx * r + dx * 0.6, y + ny * r + dy * 0.6))
+            img[grow(spine) & ~brush(neck, 18, 14, 10, 8, 7)] = False
+            img[spine] = True
+
+        # The head, with a crest of horns and a fire that kindles in the throat.
+        hy = 30 - breath
+        glow = 0.5 - 0.5 * math.cos(t)
+        for pts, w in (([(33, hy - 4), (41, hy - 12), (49, hy - 15)], (4, 3, 0.8)), ([(31, hy - 5), (37, hy - 14), (43, hy - 20)], (3.4, 2.4, 0.8)), ([(35, hy), (43, hy - 5), (50, hy - 5)], (3.4, 2.4, 0.8))):
+            horn = brush(pts, *w)
+            img[grow(horn)] = False
+            img[horn] = True
+        jaw = poly((32, hy + 4), (24, hy + 8), (13, hy + 13 + 2 * glow), (10, hy + 12 + 2 * glow), (21, hy + 4))
+        mouth = poly((30, hy + 2), (9, hy + 6), (12, hy + 12 + 2 * glow), (25, hy + 8))
+        img[grow(jaw) | grow(mouth)] = False
+        img[mouth] = dither(np.full((H, W), 0.25 + 0.6 * glow))[mouth]
+        img[jaw] = True
+        skull = blob((36, hy + 2), (35, hy - 5), (29, hy - 7), (23, hy - 4), (15, hy - 1), (8, hy + 1), (6, hy + 4), (9, hy + 6), (18, hy + 5), (28, hy + 5))
+        img[grow(skull)] = False
+        img[skull] = True
+        for x in range(10, 24, 3):
+            tooth = poly((x, hy + 5), (x + 2, hy + 5), (x + 1, hy + 8.5))
+            img[tooth] = True
+        brow = poly((22, hy - 3.2), (30, hy - 4.5), (31, hy - 2.5), (24, hy - 1))
+        img[brow] = False
+        blink = f == 11
+        img[rect(26, round(hy) - 3, 28, round(hy) - 2)] = not blink
+        img[rect(9, round(hy) + 2, 11, round(hy) + 3)] = False
+        for x, y in ((32, hy - 1), (30, hy + 2), (34, hy + 1), (20, hy + 1), (25, hy + 2)):
+            put(img, round(x), round(y), False)
+        for k in range(4):
+            age = (k + q) / 4
+            x, y = 6 - 3 * age + 3 * math.sin(age * 6), hy - age * 26
+            puff = ellipse(x, y, 0.8 + 3 * age, 0.8 + 2 * age)
+            img[puff] = dither(np.full((H, W), 0.8 - 0.7 * age))[puff]
+
+        # Gold, up to his elbows.
+        heap = YY >= heap_line
+        img[grow(heap)] = False
+        img[heap] = dither(np.clip(0.7 - (YY - heap_line) / 70, 0.3, 0.7))[heap]
+        for i, (x, y) in enumerate(coins):
+            if heap[y, x]:
+                img[rect(x - 1, y - 1, x + 3, y + 2)] = False
+                img[rect(x, y, x + 2, y + 1)] = True
+                if (i + f) % 16 == 0 and i % 2:
+                    star(img, x, y, 2)
+        claw = brush([(38, 84), (30, 90), (25, 96)], 8, 6, 4)
+        talons = brush([(26, 95), (21, 98)], 2.4, 1) | brush([(27, 97), (23, 102)], 2.4, 1) | brush([(30, 97), (28, 103)], 2.4, 1)
+        tail = [(62, 98), (50, 106), (34, 109), (20, 106), (9, 111)]
+        coil(tail, (12, 10, 8, 5, 2), False)
+        img[grow(claw | talons)] = False
+        img[claw] = dither(np.full((H, W), 0.75))[claw]
+        img[outline(claw) | talons] = True
+        goblet = poly((48, 112), (55, 112), (53, 116), (50, 116)) | rect(51, 116, 52, 118) | rect(49, 118, 54, 119)
+        img[grow(goblet)] = False
+        img[goblet] = True
+        # The burglar bows.
+        bow = f % 16 in (6, 7, 8, 9)
+        bilbo = np.zeros((H, W), bool)
+        sprite(bilbo, ["......", "......", "..##..", ".####.", "#####.", "##.##.", ".#..#."] if bow else [".##...", ".##...", "####..", ".###..", ".###..", ".#.#..", ".#.#.."], 5, round(float(heap_line[0, 7])) - 7)
+        img[grow(grow(bilbo))] = False
+        img[bilbo] = True
+        frames.append(img)
+    return frames
+
+
+NINE = {  # the bodies of the Fellowship, to the hips: they walk to the right
+    "gandalf": ["...#...", "...##..", "..###..", ".######", "..###..", "..###..", ".####..", ".#####.", ".#####.", ".####..", ".####..", "#####..", "#####..", "#####.."],
+    "aragorn": [".......", "..##...", ".####..", ".####..", "..##...", ".####..", "#####..", "######.", "#####..", "#####..", ".####..", ".####..", ".####..", ".####.."],
+    "legolas": ["#......", "#.##...", ".####..", ".####..", "#.##...", "#####..", ".####..", ".#####.", ".####..", "..###..", "..###..", "..###..", "..###..", "..###.."],
+    "boromir": [".......", "..##...", ".####..", ".####..", "..##...", "#####..", "######.", "###.###", "######.", "#####..", ".####..", ".####..", "#####..", "#####.."],
+    "gimli": [".......", ".......", ".......", ".......", "#......", "##.##..", "#.####.", "#.####.", ".#.###.", ".#####.", "######.", "######.", "######.", ".#####."],
+    "hobbit": [".......", ".......", ".......", ".......", ".......", ".......", "..##...", ".####..", ".####..", "..##...", ".####..", ".####..", ".####..", ".####.."],
+    "sam": [".......", ".......", ".......", ".......", ".......", ".......", "..##...", ".####..", ".####..", "#.##...", "#####..", "#####..", "#####..", ".####.."],
+}
+NINE_LEGS = [
+    [".##.#..", ".#...#.", "##...##"],
+    ["..###..", "..#.#..", ".##.##."],
+    ["..##...", "..##...", "..###.."],
+    ["..###..", ".##.#..", ".#..##."],
+]
+
+
+@scene(150)
+def fellowship():
+    """The nine walkers on a ridge of the Misty Mountains."""
+    n = 34
+    order = ["boromir", "hobbit", "hobbit", "aragorn", "gimli", "legolas", "sam", "hobbit", "gandalf"]
+
+    def ridge(x):
+        a = np.asarray(x) / 68 * math.tau
+        return 99 + 3 * np.sin(a) + 1.4 * np.sin(2 * a + 1) + 0.6 * np.sin(5 * a)
+
+    def peaks(points, period):
+        xs, ys = zip(*points, (points[0][0] + period, points[0][1]))
+        return lambda x: np.interp((np.asarray(x) - xs[0]) % period + xs[0], xs, ys)
+
+    far = peaks([(0, 52), (6, 40), (11, 47), (19, 28), (25, 39), (30, 34), (36, 45), (43, 22), (50, 36), (55, 31), (62, 46)], 68)
+    near = peaks([(0, 70), (10, 56), (17, 64), (27, 50), (38, 68), (46, 60), (52, 64), (60, 58)], 68)
+    frames = []
+    for f in range(n):
+        q = f / n
+        t = q * math.tau
+        img = dither(np.clip(0.12 + YY / 110, 0, 0.6))
+        for cy, cx, rx, v in ((9, 16, 15, 1), (15, 52, 13, -1)):
+            x = cx + 2.5 * v * math.sin(t)
+            img[ellipse(x, cy, rx, 1.6) | ellipse(x + 4, cy - 1.6, rx * 0.5, 1.6)] = True
+        for line, lit, dark in ((far(XX), 1.0, 0.38), (near(XX + q * 68), 1.0, 0.5)):
+            m = YY >= line
+            rock = np.sin(XX * 0.8 + YY * 0.45) + np.sin(XX * 0.33 - YY * 0.7)
+            slope = np.gradient(line, axis=1)
+            img[grow(m)] = False
+            img[m] = dither(np.where(slope < 0, np.where(rock > 1.1, 0.6, lit), np.where(rock > 0.9, 0.12, dark)))[m]
+            img[m & ~shift(m, 0, 1)] = True
+        # Cloud fills the valley, so the nine stand out against it.
+        top = 72 + 2 * np.sin(XX / 68 * 2 * math.tau + t) + 1.2 * np.sin(XX / 68 * 5 * math.tau - t)
+        img |= dither(np.clip((YY - top + 10) / 12, 0, 1))
+        img[YY > top + 2] = True
+
+        rock = YY >= ridge(XX + q * 68)
+        nine = np.zeros((H, W), bool)
+        for i, name in enumerate(order):
+            x = round(i * 7.5 - 0.5)
+            step = ((f + i * 3) // 2) % 4
+            y = round(float(ridge(x + 3 + q * 68))) - 16 - (step == 2)
+            sprite(nine, NINE[name] + NINE_LEGS[step], x, y)
+            if name == "gandalf":
+                for k in range(1, 17):
+                    put(nine, x + 7, y + k)
+        img[nine] = False
+        img[rock] = False
+        ground_x = (XX + q * 68) % 68
+        for k in range(26):
+            r0 = random.Random(k + 60)
+            x, y = r0.uniform(0, 66), r0.uniform(106, 119)
+            img[(np.abs(ground_x - x) < r0.choice([1, 1.6, 2.4])) & (YY == int(y))] = True
+        frames.append(img)
+    return frames
+
+
+@scene(170)
+def trolls():
+    """Bert, Tom and William have caught a burglar."""
+    n = 16
+    fx = 33.5
+    rng = random.Random(33)
+    stars = [(rng.randrange(W), rng.randrange(0, 34), rng.random()) for _ in range(20)]
+    pines = [(3, 16, 80), (64, 12, 84), (15, 34, 60), (53, 32, 60)]
+    frames = []
+    for f in range(n):
+        q = f / n
+        t = q * math.tau
+        sway = math.sin(t)
+        img = np.zeros((H, W), bool)
+        for x, y, p in stars:
+            if math.sin(t + p * 50) > -0.75:
+                put(img, x, y)
+        img[ellipse(51, 11, 6, 6) & ~ellipse(48.5, 9.5, 5.5, 5.5)] = True
+        for x, y, h in pines:
+            for k in range(6):
+                w = 2 + k * 1.8
+                tier = poly((x - w, y + (k + 1) * h / 6.5), (x + 0.5, y + k * h / 7 - 3), (x + w + 1, y + (k + 1) * h / 6.5))
+                img[grow(tier)] = False
+                img[outline(tier) & ~shift(tier, 0, 1)] = True
+        ground = YY > 104 + ((XX - 34) / 34) ** 2 * 2
+        flick = 1 + 0.06 * math.sin(2 * t)
+        light = np.clip(1.1 - np.hypot(XX - fx, (YY - 100) * 1.6) / (44 * flick), 0, 1)
+        img[ground] = dither(light)[ground]
+
+        def part(m, tone):
+            img[grow(m)] = False
+            img[m] = dither(tone + 0 * XX)[m]
+            img[outline(m)] = True
+
+        # William, behind the fire: he holds Bilbo up and wonders what it is.
+        part(blob((17, 100), (15, 74), (21, 62), (33.5, 58), (46, 62), (52, 74), (50, 100)), np.clip(0.2 + (YY - 60) / 90, 0, 0.6))
+        part(brush([(49, 66), (55, 76), (47, 85)], 10, 9, 7), 0.5)
+        part(brush([(19, 66), (7, 60), (3, 42), (4, 24), (11, 15)], 10, 9, 8, 7, 6), 0.4)
+        part(poly((24, 44), (17, 38), (23, 52)) | poly((43, 44), (50, 38), (44, 52)), 1.0)
+        head = blob((23, 52), (23, 42), (27, 35), (33.5, 33), (40, 35), (44, 42), (44, 52), (40, 60), (33.5, 62), (27, 60))
+        part(head, 1.0)
+        dark = rect(26, 44, 31, 46) | rect(36, 44, 41, 46) | pen([(25, 42), (31, 43)], [(36, 43), (42, 42)]) | pen([(27, 55), (30, 57), (37, 57), (40, 55)])
+        dark |= pen([(32, 36), (33, 39)], [(36, 36), (35, 38)])
+        img[dark] = False
+        look = round(-1 + 0.6 * sway)
+        for x in (28, 38):
+            img[rect(x + look, 44, x + look + 2, 46)] = True
+        nose = blob((31, 45), (36, 45), (38, 50), (33.5, 54), (29, 50))
+        img[grow(nose)] = False
+        img[nose] = True
+        img[rect(31, 51, 32, 52) | rect(35, 51, 36, 52)] = False
+        for x in (30, 36):
+            img[poly((x, 57), (x + 2.4, 57), (x + 1.2, 53.6))] = True
+
+        # Tom and Bert sit on each side, with their faces to the fire.
+        for s in (-1, 1):
+            lean = round(0.8 * sway * s)
+
+            def fl(points):
+                return [(fx + 0.5 + s * d, y) for d, y in points]
+
+            part(blob(*fl([(36, 118), (38, 92), (33, 82), (24, 82), (18, 92), (16, 106), (18, 118)])), np.clip(0.62 - np.abs(XX - fx - s * 16) / 34, 0.1, 1))
+            part(brush(fl([(26, 108), (15, 103), (13, 114)]), 10, 9, 6), 0.5)
+            part(brush(fl([(27, 92), (18, 99), (10, 93)]), 8, 7, 5), 0.6)
+            part(blob(*fl([(30, 74 + lean), (36, 66 + lean), (32, 80 + lean)])), 1.0)
+            face = blob(*fl([(31, 86 + lean), (33, 74 + lean), (28, 66 + lean), (20, 66 + lean), (15, 71 + lean), (15, 76 + lean), (13, 84 + lean), (18, 90 + lean), (26, 91 + lean)]))
+            part(face, 1.0)
+            nose = blob(*fl([(16, 72 + lean), (10, 75 + lean), (9, 80 + lean), (13, 82 + lean), (18, 79 + lean)]))
+            img[grow(nose)] = False
+            img[nose] = True
+            img[pen(fl([(15, 85 + lean), (20, 87 + lean), (25, 85 + lean)]), fl([(17, 70.5 + lean), (23, 71 + lean)]), fl([(27, 72 + lean), (29, 76 + lean)]))] = False
+            img[rect(*[v for v in (min(fl([(22, 0)])[0][0], fl([(19, 0)])[0][0]), 72 + lean, max(fl([(22, 0)])[0][0], fl([(19, 0)])[0][0]), 75 + lean)])] = False
+            put(img, round(fl([(20.5, 0)])[0][0] - 0.5), 73 + lean)
+            img[poly(*fl([(16, 85.5 + lean), (18.4, 86.5 + lean), (17, 82.5 + lean)]))] = True
+
+        # The fire between them.
+        img[ellipse(fx, 106, 10, 9)] = False
+        for k in range(5):
+            h = 15 + 4 * math.sin(2 * t + k * 1.9) - abs(k - 2) * 3
+            x = fx - 6.5 + k * 3.3
+            tongue = poly((x - 2.6, 110), (x - 1.8, 105), (x + 1.3 * math.sin(2 * t + k), 110 - h), (x + 2.2, 105), (x + 2.8, 110))
+            img[grow(tongue)] = False
+            img[tongue] = True
+        for a, b in (((24, 114), (41, 109)), ((43, 114), (26, 109))):
+            log = brush([a, b], 4, 4)
+            img[grow(log)] = False
+            img[outline(log)] = True
+        for k in range(8):
+            r0 = random.Random(k + 5)
+            a = (r0.random() + q * r0.choice([1, 2])) % 1
+            x, y = fx + r0.uniform(-5, 5) + 3 * math.sin(a * 6 + k), 98 - a * 30
+            img[rect(round(x) - 1, round(y) - 1, round(x) + 2, round(y) + 2)] = False
+            put(img, round(x), round(y))
+
+        # Bilbo hangs by his collar and kicks.
+        kick = f % 4 < 2
+        x, y = 10 + round(0.9 * sway), 19
+        rows = ["..####..", ".######.", ".#.##.#.", ".######.", "..####..", "#.####.#", "########", ".######.", "..####..", "..####..", ".##.##.."]
+        rows += ["##...##.", "......##"] if kick else [".##..##.", "##......"]
+        bilbo = np.zeros((H, W), bool)
+        sprite(bilbo, rows, x, y)
+        img[grow(grow(bilbo))] = False
+        img[bilbo] = True
+        fist = blob((9, 18), (9, 12), (14, 10), (19, 12), (19, 18), (14, 20))
+        part(fist, 1.0)
+        for k in (12, 15):
+            img[rect(k, 14, k + 1, 19)] = False
+        frames.append(img)
+    return frames
+
+
+@scene(180)
+def orthanc():
+    """The tower of Saruman in the ring of Isengard, over its pits of fire."""
+    n = 16
+    c = 33.5
+    outer = mirrored((0, 22), (3, 21), (4.5, 12), (7.5, 2), (8, 16), (9, 24), (8.6, 40), (9.4, 60), (11, 82), (14, 98), (17, 106), (0, 106))
+    inner = mirrored((0, 25), (2.2, 22), (2.8, 13), (3.6, 24), (3.4, 60), (4.4, 84), (6, 106), (0, 106))
+    grooves = pen([(40, 26), (40, 60), (42, 84), (45, 105)], [(37, 26), (37, 60), (38, 84), (40, 105)])
+    grooves |= flip(grooves)
+    wall = (YY > 92 + ((XX - c) / 34) ** 2 * -7 + 4) & (YY < 102) & (np.abs(XX - c) > 12)
+    peaks = np.interp(XX, [0, 6, 12, 18, 26, 34, 42, 48, 55, 61, 68], [62, 46, 58, 50, 66, 58, 68, 54, 40, 54, 44])
+    mountains = YY > peaks
+    slope = np.gradient(peaks, axis=1)
+    pits = [(8, 111, 5), (24, 115, 6), (46, 112, 6), (61, 116, 5)]
+    rng = random.Random(14)
+    frames = []
+    for f in range(n):
+        q = f / n
+        t = q * math.tau
+        img = dither(np.clip(0.1 + 0.4 * (noise(191, 14, 5, 0) - 0.25) + np.clip(0.5 - np.hypot(XX - 12, YY - 16) / 34, 0, 0.5), 0, 0.6))
+        img[ellipse(12, 16, 8, 8)] = True
+        img[ellipse(15 + math.sin(t), 18, 13, 1.6) | ellipse(8 + math.sin(t), 12, 8, 1.2)] = False
+        img[grow(mountains)] = False
+        img[mountains] = dither(np.clip(np.where(slope < 0, 0.75, 0.2) - (YY - peaks) / 160, 0.12, 1))[mountains]
+        img[mountains & ~shift(mountains, 0, 1)] = True
+        # Smoke and firelight from the pits.
+        for x, y, r in pits:
+            up = np.clip((y - YY) / 50, 0, 1)
+            column = np.abs(XX - x - 4 * up * math.sin(x) - 1.5 * np.sin(YY / 5 + t + x) * up) < r * 0.5 + 6 * up
+            m = column & (YY < y) & (up < 0.6)
+            img[m] = dither(np.clip(0.6 - up * 0.85, 0, 1))[m]
+        img[grow(wall)] = False
+        img[wall] = dither(np.full((H, W), 0.5))[wall]
+        img[wall & ~shift(wall, 0, 1)] = True
+        plain = YY >= 102
+        img[plain] = dither(np.full((H, W), 0.12))[plain]
+        img[plain & ~shift(plain, 0, 1)] = True
+        # Four piers of black stone, joined, with horns at the top.
+        img[grow(outer)] = False
+        img[outer] = False
+        left_face = outer & (XX < c - 3)
+        img[left_face] = dither(np.clip(0.75 - (c - XX) / 60, 0, 1))[left_face]
+        img[outer & (XX > c + 4)] = dither(np.full((H, W), 0.15))[outer & (XX > c + 4)]
+        img[grow(inner)] = False
+        img[inner] = dither(np.where(XX < c, 0.9, 0.35))[inner]
+        img[grooves & outer] = False
+        img[outline(outer)] = True
+        for y, w in ((36, 2), (48, 2), (60, 2), (74, 2), (88, 3)):
+            img[rect(c + 0.5 - w, y - 1, c + 0.5 + w, y + 5)] = False
+            img[rect(c + 1.5 - w, y, c - 0.5 + w, y + 4)] = (f + y) % 11 > 1
+        door = rect(31, 98, 37, 106) | ellipse(33.5, 98, 2.6, 2.6)
+        img[grow(door)] = False
+        img[door] = True
+        # Saruman stands between the horns.
+        white = np.zeros((H, W), bool)
+        sprite(white, [".#.", "###", ".#.", "###", "###", "###"], 32, 15)
+        img[rect(31, 12, 37, 22)] = False
+        img[white | rect(36, 13, 37, 21)] = True
+        star(img, 36, 12, 1 + 2 * (f in (3, 4, 10, 11)))
+        for x, y, r in pits:
+            img[ellipse(x, y, r + 1, 2.6)] = False
+            img[ellipse(x, y, r, 1.7)] = dither(np.full((H, W), 0.75 + 0.2 * math.sin(2 * t + x)))[ellipse(x, y, r, 1.7)]
+            for k in range(3):
+                h = 4 + 2 * math.sin(2 * t + k * 2 + x)
+                img[poly((x - 4 + k * 3, y), (x - 2.5 + k * 3 + math.sin(2 * t + k), y - h), (x - 1 + k * 3, y))] = True
+            for k in range(3):
+                a = (k / 3 + q + x / 10) % 1
+                put(img, x + 3 * math.sin(a * 7 + k), y - 5 - a * 30)
+        # Crebain circle the tower.
+        for k in range(7):
+            a = t + k * 0.9
+            x, y = c + (17 + k % 3 * 4) * math.cos(a), 34 + k * 3 + 5 * math.sin(a)
+            if math.sin(a) < -0.15 and abs(x - c) < 11:
+                continue
+            up = (f + k) % 4 < 2
+            bird = pen([(x - 2, y - up), (x, y + 1), (x + 2, y - up)])
+            img[grow(bird)] = True
+            img[bird] = False
+        frames.append(img)
+    return frames
+
+
+def sword(cx, top, guard, width):
+    """Elendil's sword, point up: (blade, hilt, fuller)."""
+    half = width / 2
+    blade = poly((cx - half, guard), (cx - half * 0.86, top + 9), (cx, top), (cx + half * 0.86, top + 9), (cx + half, guard))
+    hilt = brush([(cx - 14, guard + 2.5), (cx - 7, guard + 1.5), (cx, guard + 2.5), (cx + 7, guard + 1.5), (cx + 14, guard + 2.5)], 3, 2.6, 4.6, 2.6, 3)
+    hilt |= rect(cx - 1.5, guard + 3, cx + 1.5, guard + 19) | ellipse(cx - 0.5, guard + 21.5, 3.4, 3.4)
+    fuller = rect(cx - 0.5, top + 16, cx + 0.5, guard - 2)
+    return blade, hilt, fuller
+
+
+def white_tree(seed, x0, y0, length, width, depth=5):
+    """A tree in blossom: (wood, blossoms, places of the flowers with a random number each)."""
+    rng = random.Random(seed)
+    limbs, tips = [], []
+
+    def branch(x, y, angle, length, width, level):
+        bend = angle + rng.uniform(-0.14, 0.14)
+        x1, y1 = x + length * math.sin(bend), y - length * math.cos(bend)
+        limbs.append(([(x, y), ((x + x1) / 2 + rng.uniform(-1.2, 1.2), (y + y1) / 2), (x1, y1)], width, width * 0.7))
+        if level <= 2:
+            tips.append((x1, y1))
+        if level == 0:
+            return
+        for turn in (-0.46, 0.46) if level == depth else (-0.52, 0.42) if level % 2 else (-0.42, 0.52):
+            branch(x1, y1, bend * 0.92 + turn + rng.uniform(-0.1, 0.1), length * rng.uniform(0.68, 0.82), width * 0.66, level - 1)
+
+    branch(x0, y0, 0.0, length, width, depth)
+    wood = np.zeros((H, W), bool)
+    for pts, w0, w1 in limbs:
+        wood |= brush(pts, max(w0, 1), max(w1, 0.9))
+    for dx in (-1.7, -0.9, 0.8, 1.6):
+        wood |= brush([(x0, y0 - 4), (x0 + dx * width * 0.5, y0 + 2), (x0 + dx * width, y0 + 5)], width * 0.7, width * 0.4, 1)
+    blossoms = np.zeros((H, W), bool)
+    flowers = []
+    for x, y in tips:
+        for _ in range(3):
+            bx, by, size = x + rng.uniform(-3.4, 3.4), y + rng.uniform(-3.4, 2.6), rng.uniform(1.2, 2.5)
+            blossoms |= ellipse(bx, by, size, size * 0.9)
+            flowers.append((round(bx), round(by), rng.random()))
+    return wood, blossoms & (noise(seed + 200, 1.8, 1.8) > 0.33), flowers
+
+
+@scene(190)
+def nimloth():
+    """Nimloth the Fair by night, and a thief in the King's court."""
+    n = 16
+    rng = random.Random(8)
+    wood, lit, flowers = white_tree(4, 34, 94, 23, 7.5)
+    stars = [(rng.randrange(W), rng.randrange(0, 70), rng.random()) for _ in range(34)]
+    petals = [(rng.uniform(6, 62), rng.random(), rng.uniform(0, 6)) for _ in range(16)]
+    crown_glow = np.hypot(XX - 34, (YY - 42) * 0.92)
+    frames = []
+    for f in range(n):
+        q = f / n
+        t = q * math.tau
+        img = dither(np.clip(0.5 + 0.04 * math.sin(t) - crown_glow / 62, 0, 0.5))
+        for x, y, p in stars:
+            if crown_glow[y, x] > 33 and math.sin(t + p * 50) > -0.75:
+                star(img, x, y, int(p > 0.8))
+        # The court: an arcade, and paving in rings around the tree.
+        for x in range(-4, 72, 12):
+            arch = (np.abs(XX - x - 5.5) < 4.4) & (YY > 76 + (np.abs(XX - x - 5.5) / 4.4) ** 2 * 5) & (YY < 96)
+            wall = rect(x, 72, x + 12, 96) & ~arch
+            img[wall] = dither(np.full((H, W), 0.3))[wall]
+            img[arch] = False
+        img[rect(0, 71, W, 72)] = True
+        img[rect(0, 70, W, 71) | rect(0, 72, W, 73)] = False
+        floor = YY >= 96
+        img[floor] = dither(np.clip(0.75 - np.hypot((XX - 34) / 44, (YY - 100) / 22), 0.08, 1))[floor]
+        for r in (14, 25, 38, 52):
+            img[floor & (np.abs(np.hypot(XX - 34, (YY - 100) * 2.6) - r) < 0.9)] = False
+        img[YY == 96] = True
+
+        img[grow(wood)] = False
+        img[grow(lit)] = False
+        img[wood] = True
+        img[wood & ~shift(wood, -2, 0) & (YY > 50) & ((XX + YY) % 2 == 0)] = False
+        img[lit] = True
+        for k, (x, y, p) in enumerate(flowers):
+            if p < 0.12:
+                img[rect(x - 1, y - 1, x + 2, y + 2)] = False
+                star(img, x, y, 1)
+            if p > 0.95 and (f + k) % 16 < 3:
+                img[ellipse(x, y, 4, 4)] = False
+                star(img, x, y, 3)
+        # One fruit hangs low.
+        img[ellipse(50, 70, 3.6, 4)] = False
+        img[ellipse(50, 70.5, 1.8, 2.2)] = True
+        img[rect(50, 62, 51, 68)] = True
+        for k, (x, p, w) in enumerate(petals):
+            a = (p + q) % 1
+            px, py = x + 5 * math.sin(a * 7 + w), 40 + a * 72
+            around = rect(round(px) - 1, round(py) - 1, round(px) + 3, round(py) + 2)
+            if wood[around].any():
+                continue
+            img[around] = False
+            for dx, dy in ((0, 0), (1, 0)) if (f + k) % 4 < 2 else ((0, 0), (1, 1)):
+                put(img, round(px) + dx, round(py) + dy)
+        # Isildur, cloaked, steals towards it and looks about him.
+        step = [0, 0, 1, 2, 2, 3, 3, 3, 3, 3, 2, 2, 1, 1, 0, 0][f]
+        thief = np.zeros((H, W), bool)
+        rows = ["...###.", "..#####", "..#..##", "..#..##", "...###.", "..####.", "######.", "#.#####", "..#####", "..#####", ".######", ".######", "#######", ".##.##."]
+        sprite(thief, rows if f < 6 or f > 9 else [r[::-1] for r in rows], 55 - step, 88)
+        img[grow(grow(thief))] = False
+        img[grow(thief) & ~thief] = True
+        frames.append(img)
+    return frames
+
+
+@scene(130)
+def helms_deep():
+    """At dawn on the fifth day: the charge down to the Hornburg."""
+    n = 16
+    sx, sy = 46, 27
+
+    def slope(x):
+        return 49 + np.clip(54 - np.asarray(x, float), 0, None) * 0.74 + np.clip(np.asarray(x, float) - 60, 0, None) * -0.3
+
+    ground = YY >= slope(XX) + 0.6 * np.sin(XX * 1.1)
+    gallop = [
+        ["......#.....", "......#.....", "..##..#.....", "..##.##..##.", ".#####..####", ".####.#####.", "##########..", "#.#######...", "..##...##...", ".#.......##.", "#..........."],
+        ["......#.....", "......#.....", "..##..#.....", "..##.##..##.", ".#####..####", ".####.#####.", ".#########..", "#.######....", "....####....", "....#.##....", ".....##....."],
+    ]
+    # Shadowfax rears on the crest.
+    horse = brush([(55, 42), (51, 35), (45, 29)], 9, 8, 8) | brush([(45, 29), (41, 22), (38, 18)], 7, 5, 4.4)
+    horse |= blob((40, 14), (41, 19), (35, 23), (31, 24), (30, 21), (35, 16)) | poly((39, 16), (41, 11), (42, 17))
+    horse |= brush([(44, 31), (36, 31), (35, 36)], 3.4, 2.4, 1.6) | brush([(43, 28), (34, 26), (31, 30)], 3.2, 2.2, 1.6)
+    horse |= brush([(54, 42), (58, 46), (56, 51)], 5, 3.4, 2) | brush([(53, 43), (51, 47), (52, 51)], 5, 3, 2)
+    rider = poly((47, 31), (46, 20), (49, 15), (53, 17), (55, 27), (53, 34)) | ellipse(49, 12, 2.8, 3.2) | poly((46.5, 13), (51.5, 13), (49, 20))
+    rider |= brush([(48, 19), (42, 13), (40, 8)], 3, 2.4, 2)
+    frames = []
+    for f in range(n):
+        q = f / n
+        t = q * math.tau
+        # The sun breaks over the ridge.
+        a = np.arctan2(YY - sy, XX - sx)
+        r = np.hypot(XX - sx, YY - sy)
+        rays = 0.5 + 0.5 * np.sin(a * 18 + t)
+        img = dither(np.clip(1.12 - r / 62 - 0.34 * rays * np.clip((r - 16) / 10, 0, 1), 0, 1))
+        img[r < 20] = True
+        img[(r < 21.5) & (r > 20.2)] = False
+
+        # The slope: dust and light above, shadow below.
+        img[grow(ground)] = False
+        depth = YY - slope(XX)
+        img[ground] = dither(np.clip(0.8 - depth / 20 + 0.12 * np.sin(XX * 0.9 + YY * 0.6), 0.06, 0.8))[ground]
+        img[ground & ~shift(ground, 0, 1)] = True
+
+        # The riders of Rohan come down in an endless stream, in a cloud of lit dust.
+        cloud = (depth < 1 + np.sin(XX * 0.7 + t)) & (depth > -19 + 2.5 * np.sin(XX * 0.33 + 2) + np.sin(XX * 0.9 - t)) & (XX < 40)
+        img[cloud] = True
+        for k in range(-1, 5):
+            x = round(50 - (k + q) * 19)
+            if x > 31:
+                continue
+            y = round(float(slope(x + 5))) - 10
+            man = np.zeros((H, W), bool)
+            sprite(man, [row[::-1] for row in gallop[(f // 2 + k) % 2]], x, y)
+            man |= pen([(x + 7, y - 1), (x - 3, y + 6)])
+            img[man] = False
+
+        # Gandalf, black on the sun, and his staff full of light.
+        clear = horse | rider
+        cloak = poly((53, 17), (61, 22 + 1.5 * math.sin(2 * t)), (65, 30 + 2 * math.sin(2 * t + 1)), (59, 33), (54, 33))
+        tail = brush([(57, 40), (62, 42 + math.sin(2 * t)), (65, 47 + math.sin(2 * t))], 3, 2.6, 1)
+        mane = pen([(43, 17), (47, 18 + math.sin(2 * t))], [(44, 20), (48, 22 + math.sin(2 * t))])
+        staff = pen([(44, 24), (39, 3)])
+        dark = clear | cloak | tail | mane | staff
+        img[grow(dark) & (r > 19)] = True
+        img[dark] = False
+        img[ellipse(39, 3, 5, 4)] = False
+        star(img, 39, 3, 4 + f % 2)
+        for k in (1, 2):
+            for i, j in ((1, 1), (-1, 1), (1, -1), (-1, -1)):
+                put(img, 39 + i * k, 3 + j * k)
+
+        # The host of Isengard: pikes, and faces that turn to the light.
+        host = YY > 98 + np.where(XX > 26, (XX - 26) * 0.05, (26 - XX) * 0.12) - 1.5 * np.abs(np.sin(XX * 0.8))
+        img[grow(host)] = False
+        img[host] = False
+        for k in range(16):
+            r0 = random.Random(k + 5)
+            x = k * 4.6 + r0.uniform(-1, 1)
+            top = 84 + r0.uniform(0, 8) + 1.2 * math.sin(2 * t + k)
+            pike = pen([(x, 108), (x + 5 + r0.uniform(0, 4), top)])
+            img[grow(pike) & (YY < 99)] = False
+            img[pike] = True
+        for row, y in enumerate((101, 107, 113)):
+            for k in range(13):
+                x = k * 6 - 3 * (row % 2) + 1
+                bob = (f + k * 3 + row) % 8 < 4
+                helm = ellipse(x, y + bob, 2.4, 2.8)
+                img[grow(helm)] = False
+                img[outline(helm) & (YY < y + bob + 1)] = True
+                put(img, x - 1, y + bob), put(img, x + 1, y + bob)
+        frames.append(img)
+    return frames
+
+
+@scene(180)
+def edoras():
+    """Meduseld, the golden hall, on its hill under the White Mountains."""
+    n = 16
+    peaks = np.interp(XX, [0, 7, 13, 22, 30, 38, 46, 53, 60, 68], [34, 20, 30, 8, 26, 16, 30, 12, 28, 22])
+    slope = np.gradient(peaks, axis=1)
+    hill = YY > 66 + ((XX - 34) / 34) ** 2 * 26 + wave(XX, (1, 0.7, 0))
+    rng = random.Random(6)
+    houses = [(10, 92, 9), (22, 86, 8), (44, 86, 8), (57, 91, 9), (15, 101, 10), (30, 98, 9), (47, 100, 10), (62, 102, 9), (2, 103, 9)]
+    roof = poly((8, 60), (14, 47), (54, 47), (60, 60))
+    gable = poly((23, 62), (34, 38), (45, 62))
+    frames = []
+    for f in range(n):
+        q = f / n
+        t = q * math.tau
+        img = dither(np.clip(0.34 - YY / 160, 0.06, 0.4))
+        for cy, cx, rx, v in ((7, 12, 13, 1), (14, 56, 11, -1), (3, 44, 10, 1)):
+            x = cx + 2.4 * v * math.sin(t)
+            img[ellipse(x, cy, rx, 1.6) | ellipse(x + 3, cy - 1.5, rx * 0.5, 1.5)] = True
+        m = YY > peaks
+        img[grow(m)] = False
+        rock = np.sin(XX * 0.9 + YY * 0.5) + np.sin(XX * 0.35 - YY * 0.6)
+        snow = YY < peaks + 16 + 4 * np.sin(XX * 0.8)
+        img[m] = dither(np.where(slope < 0, np.where(snow, np.where(rock > 1.2, 0.7, 1.0), 0.5), np.where(snow, 0.4, 0.14)))[m]
+        img[m & ~shift(m, 0, 1)] = True
+
+        img[grow(grow(hill))] = False
+        img[hill] = dither(np.clip(0.42 - (XX - 10) / 190, 0.1, 1) * np.where(np.sin(XX * 0.6 + YY * 1.1) > 0.3, 1, 0.5))[hill]
+        img[hill & ~shift(hill, 0, 1)] = True
+        # The road climbs to the stair.
+        road = np.abs(XX - 34 - 9 * np.sin((YY - 74) / 8.5) * np.clip((YY - 74) / 12, 0, 1)) < 1.6 + (YY - 74) * 0.06
+        img[grow(road & (YY > 74))] = False
+        img[road & (YY > 74)] = True
+        for x, y, w in houses:
+            body = rect(x - w / 2 + 1, y, x + w / 2, y + 5)
+            thatch = poly((x - w / 2 - 1, y + 1), (x - w / 4, y - 5), (x + w / 4 + 1, y - 5), (x + w / 2 + 2, y + 1))
+            img[grow(body | thatch)] = False
+            img[thatch] = dither(np.where(XX < x + 1, 0.9, 0.5))[thatch]
+            img[outline(thatch)] = True
+            img[body & (XX < x - 1)] = True
+            put(img, x + 1, y + 2, (f + x) % 9 > 1), put(img, x + 1, y + 3, (f + x) % 9 > 1)
+            a = (q + x / 7) % 1
+            for k in range(3):
+                b = (a + k / 3) % 1
+                put(img, x - 2 + 2 * math.sin(b * 5 + x), y - 7 - b * 11, b < 0.8)
+
+        # The golden hall shines by itself.
+        terrace = rect(6, 69, 62, 74)
+        img[grow(grow(roof | gable)) | rect(8, 56, 61, 70)] = False
+        shine = 0.75 + 0.2 * np.sin(XX / 5 - YY / 3 - t)
+        img[roof] = (dither(shine) | (YY.astype(int) % 3 == 0))[roof]
+        img[outline(roof)] = True
+        for x in (11, 16, 50, 55):
+            img[rect(x, 61, x + 2, 69)] = True
+        img[grow(gable)] = False
+        img[gable] = dither(np.full((H, W), 0.2))[gable]
+        for inset in (0, 2.6):
+            edge = pen([(22 + inset, 62), (34, 37 + inset * 1.7), (46 - inset, 62)])
+            img[edge] = True
+        img[pen([(34, 38), (29, 32), (27, 34)], [(34, 38), (39, 32), (41, 34)], [(29, 32), (30, 30)], [(39, 32), (38, 30)])] = True
+        wheel = np.hypot(XX - 34, YY - 52)
+        img[wheel < 5] = False
+        img[(wheel < 4.2) & ((wheel > 3) | (np.abs(XX - 34) < 0.6) | (np.abs(YY - 52) < 0.6))] = True
+        for x in (24, 28, 39, 43):
+            img[rect(x - 1, 61, x + 3, 70)] = False
+            img[rect(x, 62, x + 2, 70)] = True
+        door = rect(32, 62, 37, 70)
+        img[grow(door)] = False
+        img[door] = dither(np.full((H, W), 0.65 + 0.2 * math.sin(2 * t)))[door]
+        img[rect(21, 60, 48, 62)] = True
+        img[grow(terrace)] = False
+        img[terrace] = (YY < 71)[terrace] | ((XX.astype(int) + 2 * (YY.astype(int) % 2)) % 5 == 0)[terrace]
+        for k in range(4):
+            img[rect(30 - k, 70 + k, 39 + k, 71 + k)] = k % 2 == 0
+
+        # Banners of the white horse.
+        for bx, top in ((5, 50), (63, 50)):
+            img[rect(bx - 1, top - 2, bx + 2, 71)] = False
+            img[rect(bx, top - 1, bx + 1, 70)] = True
+            for k in range(9):
+                yy = top + 1.3 * math.sin(k * 0.8 - 2 * t) * k / 8
+                xx = bx + 1 + k if bx < 30 else bx - 1 - k
+                img[rect(xx, round(yy) - 1, xx + 1, round(yy) + 6)] = False
+                img[rect(xx, round(yy), xx + 1, round(yy) + 5)] = not (3 <= k <= 5)
+                img[rect(xx, round(yy) + (2 if k == 4 else 1), xx + 1, round(yy) + (3 if k == 4 else 2))] = True
+        # Eowyn on the terrace, with the wind in her dress.
+        lady = np.zeros((H, W), bool)
+        sway = f % 8 < 4
+        sprite(lady, [".##..", ".###.", ".##..", ".###.", ".##..", ".###.", "####." if sway else ".####", "####." if sway else ".####"], 50, 62)
+        img[grow(grow(lady))] = False
+        img[lady] = True
+        # A banner torn from its staff sails away.
+        a = q
+        x0, y0 = -10 + a * 88, 44 - 18 * math.sin(a * math.pi) + 3 * math.sin(a * 9)
+        rag = np.zeros((H, W), bool)
+        for k in range(8):
+            yy = y0 + 1.8 * math.sin(k * 0.9 - 3 * t)
+            rag |= rect(round(x0) + k, round(yy), round(x0) + k + 1, round(yy) + 4 - (k > 5))
+        img[grow(grow(rag))] = False
+        img[rag] = True
+        # The palisade and tall grass.
+        for x in range(0, W, 3):
+            if abs(x - 33) > 6:
+                stake = poly((x, 121), (x, 111), (x + 1, 109), (x + 2, 111), (x + 2, 121))
+                img[grow(stake)] = False
+                img[stake] = True
+        for x in (26, 40):
+            post = rect(x, 104, x + 3, 121)
+            img[grow(post)] = False
+            img[post] = True
+        img[rect(25, 103, 44, 105)] = True
+        frames.append(img)
+    return frames
+
+
+@scene(180)
+def coronation():
+    """My friends, you bow to no one."""
+    n = 28
+    wood, lit, flowers = white_tree(11, 34, 72, 17, 5.5)
+    petals = [(random.Random(k).uniform(2, 66), random.Random(k + 20).random(), k) for k in range(14)]
+    halfling = ["..###..", ".#####.", ".#####.", ".##.##.", "..###..", ".#####.", "#######", "#.###.#", "..###..", ".#####.", ".##.##.", ".##.##."]
+
+    def bow_at(f, delay):
+        """0 upright, 1 bowed: down, a long hold, and up again."""
+        u = f - delay
+        ramp = min(max((u - 4) / 4, 0), 1) if u < 18 else min(max((24 - u) / 3, 0), 1)
+        return ramp * ramp * (3 - 2 * ramp)
+
+    def man(img, x, ground, size, bow, king=False):
+        """A standing figure that faces left: the king goes down on one knee, the others bow."""
+        a = bow * (0.34 if king else 0.8)
+        hx, hy = x, ground - size * 0.46 + bow * size * (0.2 if king else 0.04)
+        sx, sy = hx - math.sin(a) * size * 0.36, hy - math.cos(a) * size * 0.36
+        b = a * (2.3 if king else 1.3)
+        px, py = sx - math.sin(b) * size * 0.17, sy - math.cos(b) * size * 0.17
+        w = size * 0.17
+        cloak = poly((sx - w, sy + w * 0.6), (sx + w * 0.8, sy - w * 0.5), (hx + w * 1.5, hy), (hx + w * 2, ground), (hx - w * 1.2, ground), (hx - w * 1.1, hy))
+        head = ellipse(px, py, size * 0.085, size * 0.1)
+        body = cloak | head
+        if king and bow > 0.3:
+            knee = brush([(hx, hy + 1), (hx - 8 * bow, hy + 0.5), (hx - 8.5 * bow, ground - 1)], 5, 4.4, 3.4)
+            body |= knee | poly((hx, hy), (hx + w * 2 + 5 * bow, ground), (hx - 2, ground))
+        if king:
+            arm = brush([(sx - 1, sy + 2), (sx - 4 - bow, sy + 7), (sx - 2 - 3 * bow, sy + 11 - bow)], 2.6, 2)
+            body |= arm
+            # The winged crown.
+            up, side = (math.sin(b), math.cos(b)), (math.cos(b), -math.sin(b))
+            for s in (-1, 1):
+                ax, ay = px + side[0] * s * 1.6 - up[0] * 1.6, py + side[1] * s * 1.6 - up[1] * 1.6
+                body |= poly((ax - side[0], ay - side[1]), (ax + side[0] * (s * 1.2) - up[0] * 4.4, ay + side[1] * (s * 1.2) - up[1] * 4.4), (ax + side[0], ay + side[1]))
+        img[grow(grow(body)) if king else grow(body)] = False
+        img[body] = True
+        if king:
+            img[pen([(sx - 0.4, sy + 3), (hx - 0.5, hy + 1), (hx - 0.5, ground - 1)])] = False
+            img[pen([(hx + 2.4, hy), (hx + 3.4, ground - 1)])] = False
+
+    frames = []
+    for f in range(n):
+        q = f / n
+        t = q * math.tau
+        glow = np.hypot(XX - 34, (YY - 32) * 0.95)
+        img = dither(np.clip(0.5 - glow / 88 + 0.03 * math.sin(t), 0.06, 0.5))
+        # Seven stars over the tree.
+        for k, a in enumerate(np.linspace(math.pi * 1.12, math.pi * 1.88, 7)):
+            x, y = 34 + 31 * math.cos(a), 36 + 34 * math.sin(a)
+            img[ellipse(round(x), round(y), 3, 3)] = False
+            star(img, round(x), round(y), 1 + ((f + k * 4) % 28 < 4))
+        wall = (YY >= 60) & (YY < 78)
+        img[wall] = dither(np.full((H, W), 0.2))[wall]
+        img[(YY >= 59) & (YY < 61)] = True
+        for x in range(2, W, 9):
+            img[rect(x, 64, x + 3, 78) | ellipse(x + 1, 64, 1.6, 2)] = False
+        court = YY >= 78
+        img[court] = dither(np.clip(0.55 - np.hypot((XX - 30) / 60, (YY - 92) / 34), 0.06, 0.6))[court]
+        img[YY == 78] = True
+        img[grow(wood)] = False
+        img[grow(lit)] = False
+        img[wood] = True
+        img[lit] = True
+        for x, y, p in flowers:
+            if p < 0.1:
+                img[rect(x - 1, y - 1, x + 2, y + 2)] = False
+                star(img, x, y, 1)
+        for x, p, k in petals:
+            a = (p + q) % 1
+            px, py = round(x + 5 * math.sin(a * 7 + k)), round(26 + a * 70)
+            if not wood[rect(px - 1, py - 1, px + 3, py + 2)].any():
+                img[rect(px - 1, py - 1, px + 3, py + 2)] = False
+                put(img, px, py), put(img, px + 1, py + (f + k) % 2)
+
+        # The lords of the West stand by, and bow after their king.
+        for k, x in enumerate((56, 63)):
+            man(img, x, 93, 17, bow_at(f, 3 + k))
+        # Four hobbits, who do not know where to look.
+        for k, x in enumerate((2, 10, 18, 26)):
+            body = np.zeros((H, W), bool)
+            glance = (f + k * 5) % 28 < 8
+            rows = [row[::-1] for row in halfling] if glance else halfling
+            lift = 1 if bow_at(f, 2) > 0.5 and (f + k * 3) % 9 < 2 else 0
+            sprite(body, rows, x, 91 - lift)
+            img[grow(body)] = False
+            img[body] = True
+            put(img, x + (2 if glance else 3), 94 - lift, False), put(img, x + (4 if glance else 5), 94 - lift, False)
+        man(img, 47, 104, 27, bow_at(f, 0), king=True)
+
+        # The people of Gondor go down in a wave.
+        img[YY > 106] = False
+        for row, (y, gap, off) in enumerate(((110, 7, 0), (116, 8, 4))):
+            for k in range(-1, 11):
+                x = k * gap + off
+                b = bow_at(f, 2 + abs(x - 40) / 11 + row)
+                hy = y - 3 + 5 * b
+                back = ellipse(x + 2 * b, y + 6 + b, 4.2, 6 - 1.5 * b) & (YY < 120)
+                head = ellipse(x - 2 * b, hy, 2, 2.4)
+                img[grow(back | head)] = False
+                img[(outline(back) & (YY < y + 5)) | head] = True
+        frames.append(img)
+    return frames
+
+
+@scene(160)
+def feanor():
+    """The Oath, sworn by torchlight in Tirion."""
+    n = 16
+    c = 31
+    face = blob((c + 0.5, 31), (c + 5.6, 32.6), (c + 7, 38), (c + 6.4, 44), (c + 4, 49.5), (c + 0.5, 53), (c - 3, 49.5), (c - 5.4, 44), (c - 6, 38), (c - 4.6, 32.6))
+    features = pen([(26, 39), (29, 40)], [(34, 40), (37, 39)]) | rect(27, 42, 29, 43) | rect(34, 42, 36, 43)
+    features |= pen([(32, 43), (32, 46), (31, 46)], [(30, 49), (33, 49)])
+    tunic = poly((c - 4, 52), (c + 5, 52), (c + 16, 57), (c + 19, 64), (c + 15, 70), (c + 14, 104), (c - 13, 104), (c - 14, 70), (c - 18, 64), (c - 15, 57))
+    arm = brush([(45, 60), (53, 54), (52, 41)], 8, 7, 5)
+    left_arm = brush([(17, 60), (13, 72), (18, 82)], 8, 7, 5)
+    sword = poly((50.4, 34), (50.8, 8), (52, 2), (53.2, 8), (53.6, 34)) | rect(46, 34, 58, 36) | rect(51, 36, 53, 44)
+    sons = [(4, 96, 70), (13, 101, 78), (22, 105, 84), (33, 107, 88), (43, 105, 83), (54, 101, 76), (63, 96, 68)]
+    jewels = [(25, 33), (32, 30), (38, 33)]
+    frames = []
+    for f in range(n):
+        q = f / n
+        t = q * math.tau
+        pulse = 0.5 + 0.5 * math.sin(t)
+        # The light of the Silmarils goes out in rays.
+        a = np.arctan2(YY - 32, XX - c)
+        r = np.hypot(XX - c, YY - 32)
+        rays = np.sin(a * 14 + 0.6 * math.sin(t)) > 0.1
+        img = dither(np.clip(np.where(rays, 0.78, 0.36) + 0.06 * pulse - r / 92, 0, 0.8))
+        # Hair that streams in the wind.
+        wind = 2 * math.sin(t)
+        hair = blob((c - 6, 33), (c, 27), (c + 7, 33), (c + 9, 44), (c + 10, 58), (c + 5, 56), (c - 5, 56), (c - 12, 60 + wind), (c - 22, 55 + wind), (c - 14, 52), (c - 20, 45 - wind * 0.6), (c - 10, 43))
+        cloak = poly((c - 14, 56), (c + 15, 56), (c + 22, 108), (c - 20 + wind, 108), (c - 28 + wind, 92), (c - 20, 74))
+        img[grow(grow(cloak))] = False
+        img[cloak] = dither(np.clip(0.22 + 0.16 * np.sin(XX * 0.8 + YY * 0.07 + t), 0, 1))[cloak]
+        img[outline(cloak)] = True
+        img[grow(hair)] = False
+        img[hair] = (np.sin(YY * 1.1 + (XX - c) * 0.35 + t) > 0.86)[hair]
+        img[outline(hair)] = True
+        for m, tone in ((left_arm, 0.6), (tunic, 0.5)):
+            img[grow(m)] = False
+            img[m] = dither(np.clip(tone + 0.4 - np.abs(XX - c + 6) / 26, 0.12, 1))[m]
+            img[outline(m)] = True
+        # The star of his house.
+        img[np.hypot(XX - c, YY - 72) < 11] = False
+        for k in range(8):
+            b = k * math.pi / 4
+            long = 10 if k % 2 == 0 else 6.4
+            tip = (c + 0.5 + long * math.sin(b), 72.5 - long * math.cos(b))
+            side = (2 * math.cos(b), 2 * math.sin(b))
+            img[poly((c + 0.5 - side[0], 72.5 - side[1]), tip, (c + 0.5 + side[0], 72.5 + side[1]))] = True
+        img[rect(c - 14, 86, c + 15, 89)] = False
+        img[rect(c - 13, 87, c + 14, 88)] = True
+
+        img[grow(rect(c - 2, 47, c + 4, 54))] = False
+        img[rect(c - 2, 47, c + 4, 57)] = dither(np.full((H, W), 0.5))[rect(c - 2, 47, c + 4, 57)]
+        frame = blob((c + 0.5, 26), (c + 8, 30), (c + 10.4, 40), (c + 9.4, 55), (c + 5, 54), (c - 4, 54), (c - 8.6, 55), (c - 9.6, 40), (c - 7, 30))
+        img[grow(frame)] = True
+        img[frame] = False
+        img[grow(face)] = False
+        img[face] = True
+        img[face & (XX > c + 4) & ((XX + YY) % 2 == 0)] = False
+        img[features] = False
+        img[grow(arm)] = False
+        img[arm] = dither(np.full((H, W), 0.75))[arm]
+        img[outline(arm)] = True
+        # His sword, bright as a flame.
+        lick = (np.abs(XX - 52) < 3.4 + 1.6 * np.sin(YY * 0.7 + 2 * t) + np.sin(YY * 1.7 + 4 * t)) & (YY < 33)
+        img[grow(lick)] = False
+        img[lick] = dither(np.full((H, W), 0.5))[lick]
+        img[grow(sword)] = False
+        img[sword] = True
+        hand = ellipse(52, 40, 3, 2.6)
+        img[grow(hand)] = False
+        img[hand] = True
+
+        # The circlet with the three jewels.
+        band = pen([(24, 35), (28, 33), (32, 32), (36, 33), (39, 35)])
+        img[grow(band)] = False
+        img[band] = True
+        for k, (x, y) in enumerate(jewels):
+            img[ellipse(x, y, 2.6, 2.6)] = False
+            img[rect(x - 1, y - 1, x + 2, y + 2)] = True
+            reach = (7 if k == 1 else 5) + round(math.sin(2 * t + k * 2))
+            for i in range(2, reach):
+                for dx, dy in ((0, -i), (-i * 0.7, -i * 0.7), (i * 0.7, -i * 0.7)):
+                    img[rect(round(x + dx) - 1, round(y + dy), round(x + dx) + 2, round(y + dy) + 1)] = False
+                    put(img, round(x + dx), round(y + dy))
+
+        # Seven swords answer his.
+        for k, (x, y, top) in enumerate(sons):
+            lift = min(max(math.sin(t) * 1.4 + 0.5, 0), 1) * 5
+            lean = (x - 33) * 0.1
+            blade = poly((x + 2, y), (x + 2.6 + lean, top + 4 - lift), (x + 3.6 + lean, top - lift), (x + 4.6 + lean, top + 4 - lift), (x + 5, y))
+            guard = pen([(x, y - 2), (x + 7, y - 2)])
+            img[grow(blade) | grow(guard)] = False
+            img[blade | guard] = True
+            img[rect(x + 3, y - 12, x + 4, y - 2) & blade] = False
+            head = blob((x - 4, y + 22), (x - 4.5, y + 8), (x - 1, y + 2), (x + 3.5, y + 5), (x + 5, y + 12), (x + 7, y + 24))
+            img[grow(head)] = False
+            img[head] = False
+            img[outline(head)] = True
+        frames.append(img)
+    return frames
+
+
+@scene(190)
+def mandos():
+    """The Doom of the Noldor, spoken on the shore of Araman."""
+    n = 24
+    rng = random.Random(77)
+    stars = [(rng.randrange(W), rng.randrange(0, 60), rng.random()) for _ in range(44)]
+    rock = poly((28, 121), (30, 92), (27, 84), (33, 78), (41, 75), (56, 74), (64, 79), (68, 78), (68, 121))
+    hood = blob((47, 12), (53, 15), (55, 23), (52, 29), (44, 30), (40, 25), (41, 17))
+    hollow = blob((43, 18), (47, 17), (49, 22), (47, 27), (43, 26), (41.4, 22))
+    frames = []
+    for f in range(n):
+        q = f / n
+        t = q * math.tau
+        pulse = 0.5 + 0.5 * math.sin(t)
+        # Cold light of the north behind him.
+        img = np.zeros((H, W), bool)
+        curtain = np.zeros((H, W))
+        for k, (y0, amp, tall) in enumerate(((58, 7, 46), (44, 6, 34))):
+            hem = y0 + amp * np.sin(XX / 11 + t + k * 2.2) + 2 * np.sin(XX / 4.6 - t)
+            up = (hem - YY) / tall
+            folds = 0.72 + 0.28 * np.sin(XX / 2.4 + 2.4 * np.sin(XX / 11 + t + k * 2))
+            curtain = np.maximum(curtain, np.where(up > 0, np.clip(0.8 - up, 0, 1) * folds, 0))
+        img |= dither(np.clip(curtain, 0, 0.75))
+        for x, y, p in stars:
+            if curtain[y, x] < 0.06 and math.sin(t + p * 50) > -0.75:
+                star(img, x, y, int(p > 0.85))
+        # The sea, and the far ice.
+        sea = YY > 66
+        img[sea] = (np.sin(YY * 1.5 + 1.6 * np.sin(XX / 6 + t) + XX * 0.06) > 0.84)[sea]
+        ice = (YY > 66 - 4 * np.abs(np.sin(XX / 5 + 0.5)) - 2 * np.abs(np.sin(XX / 2.3))) & (YY < 68)
+        img[grow(ice)] = False
+        img[ice] = True
+
+        # Mandos: a shape of night, taller than the hills.
+        sway = 1.5 * math.sin(t)
+        robe = poly((43, 27), (52, 27), (59, 36), (62, 54), (66 + sway, 80), (30 + sway * 0.5, 84), (36, 58), (37, 38))
+        sleeve = poly((41, 34), (45, 44), (30, 48), (17, 51 + sway * 0.6), (15, 43), (12, 38.5), (26, 36))
+        cape = poly((56, 32), (64, 46), (72, 58 + 2 * sway), (72, 80), (60, 80))
+        finger = brush([(16, 40), (10, 38.5), (5, 37.6)], 2.6, 2, 1)
+        figure = robe | sleeve | cape | hood
+        img[grow(grow(figure | finger))] = False
+        img[outline(figure)] = True
+        img[(outline(robe) | outline(hood)) & (sleeve & ~outline(sleeve))] = False
+        folds = pen([(47, 48), (45, 64), (41, 82)], [(53, 40), (55, 60), (54, 81)], [(59, 50), (61, 66), (61, 80)], [(30, 40), (22, 46)], [(37, 39), (31, 46)])
+        img[folds & figure] = True
+        img[finger] = True
+        img[hollow] = False
+        img[outline(hollow) & hood] = True
+        glare = pulse > 0.15
+        img[rect(43, 22, 45, 23) | rect(46, 22, 48, 23)] = glare
+        # His voice goes over the water.
+        for k in range(3):
+            b = (q * 2 + k / 3) % 1
+            ring = np.abs(np.hypot((XX - 8) * 1.0, (YY - 38) * 1.1) - 4 - b * 26) < 0.6
+            img[ring & (XX < 14) & ((XX + YY) % 2 == 0) & ~grow(figure | finger) & (b < 0.85)] = True
+
+        img[grow(rock)] = False
+        img[rock] = dither(np.where(np.sin(XX * 0.55 + YY * 0.33) + np.sin(XX * 0.2 - YY * 0.5) > 0.5, 0.36, 0.06))[rock]
+        img[outline(rock)] = True
+
+        # The host of the Noldor goes by with torches, and some look back.
+        shore = YY > 98 + 2.2 * np.sin(XX / 13) + 0.6 * np.sin(XX / 2.4)
+        img[grow(shore)] = False
+        img[shore] = dither(np.full((H, W), 0.12))[shore]
+        img[shore & ~shift(shore, 0, 1)] = True
+        for row, (y0, gap, off) in enumerate(((99, 12, 0), (109, 12, 6))):
+            for k in range(-1, 7):
+                x = round(W - (k + q) * gap - off)
+                y = y0 + round(2 * math.sin(x / 13))
+                step = (f + k) % 4 < 2
+                looks_back = (k + row) % 3 == 1
+                rows = ["..##.", ".###.", "..##.", ".###.", "####.", "####.", ".###.", ".#.#." if step else "..#.."]
+                if looks_back:
+                    rows = [rows[0][::-1], rows[1][::-1], *rows[2:]]
+                elf = np.zeros((H, W), bool)
+                sprite(elf, rows, x, y)
+                torch = rect(x - 2, y, x - 1, y + 6)
+                flame = [(x - 2, y - 1), (x - 2, y - 2), (x - 1 - 2 * ((f + k) % 2), y - 2), (x - 2, y - 3 - (f + k) % 2)]
+                img[grow(elf) | grow(torch)] = False
+                img[rect(x - 4, y - 5, x + 1, y)] = False
+                img[elf | torch] = True
+                for px, py in flame:
+                    put(img, px, py)
+        frames.append(img)
+    return frames
+
+
+@scene(190)
+def valinor():
+    """Taniquetil, and a white ship that leaves the Haven of the Swans."""
+    n = 20
+    peak = np.interp(XX, [0, 8, 16, 23, 29, 34, 38, 45, 52, 60, 68], [66, 58, 46, 34, 20, 8, 19, 33, 44, 56, 64])
+    slope = np.gradient(peak, axis=1)
+    rng = random.Random(21)
+    stars = [(rng.randrange(W), rng.randrange(0, 52), rng.random()) for _ in range(42)]
+    frames = []
+    for f in range(n):
+        q = f / n
+        t = q * math.tau
+        bob = round(0.9 * math.sin(t))
+        a = np.arctan2(YY - 9, XX - 34)
+        r = np.hypot(XX - 34, YY - 9)
+        rays = np.sin(a * 12 + t) > 0.2
+        img = dither(np.clip(np.where(rays, 0.75, 0.42) - r / 44, 0, 0.8))
+        for x, y, p in stars:
+            if r[y, x] > 32 and math.sin(t + p * 50) > -0.8:
+                star(img, x, y, int(p > 0.85))
+        mountain = YY > peak
+        img[grow(mountain)] = False
+        rock = np.sin(XX * 0.8 + YY * 0.5) + np.sin(XX * 0.3 - YY * 0.65)
+        snow = YY < peak + 24 - np.abs(XX - 34) * 0.3 + 3 * np.sin(XX * 0.9)
+        img[mountain] = dither(np.where(slope < 0, np.where(snow, np.where(rock > 1.3, 0.75, 1.0), 0.55), np.where(snow, 0.45, 0.16)))[mountain]
+        img[mountain & ~shift(mountain, 0, 1)] = True
+        # The halls of Manwe on the summit.
+        hall = rect(31, 6, 38, 12) | poly((30, 6), (34.5, 2), (39, 6))
+        img[grow(hall)] = False
+        img[hall] = True
+        for x in (32, 34, 36):
+            img[rect(x, 8, x + 1, 12)] = False
+        star(img, 34, 1, 2 + (f % 10 < 3))
+        # Eagles ride the wind beneath it.
+        for k in range(2):
+            b = t + k * math.pi
+            x, y = 34 + 23 * math.cos(b), 34 + 6 * math.sin(b) + k * 5
+            up = (f // 2 + k) % 4 < 1
+            bird = pen([(x - 4, y - 1 - up), (x - 2, y - up), (x, y + 1), (x + 2, y - up), (x + 4, y - 1 - up)]) | pen([(x - 1, y + 1), (x + 1, y + 1)])
+            img[grow(bird)] = False
+            img[bird] = True
+
+        # Low hills with the lamps of Alqualonde, and the arch of living rock.
+        coast = YY > 69 - 3 * np.sin(XX / 9 + 1)
+        img[grow(coast)] = False
+        img[coast] = dither(np.full((H, W), 0.14))[coast]
+        img[coast & ~shift(coast, 0, 1)] = True
+        for k, (x, tall, w) in enumerate(((4, 17, 4), (10, 11, 5), (17, 21, 4), (23, 12, 5), (48, 13, 5), (54, 20, 4), (60, 12, 5), (65, 16, 4))):
+            m, top = spire(x, 80, w, tall, 6)
+            img[grow(m)] = False
+            img[m] = (XX <= x)[m] | dither(np.full((H, W), 0.5))[m]
+            img[outline(top)] = True
+            for y in range(80 - tall + 3, 78, 5):
+                img[rect(x, y, x + 1, y + 2)] = (f + k * 3 + y) % 20 < 3
+        water = YY >= 80
+        img[water] = False
+        ripple = np.sin(YY * 1.7 + 1.4 * np.sin(XX / 6 + t) + XX * 0.05) > 0.8
+        img[water] = ripple[water]
+        path = water & (np.abs(XX - 34) < 3 + (YY - 80) * 0.22) & (YY.astype(int) % 2 == 0)
+        img[path] = (np.sin(XX * 0.8 + YY * 2 - 2 * t) > -0.5)[path]
+        outer = np.hypot((XX - 33.5) / 33, (YY - 84) / 26)
+        gate = (outer < 1) & (np.hypot((XX - 33.5) / 25, (YY - 84) / 18.5) > 1) & (YY < 85) & (YY > 56)
+        gate |= rect(0, 82, 10, 90) | rect(58, 82, 68, 90)
+        img[grow(gate)] = False
+        img[gate] = dither(np.where(np.sin(XX * 0.7 + YY * 0.9) > 0.3, 0.7, 0.38))[gate]
+        img[outline(gate)] = True
+        for x in (6, 33, 60):
+            y = 64 if x == 33 else 76
+            img[ellipse(x + 0.5, y, 3, 3)] = False
+            star(img, x, y, 1 + ((f + x) % 6 < 3))
+
+        # The swan ship.
+        y = 106 + bob
+        hull = blob((13, y - 4), (17, y + 3), (26, y + 7), (42, y + 7), (52, y + 3), (59, y - 7), (54, y - 2), (44, y), (28, y), (19, y - 1))
+        neck = brush([(16, y + 2), (9, y - 6), (10, y - 17), (16, y - 21), (19, y - 17)], 7, 4.4, 3.4, 3.4, 2.4) | poly((18, y - 19), (25, y - 15), (18, y - 14.6))
+        wing = blob((30, y), (25, y - 9), (28, y - 20), (40, y - 29), (56, y - 31), (52, y - 24), (56, y - 21), (50, y - 16), (52, y - 11), (45, y - 8), (45, y - 1))
+        img[grow(grow(hull | neck | wing))] = False
+        img[wing] = True
+        feathers = pen([(31, y - 4), (36, y - 14), (46, y - 22), (54, y - 25)], [(35, y - 3), (41, y - 12), (52, y - 18)], [(39, y - 2), (45, y - 9)])
+        img[feathers] = False
+        img[grow(hull) & wing] = False
+        img[hull | neck] = True
+        img[hull & (np.abs(YY - (y + 2.4 - ((XX - 36) / 24) ** 2 * 4)) < 0.6)] = False
+        put(img, 16, y - 19, False), put(img, 17, y - 19, False)
+        for k in range(4):
+            x = 20 + k * 9
+            oar = pen([(x, y + 4), (x + 4 + 2 * math.sin(2 * t), y + 11)])
+            img[oar] = True
+        for k in range(3):
+            img[(np.abs(YY - (y + 9 + k * 2)) < 0.5) & (np.abs(XX - 58 - k * 3 - 2 * math.sin(t + k)) < 5 - k)] = True
+        frames.append(img)
+    return frames
+
+
+@scene(150)
+def balrog():
+    """Durin's Bane: horns that sweep down past an open furnace of a mouth, and one small light below."""
+    n = 16
+    c = 33.5
+    d = np.abs(XX - c)
+    horn_line = [(36, 25), (44, 19), (55, 21), (62, 33), (62, 49), (56, 63), (50, 72), (48, 81)]
+    widths = (7, 11, 12.5, 12, 10, 7.5, 5, 1.2)
+    right = brush(horn_line, *widths)
+    curve = spline(horn_line)
+    xs, ys = np.array([p[0] for p in curve]), np.array([p[1] for p in curve])
+    near = np.argmin((XX[..., None] - xs) ** 2 + (YY[..., None] - ys) ** 2, axis=-1)
+    tx, ty = np.gradient(xs)[near], np.gradient(ys)[near]
+    half = np.interp(near / (len(curve) - 1), np.linspace(0, 1, len(widths)), widths) / 2
+    # -1 at the outer edge of the horn, 1 at the inner one.
+    across = ((YY - ys[near]) * tx - (XX - xs[near]) * ty) / (np.hypot(tx, ty) + 1e-6) / half
+    along = np.cumsum(np.hypot(np.gradient(xs), np.gradient(ys)))[near]
+    lit_band = right & (across > 0.05) & ((along + 2.2 * across) % 4 > 1.5)
+    outer_marks = right & (across < -0.15) & (across > -0.8) & ((along - 2 * across) % 4 < 1)
+    horns, lit_band, outer_marks = right | flip(right), lit_band | flip(lit_band), outer_marks | flip(outer_marks)
+
+    face = mirrored((0, 24), (3, 22), (8, 25), (12, 30), (12, 38), (9, 44), (9.4, 55), (7, 64), (3, 68), (0, 68))
+    maw = mirrored((0, 43), (4.4, 42), (6.4, 45), (6, 51), (6.4, 57), (4.8, 62), (2, 64), (0, 64))
+    eyes = pair((2.4, 38), (4.6, 35), (10, 32), (9.6, 36), (6, 38.6))
+    throat = mirrored((0, 56), (12, 50), (19, 56), (20, 70), (14, 84), (0, 88))
+    shoulder = pair((8, 30), (18, 20), (26, 18), (35, 24), (35, 121), (0, 121), (0, 60))
+    veins = pen([(60, 70), (64, 76), (61, 83), (65, 90)], [(64, 76), (67, 74)], [(45, 88), (52, 92), (56, 88), (62, 94)], [(52, 92), (51, 99)], [(43, 60), (46, 66), (43, 72)], [(38, 70), (41, 76), (39, 82)])
+    veins |= flip(veins)
+    frames = []
+    for f in range(n):
+        q = f / n
+        t = q * math.tau
+        pulse = 0.5 + 0.5 * math.sin(t)
+        # A storm of fire over his back.
+        halo = 1.12 - np.hypot(XX - c, (YY - 16) * 1.15) / 46
+        img = dither(np.clip(np.maximum(halo, (fire(51, q, 100, 96) - 0.46) * 1.4), 0, 1), levels=4)
+        spread = 1.4 * math.sin(t)
+        for s in (-1, 1):
+            img[poly(*[(c + 0.5 + s * a, y) for a, y in ((24, 24), (27, 8 - spread), (30, -3), (36, -3), (36, 40))])] = False
+        img[grow(shoulder)] = True
+        img[shoulder] = False
+        glow = dither(np.full((H, W), 0.3 + 0.4 * pulse))
+        img[grow(veins) & shoulder & glow] = True
+        img[veins & shoulder] = True
+        for k in range(15):
+            x = c + 0.5 + (k - 7) * 3.9
+            base = 24 + max(0, abs(k - 7) - 4) * -1.2
+            h = 20 - abs(k - 7) * 1.5 + 4.5 * math.sin(2 * t + k * 2.1)
+            lean = (k - 7) * 0.9 + 2 * math.sin(2 * t + k)
+            lick = poly((x - 3.4, base), (x - 1.6, base - h * 0.5), (x + lean, base - h), (x + 2, base - h * 0.45), (x + 3.4, base))
+            img[grow(lick)] = False
+            img[lick] = True
+
+        # The throat glows between the horns.
+        img[throat] = dither(np.clip(0.5 + 0.15 * pulse - np.hypot(d, (YY - 56) * 0.8) / 40 - 0.25 * (np.sin(YY * 0.9 - d * 0.5) > 0.2), 0, 0.6))[throat]
+        img[grow(face)] = False
+        img[face] = dither(np.clip(0.3 - d / 40, 0, 0.3))[face]
+        img[outline(face) & (YY > 36)] = True
+
+        img[grow(horns)] = False
+        img[horns] = False
+        img[outer_marks & ((XX + YY) % 2 == 0)] = True
+        img[lit_band] = True
+        img[outline(horns)] = True
+        # The horns meet over the brow like a crown.
+        img[pen([(34, 24), (34, 33)]) | pen([(33, 24), (33, 33)])] = True
+        brow = pen([(35, 35), (39, 32), (45, 28)], [(35, 34), (39, 31), (44, 27)])
+        brow |= flip(brow)
+        img[grow(brow)] = False
+        img[brow] = True
+        img[grow(eyes)] = False
+        img[eyes] = True
+        for x in (27, 40):
+            img[rect(x, 34, x + 1, 38) & eyes] = False
+        snout = pen([(34, 37), (34, 40)], [(33, 37), (33, 40)], [(31, 40), (30, 39)], [(36, 40), (37, 39)])
+        img[snout] = True
+
+        # The maw.
+        img[grow(grow(maw))] = False
+        img[outline(grow(grow(grow(maw)))) & face] = True
+        heat = np.clip(1.15 + 0.15 * pulse - np.hypot(d * 1.2, YY - 50) / 24 + 0.4 * (fire(54, q, 66, 30) - 0.6), 0.45, 1)
+        img[maw] = dither(heat)[maw]
+        for k, long in ((-4, 8), (-2, 4), (0, 3), (2, 4), (4, 8)):
+            x = c + 0.5 + k * 1.35
+            fang = poly((x - 1.3, 41), (x + 1.3, 41), (x, 43 + long))
+            img[fang] = False
+        for k, long in ((-3, 6), (-1, 3), (1, 3), (3, 6)):
+            x = c + 0.5 + k * 1.35
+            img[poly((x - 1.3, 66), (x + 1.3, 66), (x, 63 - long))] = False
+        for k in range(12):
+            r0 = random.Random(k)
+            a = (r0.random() + q * 2) % 1
+            put(img, c + r0.uniform(-6, 6) * (1 + a), 66 + a * 22)
+
+        # Smoke rolls over the bridge.
+        smoke = noise(55, 8, 6, 24 * q, rows=4)
+        low = YY > 92 + 5 * np.sin(d / 7 + 1)
+        img[low] = dither(np.clip((smoke - 0.42) * 1.5, 0, 0.5))[low]
+        # You shall not pass.
+        light = np.hypot(XX - 33.5, YY - 86)
+        dark = (light < 12) | rect(20, 94, 49, 121)
+        img[dark] = False
+        ray = (np.abs(YY - 86) < 0.6) & (np.abs(XX - 33.5) < 17 + 3 * pulse)
+        img[ray] = True
+        img[(np.abs(light - 7 - pulse) < 0.6) & ((XX + YY) % 2 == 0)] = True
+        for x in (33, 34):
+            star(img, x, 86, 5 + f % 2)
+        img[ellipse(33.5, 86, 1.8, 1.8)] = True
+        robe = poly((31, 101), (37, 101), (40, 106), (43, 120), (25 + math.sin(t), 120), (28, 106))
+        hair = blob((31, 97), (34, 95), (37, 98), (38, 104), (35, 107), (31, 104))
+        arm = brush([(31, 104), (29, 100), (33, 96)], 3, 2.4, 2)
+        blade = pen([(39, 106), (49, 99)]) | pen([(40, 103), (42, 107)])
+        staff = rect(33, 88, 34, 101)
+        wizard = robe | hair | arm | blade | staff
+        img[grow(wizard)] = False
+        img[wizard] = True
+        img[pen([(34, 108), (34, 119)], [(31, 108), (29, 119)], [(37, 108), (39, 119)], [(31, 103), (33, 107), (37, 106)])] = False
+        bridge = YY >= 118
+        img[bridge & ((XX < 24) | (XX > 44))] = dither(np.full((H, W), 0.75))[bridge & ((XX < 24) | (XX > 44))]
+        frames.append(img)
+    return frames
+
+
+def elendil_hilt(cx, guard, way):
+    """The hilt of Narsil and Anduril, pommel down (way 1) or up (way -1): (metal, grip, engraving)."""
+
+    def at(*points):
+        return [(cx + x, guard + way * p) for x, p in points]
+
+    # Slim arms that open into fans, a little towards the pommel.
+    right = poly(*at((0, -2.6), (2.6, -1), (12, 0.4), (14.6, -1.6), (17.6, -2.8), (18.8, 0.6), (18.6, 4), (17, 6.4), (14.4, 4.6), (12, 3), (3, 3), (0, 3.4)))
+    left = poly(*at((0, -2.6), (-2.6, -1), (-12, 0.4), (-14.6, -1.6), (-17.6, -2.8), (-18.8, 0.6), (-18.6, 4), (-17, 6.4), (-14.4, 4.6), (-12, 3), (-3, 3), (0, 3.4)))
+    grip = poly(*at((-2.2, 3), (2.2, 3), (2.6, 9), (2.2, 15), (-2.2, 15), (-2.6, 9)))
+    pommel = poly(*at((-2.6, 15), (2.6, 15), (2.4, 17), (2, 20), (2.8, 23.6), (6.6, 26.6), (6, 28.6), (3.6, 30.4), (0, 31), (-3.6, 30.4), (-6, 28.6), (-6.6, 26.6), (-2.8, 23.6), (-2, 20), (-2.4, 17)))
+    engraving = pen(at((-0.5, 21), (-0.5, 29))) | pen(at((-0.5, 25), (-3, 28))) | pen(at((-0.5, 25), (2, 28))) | pen(at((-3, 17), (2, 17)))
+    for x in (-17, 16):
+        engraving |= pen(at((x, 0), (x, 3)))
+    return left | right | pommel, grip, engraving
+
+
+@scene(130)
+def anduril():
+    """The shards come together, and the Flame of the West is lit."""
+    n = 32
+    cx, top, guard = 34, 4, 82
+    blade = poly((cx - 4.6, guard), (cx - 3.9, top + 9), (cx, top), (cx + 3.9, top + 9), (cx + 4.6, guard))
+    fuller = rect(cx - 0.5, top + 16, cx + 0.5, guard - 2)
+    metal, grip, engraving = elendil_hilt(cx, guard, 1)
+    whole = blade | metal | grip
+    # The wrapping of the grip is dark, with turns that catch the light.
+    wrap = (grip & ~outline(grip) & ((XX + 2 * YY).astype(int) % 5 > 1)) | engraving
+    cuts = [(22, 2.2), (36, -2.4), (49, 1.8), (61, -2), (73, 2.4)]
+    piece = np.zeros((H, W), int)
+    for y, slant in cuts:
+        piece += YY > y + slant * np.sin((XX - cx) * 0.9) + (XX - cx) * slant * 0.2
+    apart = [(-6, -2, -0.5), (9, -3, 0.45), (-10, -1, 0.3), (8, 1, -0.55), (-7, 3, -0.25), (0, 5, 0)]
+    runes = np.zeros((H, W), bool)
+    glyphs = ["#.#", "##.", ".##", "#..", "..#"]
+    for k, y in enumerate(range(top + 14, guard - 6, 5)):
+        for j in range(3):
+            for i, ch in enumerate(glyphs[(k * 2 + j * 3) % 5]):
+                if ch == "#":
+                    put(runes, cx - 2 + i + (i > 0), y + j)
+    star_places = [(34 + 26 * math.cos(a), 46 + 34 * math.sin(a)) for a in np.linspace(-math.pi * 0.86, -math.pi * 0.14, 7)]
+    frames = []
+    for f in range(n):
+        t = f / n * math.tau
+        if f < 8:
+            spread, flame = 1.0 + 0.06 * math.sin(f / 8 * math.tau), 0.0
+        elif f < 14:
+            spread, flame = (1 - (f - 7) / 6) ** 2, 0.0
+        elif f < 26:
+            spread, flame = 0.0, min(1, (f - 13) / 3)
+        else:
+            u = (f - 25) / 6
+            spread, flame = u * u * (3 - 2 * u), max(0, 1 - (f - 25) / 3)
+        img = np.zeros((H, W), bool)
+        # The forge glows below, and rays stand around the finished blade.
+        forge = np.clip((fire(201, f / n, 124, 34) - 0.5) * 2, 0, 1)
+        img |= dither(forge)
+        a = np.arctan2(YY - 46, XX - cx)
+        r = np.hypot((XX - cx) * 1.3, (YY - 46) * 0.62)
+        if flame:
+            rays = np.where(np.sin(a * 16 + t * 2) > 0, 0.62, 0.3)
+            img |= dither(np.clip((rays + 0.2 - r / 62) * flame, 0, 0.75))
+        for k, (x, y) in enumerate(star_places):
+            img[ellipse(x, y, 3.5, 3.5)] = False
+            star(img, x, y, (2 if flame > 0.5 else 1) - ((f + k * 3) % 12 < 2))
+
+        shards = np.zeros((H, W), bool)
+        dark = np.zeros((H, W), bool)
+        marks = np.zeros((H, W), bool)
+        cut = np.zeros((H, W), bool)
+        for k, (dx, dy, turn) in enumerate(apart):
+            rows = (piece == k) & whole
+            ys, xs = np.nonzero(rows)
+            my, mx = ys.mean(), xs.mean()
+            ang = -turn * spread
+            # Look up each pixel in the whole sword.
+            ux, uy = XX - mx - dx * spread, YY - my - dy * spread
+            sx = np.round(mx + ux * math.cos(ang) - uy * math.sin(ang)).astype(int)
+            sy = np.round(my + ux * math.sin(ang) + uy * math.cos(ang)).astype(int)
+            ok = (sx >= 0) & (sx < W) & (sy >= 0) & (sy < H)
+            sx, sy = np.clip(sx, 0, W - 1), np.clip(sy, 0, H - 1)
+            m = ok & rows[sy, sx]
+            shards |= m
+            dark |= m & ((blade & (np.arange(W)[None, :] > cx))[sy, sx] | fuller[sy, sx])
+            marks |= m & runes[sy, sx]
+            cut |= m & wrap[sy, sx]
+        if flame:
+            # Fire licks along both edges.
+            lick = 4 + 2.6 * np.sin(YY * 0.55 + 4 * t) + 1.8 * np.sin(YY * 1.3 + 8 * t)
+            edge = np.interp(YY, [top, top + 9, guard], [0, 4, 4.5])
+            aura = (np.abs(XX + 0.5 - cx) < edge + np.clip(lick, 1, None) * flame) & (YY < guard) & (YY > top - 5)
+            img[grow(aura)] = False
+            img[aura] = dither(np.full((H, W), 0.62))[aura]
+        img[grow(shards)] = False
+        img[shards] = True
+        shade = dark & ((XX + YY) % 2 == 0) if flame < 0.5 else np.zeros((H, W), bool)
+        img[shade] = False
+        if flame > 0.3:
+            img[marks] = False
+        gleam = np.abs((XX * 0.5 + YY) - (f * 9 % 170)) < 2
+        img[gleam & shards] = True
+        img[cut] = False
+        if f in (13, 14):
+            flash = np.hypot(XX - cx, (YY - 46) * 0.6)
+            img[(flash < (34 if f == 13 else 60)) & ~grow(shards)] = True
+        for k in range(12):
+            r0 = random.Random(k + 90)
+            b = (r0.random() + f / n * 2) % 1
+            put(img, r0.uniform(4, 64) + 3 * math.sin(b * 7 + k), 118 - b * 80, k % 2 == 0 or flame > 0)
+        frames.append(img)
+    return frames
+
+
+@scene(180)
+def narsil():
+    """The sword that was broken, on the slopes of Orodruin."""
+    n = 16
+    c = 33.5
+    blade = poly((c - 4.4, 36), (c + 5.4, 36), (c + 4.6, 82), (c + 0.5, 92), (c - 3.6, 82))
+    piece = np.zeros((H, W), int)
+    for y, teeth in ((54, (0, 3, -2, 4, 1)), (66, (3, -1, 3, 0, -3)), (76, (-2, 2, -1, 3, 1))):
+        piece += YY > y + np.interp(XX, [28, 31, 33.5, 36, 39], teeth)
+    drops = [0, 6, 13, 20]
+    metal, grip, engraving = elendil_hilt(c + 0.5, 34, -1)
+    hilt = metal | grip
+    bands = (grip & ~outline(grip) & ((XX + 2 * YY).astype(int) % 5 > 1)) | engraving
+    cone = poly((-6, 121), (8, 100), (20, 82), (27, 70), (30, 72), (37, 72), (40, 70), (47, 82), (59, 100), (74, 121))
+    crags = YY > 111 + wave(XX, (2.4, 0.35, 1), (1.4, 0.9, 0), (0.8, 2.1, 2))
+    ash = [(random.Random(k).uniform(0, W), random.Random(k + 40).random(), 1 + k % 2) for k in range(26)]
+    frames = []
+    for f in range(n):
+        q = f / n
+        t = q * math.tau
+        pulse = 0.5 + 0.5 * math.sin(t)
+        # Orodruin: its fire lights the cloud from below.
+        smoke = noise(211, 9, 8, 32 * q, rows=4)
+        glow = 0.62 + 0.08 * pulse - np.hypot(XX - c, (YY - 70) * 0.8) / 58
+        img = dither(np.clip(glow + 0.4 * (smoke - 0.5), 0, 0.7))
+        plume = (np.abs(XX - c - 2 * np.sin(YY / 8 + t)) < 4 + (72 - YY) * 0.16) & (YY < 73)
+        img[plume] = dither(np.clip(0.25 + (YY - 20) / 75 + 0.5 * (smoke - 0.5), 0, 1))[plume]
+        img[grow(cone)] = False
+        img[cone] = dither(np.clip(0.22 - np.abs(XX - c) / 180, 0.06, 1))[cone]
+        img[outline(cone)] = True
+        for side, bend in ((-1, 1.2), (1, 2.6)):
+            stream = np.abs(XX - c - side * ((YY - 72) * 0.36 + 2 * np.sin(YY / 5 + bend))) < 1.1
+            img[stream & cone & (np.sin(YY * 0.9 - 2 * t) > -0.6)] = True
+        img[grow(crags)] = False
+        img[crags] = False
+        img[crags & ~shift(crags, 0, 1)] = True
+        for x, p, speed in ash:
+            y = ((p + speed * q) % 1) * 116
+            put(img, (x + 3 * math.sin(y / 11 + x)) % W, y)
+
+        # A dark field around the sword keeps its edges clean.
+        parts = []
+        for k, drop in enumerate(drops):
+            sway = 0 if k == 0 else round(0.8 * math.sin(t + k * 1.6))
+            parts.append((shift(blade & (piece == k), (0, 1, -1, 1)[k], drop + sway), drop + sway, (0, 1, -1, 1)[k]))
+        clear = hilt.copy()
+        for m, _, _ in parts:
+            clear |= m
+        img[grow(grow(grow(clear)))] = False
+        sweep = q * 170 - 20
+        for m, dy, dx in parts:
+            img[m] = np.where(XX <= c + dx, True, dither(np.full((H, W), 0.5)))[m]
+            img[outline(m)] = True
+            img[m & (np.abs(XX - c - dx - 0.5) < 0.6) & (YY < 80 + dy) & (YY > 40)] = False
+            img[m & (np.abs(YY + XX * 0.5 - sweep - 17) < 2)] = True
+        img[hilt] = True
+        img[bands] = False
+        frames.append(img)
+    return frames
+
+
+def jewel(cx, cy, size, turn):
+    """A cut gem that turns on its axis: (mask, brightness, edges). Its eight sides repeat after 1/8 of a turn."""
+    planes = []
+    for k in range(8):
+        a = k * math.pi / 4
+        planes.append((0.62 * math.cos(a), 0.78, 0.62 * math.sin(a), 0.74))
+        planes.append((0.8 * math.cos(a + math.pi / 8), -0.6, 0.8 * math.sin(a + math.pi / 8), 0.72))
+        planes.append((math.cos(a), 0.0, math.sin(a), 0.98))
+    planes.append((0.0, 1.0, 0.0, 0.5))
+    tilt, spin = 0.42, turn * math.tau / 8
+    x, y = (XX - cx) / size, -(YY - cy) / size
+    enter, face, light = np.full((H, W), -9.0), np.zeros((H, W), int), np.zeros((H, W))
+    leave = np.full((H, W), 9.0)
+    for i, (px, py, pz, dist) in enumerate(planes):
+        qx, qz = px * math.cos(spin) - pz * math.sin(spin), px * math.sin(spin) + pz * math.cos(spin)
+        ry, rz = py * math.cos(tilt) - qz * math.sin(tilt), py * math.sin(tilt) + qz * math.cos(tilt)
+        norm = math.sqrt(qx**2 + ry**2 + rz**2)
+        rest = dist - qx * x - ry * y
+        # The view runs along z, from the viewer at +z.
+        with np.errstate(divide="ignore", invalid="ignore"):
+            depth = -rest / rz if abs(rz) > 1e-6 else np.where(rest >= 0, 9.0, -99.0)
+        if rz > 1e-6:
+            better = depth > enter
+            enter, face = np.where(better, depth, enter), np.where(better, i + 1, face)
+            light = np.where(better, 0.5 * (-0.5 * qx + 0.62 * ry + 0.6 * rz) / norm + 0.5, light)
+        elif rz < -1e-6:
+            leave = np.minimum(leave, depth)
+        else:
+            leave = np.where(rest < 0, -99.0, leave)
+    mask = enter < leave
+    edges = mask & ((face != shift(face, 1, 0)) | (face != shift(face, 0, 1)))
+    return mask, light, edges
+
+
+@scene(120)
+def silmarils():
+    """The three jewels, each before its fate: the sky, the sea and the fire of the earth."""
+    n = 24
+    gems = [(33.5, 30, 15, 0.0), (16.5, 72, 12.5, 0.33), (51, 72, 12.5, 0.66)]
+    rng = random.Random(3)
+    stars = [(rng.randrange(W), rng.randrange(0, 56), rng.random()) for _ in range(46)]
+    frames = []
+    for f in range(n):
+        q = f / n
+        t = q * math.tau
+        img = np.zeros((H, W), bool)
+        shine = np.zeros((H, W))
+        for k, (x, y, size, phase) in enumerate(gems):
+            a = np.arctan2(YY - y, XX - x)
+            r = np.hypot(XX - x, YY - y)
+            beam = 0.5 + 0.5 * np.sin(a * 12 + (1 if k % 2 else -1) * t + k)
+            shine = np.maximum(shine, (0.72 + 0.06 * math.sin(2 * t + k * 2)) * (0.5 + 0.5 * beam) - (r - size * 0.6) / (34 if k == 0 else 26))
+        for x, y, p in stars:
+            if shine[y, x] < 0.05 and math.sin(t + p * 50) > -0.75:
+                star(img, x, y, int(p > 0.85))
+        # The sea on the left, the chasm on the right.
+        split = 33.5 + 2 * np.sin(YY / 5)
+        sea = (YY > 84 + 1.5 * np.sin(XX / 4 + t)) & (XX < split)
+        img[sea] = (np.sin(YY * 1.25 + 1.7 * np.sin(XX / 5 + t) + XX * 0.08) > 0.35)[sea]
+        land = (YY > 84 + np.abs(XX - 62) * 0.1 - 3 * np.sin(XX * 0.7)) & (XX >= split)
+        flames = np.clip((fire(241, q, 122, 46) - 0.42) * 1.7, 0, 1)
+        img[land] = dither(flames)[land]
+        rift = np.abs(XX - split) < 1.6
+        img[rift & (YY > 82)] = False
+        img |= dither(np.clip(shine, 0, 0.8))
+        for k, (x, y, size, phase) in enumerate(gems):
+            mask, light, edges = jewel(x, y, size, q + phase)
+            img[grow(grow(mask))] = False
+            glow = np.clip(light * 1.15 - 0.12 + 0.35 * np.exp(-((np.hypot(XX - x, YY - y) / size) ** 2) * 5), 0.1, 1)
+            img[mask] = dither(glow)[mask]
+            img[edges] = False
+            img[outline(mask)] = True
+            for j, (dx, dy) in enumerate(((-0.45, -0.5), (0.5, -0.2), (0.1, 0.55))):
+                if (f + k * 5 + j * 8) % 24 < 4:
+                    sx, sy = round(x + dx * size), round(y + dy * size)
+                    img[ellipse(sx, sy, 2, 2)] = False
+                    star(img, sx, sy, 4 if (f + k * 5 + j * 8) % 24 in (1, 2) else 2)
+        frames.append(img)
+    return frames
+
+
+@scene(160)
+def alqualonde():
+    """The first Kinslaying, on the quays under the lamps."""
+    n = 16
+    rng = random.Random(12)
+    stars = [(rng.randrange(W), rng.randrange(0, 44), rng.random()) for _ in range(34)]
+    # Fighters, 12 px high, in the two poses of a blow. They face right.
+    strike = [
+        ["..##....#..", ".####..#...", "..##..#....", ".#####.....", "####.......", "####.......", ".####......", ".##.##.....", "##...##....", "#.....#...."],
+        ["..##.......", ".####......", "..##.......", ".####......", "#####......", "####.######", ".####......", ".###.......", "##.##......", "#...##....."],
+    ]
+    guard = [
+        ["..##.#.....", ".####.#....", "..##..#....", ".####.#....", "#######....", "####.......", ".###.......", ".####......", ".##.#......", "##..##....."],
+        ["..##.......", ".####...#..", "..##...#...", ".####.#....", "#####......", "####.......", ".####......", ".##.##.....", ".#...##....", "##....#...."],
+    ]
+    pairs = [(1, 84, 0), (24, 86, 3), (46, 84, 6)]
+    frames = []
+    for f in range(n):
+        q = f / n
+        t = q * math.tau
+        bob = round(0.8 * math.sin(t))
+        img = np.zeros((H, W), bool)
+        haze = np.clip(0.5 - np.abs(YY - 62) / 46 + 0.05 * np.sin(XX / 8 + t), 0, 0.45)
+        img |= dither(haze)
+        for x, y, p in stars:
+            if haze[y, x] < 0.08 and math.sin(t + p * 50) > -0.75:
+                star(img, x, y, int(p > 0.85))
+        # The arch of the haven, far off, and the towers with their lamps.
+        outer = np.hypot((XX - 33.5) / 24, (YY - 66) / 27)
+        arch = (outer < 1) & (np.hypot((XX - 33.5) / 18, (YY - 66) / 20) > 1) & (YY < 66)
+        img[grow(arch)] = False
+        img[arch] = dither(np.where(np.sin(XX * 0.8 + YY) > 0, 0.5, 0.25))[arch]
+        img[outline(arch)] = True
+        for x, tall, w in ((3, 30, 5), (63, 34, 5)):
+            m, top = spire(x, 66, w, tall, 8)
+            img[grow(m)] = False
+            img[m] = dither(np.where(XX <= x, 0.75, 0.25))[m]
+            img[outline(m)] = True
+            for y in range(66 - tall + 4, 62, 7):
+                img[rect(x, y, x + 1, y + 3)] = (f + y) % 9 < 2
+        img[ellipse(34, 39, 3.6, 3.6)] = False
+        star(img, 34, 39, 2 + (f % 5 < 2))
+
+        # A swan ship pulls at its ropes, with archers along the rail.
+        y = 66 + bob
+        hull = blob((11, y - 6), (15, y + 3), (25, y + 9), (45, y + 9), (57, y + 3), (63, y - 8), (58, y - 3), (46, y - 1), (26, y - 1), (17, y - 2))
+        neck = brush([(14, y), (7, y - 9), (8, y - 21), (14, y - 25), (17, y - 21)], 7, 4.6, 3.6, 3.6, 2.6) | poly((16, y - 23), (23, y - 19), (16, y - 18.6))
+        mast = rect(37, y - 36, 38, y)
+        sail = poly(*spline([(39, y - 35), (52 + math.sin(t), y - 24), (51 + math.sin(t), y - 10)]), (39, y - 8))
+        ship = hull | neck | mast | sail
+        img[grow(grow(ship))] = False
+        img[sail] = dither(np.clip(0.95 - (XX - 39) / 24 + 0.1 * np.sin(YY / 4 + t), 0.3, 1))[sail]
+        img[outline(sail) | mast | neck | hull] = True
+        img[hull & (np.abs(YY - (y + 3 - ((XX - 37) / 26) ** 2 * 5)) < 0.6)] = False
+        put(img, 14, y - 23, False)
+        for k, x in enumerate((21, 28, 47)):
+            archer = np.zeros((H, W), bool)
+            sprite(archer, ["..##..#", ".####..", "..##..#", ".######", "..##..#", "..##..#", ".####.#"], x, y - 8)
+            img[grow(archer)] = False
+            img[archer] = True
+        # Arrows go over and back.
+        for k in range(5):
+            r0 = random.Random(k + 3)
+            a = (r0.random() + q * 2) % 1
+            x = 24 + 46 * a if k % 2 else 66 - 60 * a
+            yy = y - 12 - 26 * a * (1 - a) + 30 * a * a + k * 2
+            way = 1 if k % 2 else -1
+            tilt = (-26 + 112 * a) / 46
+            shaft = pen([(x, yy), (x - 5 * way, yy - 5 * tilt)])
+            img[grow(shaft)] = False
+            img[shaft] = True
+
+        water = (YY > 73 + 0.8 * np.sin(XX / 5 + t)) & (YY < 94)
+        img[water & ~grow(hull)] = (np.sin(YY * 1.7 + 1.4 * np.sin(XX / 6 + t)) > 0.75)[water & ~grow(hull)]
+
+        # The quay, with lamps at its ends.
+        quay = YY >= 94
+        img[grow(quay)] = False
+        img[quay] = dither(np.where(YY < 97, 1.0, 0.3))[quay]
+        img[quay & (YY > 97) & (((XX.astype(int) + 6 * (YY.astype(int) // 6 % 2)) % 13 == 0) | (YY.astype(int) % 6 == 2))] = False
+        for x, y0, phase in pairs:
+            blow = ((f + phase) // 2) % 4
+            lunge = 1 if blow in (1, 2) else 0
+            left, right = np.zeros((H, W), bool), np.zeros((H, W), bool)
+            sprite(left, strike[1 if blow in (1, 2) else 0], x + lunge, y0)
+            sprite(right, [row[::-1] for row in guard[1 if blow in (2, 3) else 0]], x + 10 + (blow == 2), y0)
+            img[grow(grow(left | right)) & (YY < 94)] = False
+            img[left | right] = True
+            if blow == 1:
+                sx, sy = x + 12, y0 + 4
+                img[ellipse(sx, sy, 3, 3)] = False
+                star(img, sx, sy, 3)
+        # What runs over the edge of the quay, into the dark below.
+        for j, (x, w, long) in enumerate(((7, 2, 12), (10, 1, 18), (18, 1, 7), (30, 3, 15), (34, 1, 22), (37, 2, 9), (52, 2, 19), (56, 1, 11), (60, 1, 15))):
+            end = 95 + long + 1.5 * math.sin(t + j * 1.7)
+            run = rect(x, 95, x + w, end)
+            img[grow(run) & (YY > 97)] = True
+            img[run] = False
+        # One goes over the edge of the ship.
+        a = min(f / 9, 1)
+        if f < 10:
+            fx, fy = 55 + 7 * a, y - 8 + 30 * a * a
+            tumble = np.zeros((H, W), bool)
+            pose = [["..##.", ".####", "####.", "##.#."], ["#..#.", "####.", ".####", "..##."]][(f // 3) % 2]
+            sprite(tumble, pose, round(fx), round(fy))
+            tumble &= YY < 88
+            img[grow(tumble)] = False
+            img[tumble] = True
+        elif f < 15:
+            for s in (-1, 1):
+                for k in range(3):
+                    put(img, 63 + s * (f - 9) * (1 + k * 0.5), 86 - (3 - abs(f - 12)) * (2 + k))
+        frames.append(img)
+    return frames
+
+
+@scene(120)
+def ash_nazg():
+    """The verse on the One Ring: its band turns, and the fire-letters come round."""
+    verse = np.asarray(Image.open(MASKS / "ring_verse.png").convert("L")) / 255
+    long = verse.shape[0] // 2
+    step = 3
+    n = long // step
+    middle, radius = 59.5, 58.0
+    left, right = 0, W
+    rise = (YY - middle) / radius
+    angle = np.arcsin(np.clip(rise, -0.999, 0.999))
+    facing = np.cos(angle)
+    band = (XX >= left) & (XX < right) & (np.abs(rise) < 0.985)
+    rim = (XX < 2) | (XX >= W - 2)
+    column = np.clip(((XX + 0.5) * 2).astype(int), 0, verse.shape[1] - 1)
+    wide = np.zeros_like(verse)
+    for dy in range(-5, 6):
+        for dx in range(-5, 6):
+            if dx * dx + dy * dy <= 26:
+                wide = np.maximum(wide, np.roll(verse, (dy, dx), (0, 1)))
+    frames = []
+    for f in range(n):
+        q = f / n
+        t = q * math.tau * 8
+        # Lines on the band come up from below, and shorten towards both edges.
+        along = angle * radius * 1.04 + f * step
+        row = np.round(along * 2).astype(int) % verse.shape[0]
+        letters = (verse[row, column] > 0.5) & band
+        # The letters keep a dark edge of 1 px, and the glow starts outside it.
+        halo = (wide[row, column] > 0.4) & band & ~grow(letters)
+        inside = shift(letters, 0, 2) | shift(letters, 0, 4) | shift(letters, 0, 6)
+        inside &= shift(letters, 0, -2) | shift(letters, 0, -4) | shift(letters, 0, -6)
+        halo &= ~inside
+        # They kindle in the lower half, burn in the middle and die out above.
+        heat = np.clip(1.25 - np.abs(YY - middle - 2) / 44, 0.12, 1)
+        shimmer = 0.5 + 0.5 * np.sin(XX * 0.5 + YY * 0.35 - t) * np.sin(XX * 0.21 - YY * 0.5 + t)
+
+        img = np.zeros((H, W), bool)
+        sheen = 0.46 * np.exp(-(((rise + 0.62) / 0.16) ** 2)) + 0.3 * np.exp(-(((rise - 0.78) / 0.12) ** 2)) + 0.05
+        img[band] = dither(sheen * (0.7 + 0.5 * np.sin((XX - left) / (right - left) * math.pi)))[band]
+        glow = halo & dither(heat * (0.32 + 0.4 * shimmer))
+        img[(wide[row, column] > 0.4) & band] = False
+        img[glow] = True
+        img[letters & (dither(np.clip(heat * 1.5 - 0.1, 0.25, 1)) | (heat > 0.6))] = True
+        # Small flames stand on the hottest letters.
+        tops = letters & ~shift(letters, 0, 1) & (heat > 0.8)
+        for y, x in zip(*np.nonzero(tops)):
+            h = 2.2 * math.sin(x * 1.9 + t * 2 + y * 0.3) + 1.2
+            if letters[max(y - 9, 0) : y, x].any():
+                continue
+            for k in range(2, int(h) + 3):
+                img[y - k, x] = True
+        img[band & rim] = dither(np.clip(0.25 + facing * 0.9, 0, 1))[band & rim]
+        img[band & (np.abs(np.abs(rise) - 0.97) < 0.014)] = True
+        for k in range(14):
+            r0 = random.Random(k + 400)
+            a = (r0.random() + q * (3 + k % 3)) % 1
+            x, y = r0.uniform(6, 62) + 3 * math.sin(a * 8 + k), 92 - a * 86
+            if not letters[int(y), int(x) % W]:
+                put(img, x, y)
+        frames.append(img)
+    return frames
+
+
+@scene(150)
+def palantir():
+    """The seeing-stone of Orthanc: mist, then fire, then an Eye that looks for you."""
+    n = 32
+    cx, cy, size = 33.5, 50, 29
+    r = np.hypot(XX - cx, YY - cy) / size
+    ball = r < 1
+    depth = np.sqrt(np.clip(1 - r**2, 0, 1))
+    # Positions inside the glass, bent by its curve.
+    bend = np.clip(0.62 + 0.38 * depth, 0.4, 1)
+    frames = []
+    for f in range(n):
+        q = f / n
+        t = q * math.tau
+        wake = float(np.interp(f, [0, 7, 13, 23, 28, 32], [0, 0, 1, 1, 0, 0]))
+        img = np.zeros((H, W), bool)
+        # The stone lights the chamber from below and behind.
+        a = np.arctan2(YY - cy, XX - cx)
+        ray = 0.5 + 0.5 * np.sin(a * 14 + 2 * np.sin(t))
+        img |= dither(np.clip((0.2 + 0.42 * wake) * (0.6 + 0.4 * ray) - (r - 1) * 0.5, 0, 0.6)) & ~ball
+        for x in (2, 62):
+            pillar = rect(x, 0, x + 5, 96) & ~grow(grow(ball))
+            img[grow(pillar)] = False
+            img[pillar] = dither(np.clip(0.55 - np.abs(YY - cy) / 90, 0.06, 1))[pillar]
+
+        # Mist that turns in the glass.
+        swirl = a + 2.6 * (1 - r) + t
+        gx, gy = r * np.cos(swirl) * 2.6, r * np.sin(swirl) * 2.6
+        mist = 0.5 + 0.28 * np.sin(gx * 2.1 + 1.3 * np.sin(gy * 1.7 + t)) + 0.22 * np.sin(gy * 3.1 - gx * 1.3 + 2 * t)
+        tone = np.clip((mist - 0.52) * 1.5, 0, 0.75) * np.clip(1.25 - r, 0, 1)
+        # Fire rises around the Eye.
+        flames = np.clip((fire(251, q, cy + 34, 62) - 0.42) * 1.8, 0, 1)
+        ex, ey = XX - cx - 3.4 * math.sin(2 * t) * wake, YY - cy
+        wide, high = 21.0, 9.5 * wake + 0.01
+        lid = (np.abs(ex / bend) / wide) ** 1.5 + (np.abs(ey / bend) / high) ** 1.25
+        aura = np.clip(1.35 - 0.42 * lid, 0, 1) if wake > 0.05 else np.zeros((H, W))
+        tone = np.maximum(tone * (1 - 0.8 * wake), np.maximum(flames * 0.8 * wake, aura * 0.75 * wake))
+        img[ball] = dither(tone * np.clip(1.5 - r, 0, 1))[ball]
+        if wake > 0.2:
+            eye = (lid < 1) & ball
+            img[grow(eye) & ball] = False
+            iris = np.hypot(ex, ey * 0.92)
+            streaks = np.sin(np.arctan2(ey, ex) * 22 + t * 2) > -0.2
+            img[eye] = ((iris < 9) | streaks)[eye]
+            slit = (np.abs(ex) / 2.1 + np.abs(ey) / (9.4 * wake + 0.1)) < 1
+            img[grow(slit) & eye & (iris < 9)] = True
+            img[slit & eye] = False
+        # Black glass: a dark rim, a bright edge and two reflections.
+        img[(r > 0.93) & ball] = False
+        img[(np.abs(r - 1) < 0.022)] = True
+        for bx, by, w, h, tilt in ((-13, -17, 6, 2.2, -0.75), (-19, -8, 2.2, 1.2, -1.1), (14, 19, 4, 1.1, -0.7)):
+            ux, uy = XX - cx - bx, YY - cy - by
+            vx, vy = ux * math.cos(tilt) - uy * math.sin(tilt), ux * math.sin(tilt) + uy * math.cos(tilt)
+            spot = (vx / w) ** 2 + (vy / h) ** 2
+            img[spot < 1.9] = False
+            img[spot < 1] = True
+
+        # A stand of black iron, with claws that hold the stone.
+        foot = mirrored((0, 80), (9, 80), (12, 84), (7, 88), (5, 94), (8, 101), (17, 106), (20, 111), (0, 111))
+        claws = np.zeros((H, W), bool)
+        for s in (-1, 1):
+            claws |= brush([(cx + 0.5 + s * 7, 88), (cx + 0.5 + s * 18, 84), (cx + 0.5 + s * 25, 74), (cx + 0.5 + s * 24, 66)], 4.4, 4, 3, 1)
+        claws |= brush([(cx + 0.5, 88), (cx + 0.5, 78), (cx + 0.5, 70)], 4.4, 3.2, 1)
+        stand = foot | claws
+        img[grow(stand)] = False
+        img[stand] = dither(np.clip(0.42 - np.abs(XX - cx + 5) / 60 + 0.2 * wake, 0.06, 1))[stand]
+        img[outline(stand)] = True
+        for y in (90, 97):
+            img[rect(cx - 5, y, cx + 7, y + 1) & stand] = True
+        # The cloth it was hidden under.
+        cloth = YY > 108 + 2.4 * np.sin(XX / 5.5) + 1.2 * np.sin(XX / 2.3)
+        img[grow(cloth)] = False
+        img[cloth] = dither(np.clip(0.3 + 0.3 * np.sin(XX / 2.4 + YY / 9), 0.05, 0.7))[cloth]
+        img[cloth & ~shift(cloth, 0, 1)] = True
+        frames.append(img)
+    return frames
+
+
+@scene(150)
+def bombadil():
+    """Tom Bombadil hops along the Withywindle, and Old Man Willow does not like it."""
+    n = 16
+    cx = 41
+    rng = random.Random(19)
+    grass = [(rng.randrange(W), rng.randrange(101, 119)) for _ in range(26)]
+    strands = [(x, long, x * 0.7) for x, long in ((-1, 30), (21, 50), (24, 34), (27, 22), (30, 10))]
+    frames = []
+    for f in range(n):
+        q = f / n
+        t = q * math.tau
+        hop = abs(math.sin(t))
+        up = round(7 * hop)
+        side = 1 if math.sin(t) >= 0 else -1
+        img = np.zeros((H, W), bool)
+        # A bright morning with small clouds, and the Downs far away.
+        sun = np.hypot(XX - 56, YY - 13)
+        img |= dither(np.clip(0.62 - sun / 24, 0, 0.5))
+        img[sun < 7] = True
+        for x0, y, rx in ((64, 34, 8),):
+            x = x0 + 2 * math.sin(t)
+            img[ellipse(x, y, rx, 1.8) | ellipse(x - 1, y - 2, rx * 0.55, 2)] = True
+        downs = YY > 62 - 6 * np.sin(XX / 13 + 2.4) - 2.5 * np.sin(XX / 5)
+        img[grow(downs)] = False
+        img[downs] = False
+        img[downs & ~shift(downs, 0, 1)] = True
+
+        # Old Man Willow: a grey trunk with a sour face, and hanging branches.
+        trunk = blob((-8, 106), (-6, 70), (-8, 44), (2, 30), (13, 32), (19, 42), (17, 58), (20, 76), (25, 98), (32, 106))
+        img[grow(trunk)] = False
+        bark = np.sin(XX * 1.15 + 1.5 * np.sin(YY / 7)) > 0.72
+        img[trunk] = (dither(np.clip(0.62 - XX / 44, 0.1, 1)) & ~bark)[trunk]
+        img[outline(trunk)] = True
+        glance = 1 if f % 16 in (3, 4, 5, 6, 7, 8) else 0
+        for ex in (4, 13):
+            socket = ellipse(ex, 51, 3.2, 2.4)
+            img[grow(socket)] = False
+            img[socket] = True
+            img[rect(ex - 1 + glance, 50, ex + 1 + glance, 53)] = False
+        img[grow(pen([(0, 45), (7, 49)], [(10, 49), (17, 45)]))] = False
+        img[pen([(0, 45), (7, 48)], [(10, 48), (17, 45)])] = True
+        mouth = blob((2, 66), (8, 62.5), (15, 66), (13, 69), (8, 66), (4, 69))
+        img[grow(mouth)] = True
+        img[mouth] = False
+        knot = blob((7, 54), (11, 57), (9, 60), (6, 58))
+        img[grow(knot)] = False
+        img[knot] = True
+        for k, (x, long, p) in enumerate(strands):
+            sway = 2.2 * math.sin(t + p)
+            leaf_line = [(x, 8 + (k * 5) % 13), (x + sway * 0.3, 22 + long * 0.3), (x + sway, 10 + long)]
+            twig = brush(leaf_line, 1, 1)
+            img[grow(twig) & ~grow(ellipse(4, 51, 3, 3) | ellipse(13, 51, 3, 3) | mouth)] = False
+            img[twig & ((YY + k) % 4 < 3) & ~grow(ellipse(4, 51, 3, 3) | ellipse(13, 51, 3, 3) | mouth)] = True
+        crown = YY < 18 + 6 * noise(261, 4, 4) - np.clip((XX - 22) * 0.9, 0, 60)
+        img[grow(crown)] = False
+        img[crown] = (noise(262, 2.4, 2.4) > 0.5)[crown]
+
+        # The river, with lilies, and the path that Tom keeps hopping on.
+        river = (YY > 78) & (YY < 95)
+        img[river & ~grow(trunk)] = (np.sin(YY * 1.5 + 1.5 * np.sin(XX / 6 + t) + XX * 0.1) > 0.62)[river & ~grow(trunk)]
+        for k, (x, y) in enumerate(((58, 83), (66, 90), (30, 90))):
+            pad = ellipse(x + math.sin(t + k), y, 4.4, 1.5)
+            img[grow(pad)] = False
+            img[pad] = dither(np.full((H, W), 0.5))[pad]
+            star(img, round(x + math.sin(t + k)), y - 2, 1)
+        bank = YY > 96 + 1.4 * np.sin(XX / 8 + 1)
+        img[grow(bank)] = False
+        img[bank] = dither(np.full((H, W), 0.07))[bank]
+        img[bank & ~shift(bank, 0, 1)] = True
+        for x, y in grass:
+            put(img, x, y), put(img, x + 1, y - 1)
+        shadow = ellipse(cx, 111, 12 - 4 * hop, 2)
+        img[shadow] = False
+
+        # Tom: boots, coat, beard, hat and feather.
+        y = 110 - up
+        lean = 1.4 * math.sin(t)
+
+        def part(m, tone=1.0):
+            img[grow(m)] = False
+            img[m] = dither(tone + 0 * XX)[m]
+            img[outline(m)] = True
+
+        kick = 5 * hop
+        for s in (-1, 1):
+            free = s == side
+            fx, fy = cx + s * (5 + (kick if free else 0)), y - (3 * hop if free else 0)
+            part(brush([(cx + s * 3.5, y - 19), (fx - s * 0.5, y - 9 - (2 * hop if free else 0))], 5, 5), 0.3)
+            part(blob((fx - 4, fy - 12), (fx + 4, fy - 12), (fx + 4 + s, fy - 4), (fx + 4 + s * 4, fy - 1), (fx + 3 + s * 4, fy + 1.6), (fx - 4 + s * 3, fy + 1.6), (fx - 4 + s, fy - 4)), 1.0)
+            img[pen([(fx - 3, fy - 9), (fx + 3, fy - 9)])] = False
+        coat = blob((cx - 5 + lean, y - 40), (cx + 6 + lean, y - 40), (cx + 11, y - 30), (cx + 12, y - 18), (cx + 8, y - 15), (cx - 7, y - 15), (cx - 11, y - 18), (cx - 10, y - 30))
+        part(coat, 0.42)
+        img[pen([(cx - 10, y - 23), (cx + 11, y - 23)])] = True
+        img[rect(cx - 1, y - 25, cx + 3, y - 21)] = True
+        img[rect(cx, y - 24, cx + 2, y - 22)] = False
+        swing = 3 * math.sin(t)
+        part(brush([(cx + 7 + lean, y - 37), (cx + 15, y - 38 - swing), (cx + 20, y - 46 - swing)], 5.4, 4.6, 3.6), 0.6)
+        part(brush([(cx - 6 + lean, y - 37), (cx - 13, y - 31), (cx - 12, y - 25 + swing * 0.5)], 5.4, 4.6, 3.6), 0.6)
+        # White lilies on a leaf, for Goldberry.
+        lx, ly = cx + 20, y - 49 - swing
+        leaf = blob((lx - 9, ly), (lx, ly + 3), (lx + 9, ly), (lx + 4, ly + 4.6), (lx - 4, ly + 4.6))
+        part(leaf, 0.5)
+        for dx, dy in ((-5, -2), (0, -4), (5, -2)):
+            bloom = poly((lx + dx - 3, ly + dy - 1.6), (lx + dx - 1, ly + dy), (lx + dx + 0.5, ly + dy - 3.6), (lx + dx + 2, ly + dy), (lx + dx + 4, ly + dy - 1.6), (lx + dx + 2.4, ly + dy + 2.4), (lx + dx - 1.4, ly + dy + 2.4))
+            img[grow(bloom)] = False
+            img[bloom] = True
+
+        hx, hy = cx + 0.5 + lean * 1.6, y - 46
+        beard = blob((hx - 6, hy + 1), (hx + 6, hy + 1), (hx + 7, hy + 8), (hx + 3 + lean, hy + 17), (hx - 2 + lean, hy + 18), (hx - 7, hy + 8))
+        part(beard, 1.0)
+        img[pen([(hx - 3, hy + 7), (hx - 2 + lean, hy + 15)], [(hx + 1, hy + 8), (hx + 1 + lean, hy + 16)], [(hx + 4, hy + 7), (hx + 3 + lean, hy + 13)])] = False
+        face = ellipse(hx - 0.5, hy, 7, 5.8)
+        part(face, 1.0)
+        for s in (-1, 1):
+            # Eyes creased with laughter.
+            img[pen([(hx - 0.5 + s * 5, hy - 0.5), (hx - 0.5 + s * 3.4, hy - 2), (hx - 0.5 + s * 2, hy - 0.5)])] = False
+        img[rect(round(hx) - 1, round(hy), round(hx) + 1, round(hy) + 2)] = False
+        img[pen([(hx - 4, hy + 3), (hx - 2, hy + 5), (hx + 1, hy + 5), (hx + 3, hy + 3)])] = False
+        if f % 8 < 4:
+            img[rect(round(hx) - 2, round(hy) + 3, round(hx) + 2, round(hy) + 5)] = False
+        brim = ellipse(hx - 0.5, hy - 5.4, 12, 2.2)
+        hat = blob((hx - 7, hy - 6), (hx - 6.4, hy - 16), (hx - 3, hy - 20), (hx + 3, hy - 18), (hx + 5.6, hy - 15), (hx + 6.4, hy - 6))
+        feather = brush([(hx + 5, hy - 8), (hx + 10, hy - 16), (hx + 9 + lean, hy - 26), (hx + 2 + 2 * lean, hy - 32)], 2, 4.6, 4, 0.8)
+        part(feather, 1.0)
+        img[pen([(hx + 5, hy - 8), (hx + 9.6, hy - 16), (hx + 8.6 + lean, hy - 25)])] = False
+        part(hat, 0.5)
+        img[rect(round(hx) - 7, round(hy) - 10, round(hx) + 7, round(hy) - 8) & hat] = True
+        part(brim, 1.0)
+
+        # He sings.
+        for k in range(3):
+            a = (q + k / 3) % 1
+            nx, ny = round(hx - 13 - 9 * a + 2 * math.sin(a * 9)), round(hy + 2 - 26 * a)
+            note = np.zeros((H, W), bool)
+            sprite(note, ["..##", "..#.", "..#.", "###.", "###."] if k % 2 else [".####", ".#..#", ".#..#", "##.##", "##.##"], nx, ny)
+            img[grow(note)] = False
+            img[note] = True
+        frames.append(img)
+    return frames
+
+
+@scene(180)
+def erebor():
+    """The Front Gate of Erebor, between its kings of stone."""
+    n = 16
+    c = 33.5
+    d = np.abs(XX - c)
+    helm = pair((15, 30), (15.5, 24), (18, 20), (21.5, 17), (25, 20), (27.5, 24), (28, 30), (27, 36), (16, 36))
+    crest = pair((20, 20), (21.5, 10), (23, 20)) | pair((15.6, 25), (12, 18), (17.6, 21)) | pair((27.4, 25), (31, 18), (25.4, 21))
+    body = pair((10.5, 48), (14, 42), (29, 42), (33, 48), (34, 92), (9.5, 92))
+    beard = pair((15, 35), (28, 35), (29, 46), (26, 58), (21.5, 68), (17, 58), (14, 46))
+    plaits = pen([(51, 40), (51, 52), (54, 64)], [(55, 40), (55, 66)], [(59, 40), (59, 52), (56, 64)], [(48, 46), (62, 46)], [(50, 54), (60, 54)])
+    plaits |= flip(plaits)
+    haft = pair((20.4, 66), (22.8, 66), (22.8, 93), (20.4, 93))
+    axe = pair((21.5, 69), (14, 64.5), (12.2, 72), (13, 80), (21.5, 76), (30, 80), (30.8, 72), (29, 64.5))
+    hands = pair((17.6, 82), (25.6, 82), (25.6, 87.5), (17.6, 87.5))
+    plinth = pair((7.5, 92), (35, 92), (35, 104), (6.5, 104))
+    frame = mirrored((0, 14), (6, 20), (9, 34), (9.6, 92), (0, 92))
+    arch = mirrored((0, 22), (4, 27), (6, 38), (6.6, 92), (0, 92))
+    doors = mirrored((0, 30), (3, 34), (4.4, 42), (4.8, 92), (0, 92))
+    rock = noise(271, 7, 11) * 0.6 + noise(272, 3, 4) * 0.4
+    snow = [(random.Random(k).uniform(0, W), random.Random(k + 9).random(), 1 + k % 2) for k in range(22)]
+    frames = []
+    for f in range(n):
+        q = f / n
+        t = q * math.tau
+        pulse = 0.5 + 0.5 * math.sin(t)
+        # The mountain's face, and a little night above it.
+        ridge = 7 + d * 0.24 - 4 * np.abs(np.sin(XX * 0.42))
+        img = dither(np.clip(0.04 + 0.42 * rock - YY / 420, 0, 0.45)) & ~(np.abs(rock - 0.5) < 0.02)
+        sky = YY < ridge
+        img[sky] = False
+        img[~sky & shift(sky, 0, 1)] = True
+        for k in range(7):
+            r0 = random.Random(k + 70)
+            x, y = r0.randrange(W), r0.randrange(0, 6)
+            if sky[y, x]:
+                put(img, x, y, (f + k * 3) % 16 > 2)
+
+        # Firelight pours out of the gate.
+        img[grow(frame)] = False
+        img[frame] = dither(np.full((H, W), 0.3))[frame]
+        img[outline(frame)] = True
+        for k in range(8):
+            y = 30 + k * 8
+            img[frame & ~arch & (np.abs(YY - y + (d - 6) * 1.2) < 0.7)] = True
+        img[grow(arch)] = False
+        glow = np.clip(0.5 + 0.12 * pulse + (YY - 60) / 90 - d / 22, 0.1, 1)
+        img[arch] = dither(glow)[arch]
+        img[doors] = dither(np.clip(glow + 0.3, 0, 1))[doors]
+        img[grow(doors) & ~doors & arch] = False
+        for y in (46, 60, 74):
+            img[(np.abs(YY - y) < 0.6) & doors] = False
+        img[(d < 0.6) & doors] = False
+
+        # The kings.
+        for m, tone in ((body, 0.34), (crest, 0.8), (helm, 0.62), (beard, 0.5)):
+            img[grow(m)] = False
+            img[m] = dither(np.clip(tone + 0.22 - np.abs(d - 15) / 40, 0.06, 1))[m]
+            img[outline(m)] = True
+        img[plaits & beard] = False
+        mask_ = pair((17, 27), (21, 28.6), (21, 31), (17.6, 30)) | pair((26, 27), (22, 28.6), (22, 31), (25.4, 30))
+        img[mask_] = False
+        for x in (19, 24):
+            for s in (-1, 1):
+                img[rect(round(c + 0.5 + s * x) - (s > 0), 29, round(c + 0.5 + s * x) + (s < 0), 30)] = pulse > 0.2
+        img[pair((21, 24), (22, 24), (22.6, 35), (20.4, 35))] = True
+        for m in (haft, axe, hands):
+            img[grow(m)] = False
+            img[m] = True
+        rune = pen([(53, 71), (55, 74), (57, 71)], [(55, 71), (55, 75)], [(50, 70), (50, 75)], [(60, 70), (60, 75)])
+        img[rune | flip(rune)] = False
+        img[grow(plinth)] = False
+        img[plinth] = dither(np.full((H, W), 0.22))[plinth]
+        img[outline(plinth)] = True
+        for k in range(3):
+            edge = pen([(44 + k * 8, 102), (47 + k * 8, 95), (50 + k * 8, 102)])
+            img[(edge | flip(edge)) & plinth] = True
+
+        # Braziers.
+        for s in (-1, 1):
+            x = c + 0.5 + s * 9
+            bowl = poly((x - 3, 88), (x + 3, 88), (x + 1.6, 91.5), (x - 1.6, 91.5)) | rect(x - 0.5, 91, x + 0.5, 98)
+            img[grow(bowl) | ellipse(x, 84, 4, 6)] = False
+            img[bowl] = True
+            for k in range(3):
+                h = 8 + 2.4 * math.sin(2 * t + k * 2.1 + s)
+                img[poly((x - 3 + k * 1.6, 88), (x - 1.6 + k * 1.6 + math.sin(2 * t + k), 88 - h + abs(k - 1) * 3), (x - 0.2 + k * 1.6, 88))] = True
+
+        # The stair, and the River Running beneath it.
+        for k in range(4):
+            w = 7.4 + k * 1.3
+            step = (d < w) & (YY >= 92 + k * 3) & (YY < 95 + k * 3)
+            img[grow(step)] = False
+            img[step] = (YY < 93.4 + k * 3)[step]
+        river = YY >= 104
+        img[river] = False
+        flow = np.sin((YY - 104) * 1.3 - 2 * t + 0.6 * np.sin(XX * 0.35)) + 0.5 * np.sin(XX * 0.8 + YY * 0.4)
+        img[river] = (flow > 0.85)[river]
+        for k, x in enumerate((3, 17, 50, 64)):
+            mouth = (np.abs(XX - x) < 2.6) & (YY > 98) & (YY < 106)
+            img[grow(mouth)] = False
+            img[mouth] = ((YY + XX * 2 - q * 16 * 2) % 5 > 1.4)[mouth]
+        bridge = (YY >= 112 + (d / 34) ** 2 * 3) & (YY < 115 + (d / 34) ** 2 * 3)
+        under = (YY >= 115 + (d / 34) ** 2 * 3) & (np.hypot((XX - c) / 24, (YY - 124) / 10) > 1)
+        img[grow(bridge | under)] = False
+        img[under] = dither(np.full((H, W), 0.5))[under]
+        img[bridge] = True
+        # Thirteen dwarves and a hobbit look up.
+        for k in range(14):
+            x = 1 + k * 4.8
+            y = round(112 + ((x + 1.5 - c) / 34) ** 2 * 3) - 6 - ((f + k * 5) % 16 < 2)
+            small = k == 13
+            man = np.zeros((H, W), bool)
+            sprite(man, ["...", "...", ".#.", "###", "###", "#.#"] if small else [".#.", "###", "###", "###", "###", "#.#"] if k % 3 else ["##.", ".##", "###", "###", "###", "#.#"], round(x), y)
+            img[grow(man) & ~bridge] = False
+            img[man] = True
+        for x, p, speed in snow:
+            y = ((p + speed * q) % 1) * 100
+            put(img, (x + 3 * math.sin(y / 13 + x)) % W, y)
+        frames.append(img)
+    return frames
+
+
+@scene(180)
+def esgaroth():
+    """Lake-town by night, and a shadow from the Lonely Mountain."""
+    n = 24
+    rng = random.Random(44)
+    stars = [(rng.randrange(W), rng.randrange(0, 46), rng.random()) for _ in range(36)]
+    peak = np.interp(XX, [0, 9, 17, 23, 28, 33, 37, 42, 49, 58, 68], [62, 54, 44, 34, 24, 13, 20, 29, 41, 53, 60])
+    slope = np.gradient(peak, axis=1)
+    houses = [  # x, width, eaves, height of the roof
+        (1, 9, 76, 10), (10, 8, 72, 13), (18, 10, 77, 9), (27, 9, 70, 15), (36, 8, 76, 10), (43, 11, 73, 13), (54, 8, 77, 9), (61, 9, 72, 12),
+    ]  # fmt: skip
+    water_line = 92
+    frames = []
+    for f in range(n):
+        q = f / n
+        t = q * math.tau
+        img = np.zeros((H, W), bool)
+        mx, my = 53, 15
+        moon = np.hypot(XX - mx, YY - my)
+        img |= dither(np.clip(0.5 - (moon - 9) / 26, 0, 0.4))
+        for x, y, p in stars:
+            if moon[y, x] > 22 and math.sin(t + p * 50) > -0.75:
+                star(img, x, y, int(p > 0.88))
+        img[moon < 9] = True
+        img[ellipse(50, 13, 2, 1.6) | ellipse(56, 18, 2.4, 1.8) | ellipse(54, 10, 1.2, 1)] = False
+        mountain = YY > peak
+        img[grow(mountain)] = False
+        rock = np.sin(XX * 0.8 + YY * 0.45) + np.sin(XX * 0.31 - YY * 0.66)
+        snow = YY < peak + 20 - np.abs(XX - 33) * 0.3 + 3 * np.sin(XX * 0.95)
+        lit = slope > 0
+        img[mountain] = dither(np.where(lit, np.where(snow, np.where(rock > 1.2, 0.7, 1.0), 0.45), np.where(snow, 0.4, 0.12)) * np.clip(1.5 - YY / 90, 0.4, 1))[mountain]
+        img[mountain & ~shift(mountain, 0, 1)] = True
+        # A red light wakes in the Gate.
+        wake = max(0.0, math.sin(t - 0.6))
+        gate = np.hypot((XX - 31) / 5, (YY - 50) / 4)
+        img[gate < 1.6] &= ~dither(np.full((H, W), 0.8 * wake))[gate < 1.6]
+        img[gate < 0.4 + 0.4 * wake] = True
+
+        # Smaug crosses the moon.
+        sx, sy = 92 - 116 * q, 17 + 5 * math.sin(q * 5)
+        flap = math.cos(4 * t)
+        body, _, near, _ = flying_dragon(sx, sy, 0.2 + 0.7 * flap, 0.5)
+        beast = body | near
+        img[grow(beast) & (moon >= 9)] = True
+        img[beast] = False
+
+        shore = (YY > 66 + 1.5 * np.sin(XX / 7)) & (YY < water_line)
+        img[grow(shore)] = False
+        img[shore] = False
+        # The town: steep roofs, crooked chimneys and warm windows.
+        town = np.zeros((H, W), bool)
+        for k, (x, w, eaves, tall) in enumerate(houses):
+            wall = rect(x, eaves, x + w, 88)
+            roof = poly((x - 1.5, eaves + 1), (x + w * 0.5 - 1, eaves - tall), (x + w * 0.5 + 1, eaves - tall), (x + w + 1.5, eaves + 1))
+            stack = rect(x + w - 3, eaves - tall * 0.8, x + w - 1, eaves)
+            img[grow(wall | roof | stack)] = False
+            img[stack] = True
+            img[grow(roof)] = False
+            img[roof] = (dither(np.where(XX < x + w / 2, 0.35, 0.8)) & (YY.astype(int) % 3 != 0))[roof]
+            img[outline(roof)] = True
+            img[wall] = dither(np.full((H, W), 0.14))[wall]
+            img[rect(x, eaves, x + 1, 88) | rect(x + w - 1, eaves, x + w, 88)] = True
+            for wx in range(x + 2, x + w - 2, 4):
+                for wy in (eaves + 3, eaves + 9):
+                    if wy < 85:
+                        img[rect(wx - 1, wy - 1, wx + 3, wy + 4)] = False
+                        img[rect(wx, wy, wx + 2, wy + 3)] = (f + wx * 3 + wy) % 24 > 2
+            for j in range(3):
+                a = (q * 2 + j / 3 + k * 0.17) % 1
+                if k % 3 == 0:
+                    put(img, x + w - 2 + 2 * math.sin(a * 6 + k) + 3 * a, eaves - tall * 0.8 - 1 - a * 14)
+            town |= wall | roof
+        deck = rect(0, 88, W, 90)
+        img[grow(deck)] = False
+        img[deck] = True
+        for x in range(1, W, 5):
+            img[rect(x, 90, x + 1, 96)] = True
+
+        # The lake holds it all upside down.
+        above = img.copy()
+        for y in range(water_line, H):
+            src = water_line - 2 - round((y - water_line) * 1.35)
+            if src < 0:
+                continue
+            row = np.roll(above[src], round((1 + (y - water_line) * 0.08) * math.sin(y * 0.8 + t)))
+            keep = (y % 3 != 0) & (np.sin(XX[y] * 0.5 + y * 1.3 + t) > -0.5)
+            img[y] = row & keep
+        for x in range(1, W, 5):
+            img[rect(x - 1, 90, x + 2, 97)] = False
+            img[rect(x, 90, x + 1, 97)] = True
+        # A lantern boat goes home.
+        bx = round(-22 + q * 112)
+        by = 108 + round(0.7 * math.sin(2 * t))
+        boat = poly((bx, by), (bx + 3, by + 5), (bx + 17, by + 5), (bx + 21, by - 1), (bx + 16, by + 1), (bx + 4, by + 1))
+        man = np.zeros((H, W), bool)
+        sprite(man, [".##.", ".##.", "####", ".###", ".##.", ".##.", ".##."], bx + 4, by - 6)
+        pole = pen([(bx + 7, by - 9), (bx + 1, by + 9)])
+        lamp = rect(bx + 18, by - 7, bx + 20, by - 4) | rect(bx + 19, by - 4, bx + 20, by)
+        barrels = ellipse(bx + 11, by - 1, 1.7, 2) | ellipse(bx + 15, by - 1, 1.7, 2)
+        img[grow(grow(boat | man | pole | lamp | barrels))] = False
+        img[boat | man | pole | lamp | barrels] = True
+        img[grow(barrels) & ~barrels & (YY < by)] = False
+        for k in range(3):
+            img[(np.abs(YY - (by + 8 + k * 3)) < 0.5) & (np.abs(XX - bx - 18 - 1.5 * math.sin(2 * t + k)) < 3 - k * 0.7)] = True
+        frames.append(img)
+    return frames
+
+
 @scene(200)
 def the_wall():
     n = 24
@@ -3160,11 +5140,15 @@ GALLERY_FRAMES, GALLERY_MS, GALLERY_COLUMNS = 24, 170, 8
 
 
 def load_scene(name):
-    """The scene of art/ in GALLERY_FRAMES frames, so scenes of any length loop together."""
+    """The scene of art/ in GALLERY_FRAMES frames, so scenes of any length loop together.
+
+    A very long scene shows its first part only: it would jump if frames were left out.
+    """
     gif = Image.open(ART / f"{name}.gif")
+    length = gif.n_frames if gif.n_frames <= 2 * GALLERY_FRAMES else GALLERY_FRAMES
     frames = []
     for i in range(GALLERY_FRAMES):
-        gif.seek(i * gif.n_frames // GALLERY_FRAMES)
+        gif.seek(i * length // GALLERY_FRAMES)
         frames.append(np.asarray(gif.convert("L")) > 127)
     return frames
 
@@ -3215,7 +5199,7 @@ def gallery_sheets(folder):
     for k, gem in enumerate((on, off, off)):
         left[143:150, 15 + 15 * k : 22 + 15 * k] = gem
     both = []
-    for name in ("bag_end", "sandworm", "numenor", "harrenhal"):
+    for name in ("bag_end", "balrog", "numenor", "helms_deep", "sandworm", "harrenhal"):
         for frame in load_scene(name):
             screen = right.copy()
             screen[34:] = frame

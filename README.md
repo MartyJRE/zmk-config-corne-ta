@@ -7,11 +7,13 @@ left, then right. Press reset once after flashing.
 <p align="center"><img src="screen/docs/gallery/screens.gif" width="504" alt="The left screen with a runestone, the battery, the layer, the last key and three gems; the right screen with animated scenes"></p>
 
 The left screen shows the connection as a runestone, the battery, the layer, the last key and
-the Bluetooth profiles as gems. The right one plays a [gallery of 43 scenes](#the-gallery).
+the Bluetooth profiles as gems. The right one plays a [gallery of 62 scenes](#the-gallery).
 
-All scenes in a minute, with music (sound on):
+All scenes with music (sound on). A workflow keeps
+[this video](https://github.com/MartyJRE/zmk-config-corne-ta/releases/download/gallery/corne-fantasy-screens.mp4)
+up to date:
 
-https://github.com/user-attachments/assets/94325252-a32f-4624-952b-e38eaa7ec11c
+https://github.com/user-attachments/assets/936eef31-f741-4a3d-9dc1-a25b010d4ea3
 
 ## Keymap
 
@@ -37,9 +39,13 @@ and every 10 minutes of use. The scenes are 1-bit pixel art, 68 x 126 px, drawn 
 [`gen_scenes.py`](screen/tools/gen_scenes.py); [`screen/README.md`](screen/README.md) says how to
 add one.
 
-### Middle-earth
+### Middle-earth: the Elder Days
 
-![22 scenes, from the Ainulindale to the Nazgul](screen/docs/gallery/middle-earth.gif)
+![16 scenes, from the Ainulindale to the shards of Narsil](screen/docs/gallery/elder-days.gif)
+
+### Middle-earth: the Third Age
+
+![25 scenes, from Bag End to the coronation of Elessar](screen/docs/gallery/third-age.gif)
 
 ### Westeros
 
