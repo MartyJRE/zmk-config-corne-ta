@@ -47,13 +47,17 @@ static uint8_t layout_buf_0[LV_CANVAS_BUF_SIZE(13, 25, 8, LV_DRAW_BUF_STRIDE_ALI
 static uint8_t layout_buf_1[LV_CANVAS_BUF_SIZE(15, 24, 8, LV_DRAW_BUF_STRIDE_ALIGN)] __aligned(LV_DRAW_BUF_ALIGN); /* widget output */
 static uint8_t layout_buf_2[LV_CANVAS_BUF_SIZE(13, 25, 8, LV_DRAW_BUF_STRIDE_ALIGN)] __aligned(LV_DRAW_BUF_ALIGN); /* text BAT */
 static uint8_t layout_buf_3[LV_CANVAS_BUF_SIZE(13, 42, 8, LV_DRAW_BUF_STRIDE_ALIGN)] __aligned(LV_DRAW_BUF_ALIGN); /* widget battery */
+static const struct art *const layout_arts_4[] = {
+    &art_crystal,
+};
+static uint8_t layout_buf_4[ART_BUF_SIZE(68, 69)] __aligned(LV_DRAW_BUF_ALIGN); /* art */
 
 const struct box layout[LAYOUT_COUNT] = {
     {.kind = BOX_TEXT, .x = 0, .y = 1, .w = 25, .h = 13, .text = "SIG", .font = &font_pixel_operator_mono, .align = LV_TEXT_ALIGN_LEFT, .buf = layout_buf_0},
     {.kind = BOX_WIDGET, .x = 43, .y = 0, .w = 24, .h = 15, .widget = &output_widget, .buf = layout_buf_1},
     {.kind = BOX_TEXT, .x = 0, .y = 19, .w = 25, .h = 13, .text = "BAT", .font = &font_pixel_operator_mono, .align = LV_TEXT_ALIGN_LEFT, .buf = layout_buf_2},
     {.kind = BOX_WIDGET, .x = 26, .y = 19, .w = 42, .h = 13, .widget = &battery_widget, .buf = layout_buf_3},
-    {.kind = BOX_ART, .x = 0, .y = 55, .w = 68, .h = 69, .art = &art_crystal},
+    {.kind = BOX_ART, .x = 0, .y = 55, .w = 68, .h = 69, .arts = layout_arts_4, .art_count = 1, .buf = layout_buf_4},
 };
 
 #endif

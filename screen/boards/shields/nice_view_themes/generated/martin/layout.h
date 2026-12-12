@@ -5,11 +5,11 @@
 
 /* The boxes of this theme for this half (layout.c). */
 #if !IS_ENABLED(CONFIG_ZMK_SPLIT) || IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
-#define LAYOUT_COUNT 9
+#define LAYOUT_COUNT 7
 #define LAYOUT_MAX_W 68
-#define LAYOUT_MAX_H 15
+#define LAYOUT_MAX_H 32
 #else
-#define LAYOUT_COUNT 5
-#define LAYOUT_MAX_W 42
-#define LAYOUT_MAX_H 15
+#define LAYOUT_COUNT 3
+#define LAYOUT_MAX_W 43
+#define LAYOUT_MAX_H 19
 #endif

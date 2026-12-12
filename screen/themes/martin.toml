@@ -3,27 +3,69 @@
 # Keep each box on one line: the pixel editor reads and writes the file one
 # line at a time.
 
-description = "Martin's Corne: connection, battery, the layer in large letters, the last key with its modifiers and the Bluetooth profiles on the left half; battery, link and an art slot on the right half."
-font = "pixel_operator_mono"
+description = "Martin's Corne: a runestone for the connection, the battery, the layer in large letters, the last key with its modifiers and the Bluetooth profiles as gems on the left half; the runestone, the battery and a gallery of animated scenes on the right half."
+font = "alkhemikal"
+
+# The scenes that the art box shows in turn: files of art/, each of its size.
+gallery = [
+  "bag_end.gif",
+  "sigil_targaryen.gif",
+  "cuivienen.gif",
+  "sandworm.gif",
+  "iron_throne.gif",
+  "ainulindale.gif",
+  "sigil_stark.gif",
+  "minas_tirith.gif",
+  "arrakis.gif",
+  "kaer_morhen.gif",
+  "numenor.gif",
+  "kings_landing.gif",
+  "sigil_martell.gif",
+  "one_ring.gif",
+  "fremen_rider.gif",
+  "lothlorien.gif",
+  "the_wall.gif",
+  "gondolin.gif",
+  "sigil_lannister.gif",
+  "smaug.gif",
+  "witcher.gif",
+  "imladris.gif",
+  "weirwood.gif",
+  "doriath.gif",
+  "sigil_baratheon.gif",
+  "argonath.gif",
+  "god_emperor.gif",
+  "nargothrond.gif",
+  "dragon_moon.gif",
+  "thangorodrim.gif",
+  "sigil_tully.gif",
+  "nazgul.gif",
+  "harrenhal.gif",
+  "two_trees.gif",
+  "sigil_greyjoy.gif",
+  "earendil.gif",
+  "barad_dur.gif",
+  "cintra.gif",
+  "balrog.gif",
+  "sigil_arryn.gif",
+  "durin_doors.gif",
+  "moria_halls.gif",
+  "sauron_crown.gif",
+]
 
 central = [
-  { text = "SIG", x = 0, y = 1, w = 25, h = 13 },
-  { widget = "output", x = 43, y = 0, w = 24, h = 15 },
-  { text = "BAT", x = 0, y = 19, w = 25, h = 13 },
-  { widget = "battery", x = 26, y = 19, w = 42, h = 13 },
-  { text = "LAYER", x = 0, y = 48, w = 68, h = 13, align = "center" },
-  { widget = "layer_upper", x = 0, y = 64, w = 68, h = 14 },
-  { text = "KEY", x = 0, y = 94, w = 68, h = 13, align = "center" },
-  { widget = "keyname", x = 0, y = 110, w = 68, h = 14 },
-  { widget = "profiles_squares", x = 0, y = 146, w = 68, h = 3 },
+  { widget = "runestone", x = 2, y = 4, w = 15, h = 19 },
+  { widget = "battery", x = 24, y = 6, w = 43, h = 16 },
+  { widget = "art", file = "divider.png", x = 10, y = 32, w = 48, h = 7 },
+  { widget = "layer_big", x = 0, y = 46, w = 68, h = 32 },
+  { widget = "art", file = "divider.png", x = 10, y = 85, w = 48, h = 7 },
+  { widget = "keyname_lines", x = 0, y = 100, w = 68, h = 24 },
+  { widget = "profiles_gems", x = 0, y = 143, w = 68, h = 7 },
 ]
 
 peripheral = [
-  { text = "SIG", x = 0, y = 1, w = 25, h = 13 },
-  { widget = "output", x = 43, y = 0, w = 24, h = 15 },
-  { text = "BAT", x = 0, y = 19, w = 25, h = 13 },
-  { widget = "battery", x = 26, y = 19, w = 42, h = 13 },
-  # Art slot: put your PNG or animated GIF in art/ and point `file` at it.
-  # `w` and `h` must be the image's size; the free area is 68 x 120 (y 38-158).
-  { widget = "art", file = "crystal.gif", x = 0, y = 55, w = 68, h = 69 },
+  { widget = "runestone", x = 2, y = 4, w = 15, h = 19 },
+  { widget = "battery", x = 24, y = 6, w = 43, h = 16 },
+  # `file` is the scene of the preview. It must be in the gallery.
+  { widget = "art", file = "bag_end.gif", x = 0, y = 34, w = 68, h = 126 },
 ]

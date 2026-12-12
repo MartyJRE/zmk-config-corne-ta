@@ -2,54 +2,98 @@
 #include "widget.h"
 
 /* The font of the widgets of this theme. */
-const lv_font_t *const screen_font = &font_pixel_operator_mono;
+const lv_font_t *const screen_font = &font_alkhemikal;
 
 #if !IS_ENABLED(CONFIG_ZMK_SPLIT) || IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
 
-extern const struct widget output_widget;
+extern const struct widget runestone_widget;
 extern const struct widget battery_widget;
-extern const struct widget layer_upper_widget;
-extern const struct widget keyname_widget;
-extern const struct widget profiles_squares_widget;
+extern const struct widget layer_big_widget;
+extern const struct widget keyname_lines_widget;
+extern const struct widget profiles_gems_widget;
 
-static uint8_t layout_buf_0[LV_CANVAS_BUF_SIZE(13, 25, 8, LV_DRAW_BUF_STRIDE_ALIGN)] __aligned(LV_DRAW_BUF_ALIGN); /* text SIG */
-static uint8_t layout_buf_1[LV_CANVAS_BUF_SIZE(15, 24, 8, LV_DRAW_BUF_STRIDE_ALIGN)] __aligned(LV_DRAW_BUF_ALIGN); /* widget output */
-static uint8_t layout_buf_2[LV_CANVAS_BUF_SIZE(13, 25, 8, LV_DRAW_BUF_STRIDE_ALIGN)] __aligned(LV_DRAW_BUF_ALIGN); /* text BAT */
-static uint8_t layout_buf_3[LV_CANVAS_BUF_SIZE(13, 42, 8, LV_DRAW_BUF_STRIDE_ALIGN)] __aligned(LV_DRAW_BUF_ALIGN); /* widget battery */
-static uint8_t layout_buf_4[LV_CANVAS_BUF_SIZE(13, 68, 8, LV_DRAW_BUF_STRIDE_ALIGN)] __aligned(LV_DRAW_BUF_ALIGN); /* text LAYER */
-static uint8_t layout_buf_5[LV_CANVAS_BUF_SIZE(14, 68, 8, LV_DRAW_BUF_STRIDE_ALIGN)] __aligned(LV_DRAW_BUF_ALIGN); /* widget layer_upper */
-static uint8_t layout_buf_6[LV_CANVAS_BUF_SIZE(13, 68, 8, LV_DRAW_BUF_STRIDE_ALIGN)] __aligned(LV_DRAW_BUF_ALIGN); /* text KEY */
-static uint8_t layout_buf_7[LV_CANVAS_BUF_SIZE(14, 68, 8, LV_DRAW_BUF_STRIDE_ALIGN)] __aligned(LV_DRAW_BUF_ALIGN); /* widget keyname */
-static uint8_t layout_buf_8[LV_CANVAS_BUF_SIZE(3, 68, 8, LV_DRAW_BUF_STRIDE_ALIGN)] __aligned(LV_DRAW_BUF_ALIGN); /* widget profiles_squares */
+static uint8_t layout_buf_0[LV_CANVAS_BUF_SIZE(19, 15, 8, LV_DRAW_BUF_STRIDE_ALIGN)] __aligned(LV_DRAW_BUF_ALIGN); /* widget runestone */
+static uint8_t layout_buf_1[LV_CANVAS_BUF_SIZE(16, 43, 8, LV_DRAW_BUF_STRIDE_ALIGN)] __aligned(LV_DRAW_BUF_ALIGN); /* widget battery */
+static const struct art *const layout_arts_2[] = {
+    &art_divider,
+};
+static uint8_t layout_buf_2[ART_BUF_SIZE(48, 7)] __aligned(LV_DRAW_BUF_ALIGN); /* art */
+static uint8_t layout_buf_3[LV_CANVAS_BUF_SIZE(32, 68, 8, LV_DRAW_BUF_STRIDE_ALIGN)] __aligned(LV_DRAW_BUF_ALIGN); /* widget layer_big */
+static const struct art *const layout_arts_4[] = {
+    &art_divider,
+};
+static uint8_t layout_buf_4[ART_BUF_SIZE(48, 7)] __aligned(LV_DRAW_BUF_ALIGN); /* art */
+static uint8_t layout_buf_5[LV_CANVAS_BUF_SIZE(24, 68, 8, LV_DRAW_BUF_STRIDE_ALIGN)] __aligned(LV_DRAW_BUF_ALIGN); /* widget keyname_lines */
+static uint8_t layout_buf_6[LV_CANVAS_BUF_SIZE(7, 68, 8, LV_DRAW_BUF_STRIDE_ALIGN)] __aligned(LV_DRAW_BUF_ALIGN); /* widget profiles_gems */
 
 const struct box layout[LAYOUT_COUNT] = {
-    {.kind = BOX_TEXT, .x = 0, .y = 1, .w = 25, .h = 13, .text = "SIG", .font = &font_pixel_operator_mono, .align = LV_TEXT_ALIGN_LEFT, .buf = layout_buf_0},
-    {.kind = BOX_WIDGET, .x = 43, .y = 0, .w = 24, .h = 15, .widget = &output_widget, .buf = layout_buf_1},
-    {.kind = BOX_TEXT, .x = 0, .y = 19, .w = 25, .h = 13, .text = "BAT", .font = &font_pixel_operator_mono, .align = LV_TEXT_ALIGN_LEFT, .buf = layout_buf_2},
-    {.kind = BOX_WIDGET, .x = 26, .y = 19, .w = 42, .h = 13, .widget = &battery_widget, .buf = layout_buf_3},
-    {.kind = BOX_TEXT, .x = 0, .y = 48, .w = 68, .h = 13, .text = "LAYER", .font = &font_pixel_operator_mono, .align = LV_TEXT_ALIGN_CENTER, .buf = layout_buf_4},
-    {.kind = BOX_WIDGET, .x = 0, .y = 64, .w = 68, .h = 14, .widget = &layer_upper_widget, .buf = layout_buf_5},
-    {.kind = BOX_TEXT, .x = 0, .y = 94, .w = 68, .h = 13, .text = "KEY", .font = &font_pixel_operator_mono, .align = LV_TEXT_ALIGN_CENTER, .buf = layout_buf_6},
-    {.kind = BOX_WIDGET, .x = 0, .y = 110, .w = 68, .h = 14, .widget = &keyname_widget, .buf = layout_buf_7},
-    {.kind = BOX_WIDGET, .x = 0, .y = 146, .w = 68, .h = 3, .widget = &profiles_squares_widget, .buf = layout_buf_8},
+    {.kind = BOX_WIDGET, .x = 2, .y = 4, .w = 15, .h = 19, .widget = &runestone_widget, .buf = layout_buf_0},
+    {.kind = BOX_WIDGET, .x = 24, .y = 6, .w = 43, .h = 16, .widget = &battery_widget, .buf = layout_buf_1},
+    {.kind = BOX_ART, .x = 10, .y = 32, .w = 48, .h = 7, .arts = layout_arts_2, .art_count = 1, .buf = layout_buf_2},
+    {.kind = BOX_WIDGET, .x = 0, .y = 46, .w = 68, .h = 32, .widget = &layer_big_widget, .buf = layout_buf_3},
+    {.kind = BOX_ART, .x = 10, .y = 85, .w = 48, .h = 7, .arts = layout_arts_4, .art_count = 1, .buf = layout_buf_4},
+    {.kind = BOX_WIDGET, .x = 0, .y = 100, .w = 68, .h = 24, .widget = &keyname_lines_widget, .buf = layout_buf_5},
+    {.kind = BOX_WIDGET, .x = 0, .y = 143, .w = 68, .h = 7, .widget = &profiles_gems_widget, .buf = layout_buf_6},
 };
 
 #else
 
-extern const struct widget output_widget;
+extern const struct widget runestone_widget;
 extern const struct widget battery_widget;
 
-static uint8_t layout_buf_0[LV_CANVAS_BUF_SIZE(13, 25, 8, LV_DRAW_BUF_STRIDE_ALIGN)] __aligned(LV_DRAW_BUF_ALIGN); /* text SIG */
-static uint8_t layout_buf_1[LV_CANVAS_BUF_SIZE(15, 24, 8, LV_DRAW_BUF_STRIDE_ALIGN)] __aligned(LV_DRAW_BUF_ALIGN); /* widget output */
-static uint8_t layout_buf_2[LV_CANVAS_BUF_SIZE(13, 25, 8, LV_DRAW_BUF_STRIDE_ALIGN)] __aligned(LV_DRAW_BUF_ALIGN); /* text BAT */
-static uint8_t layout_buf_3[LV_CANVAS_BUF_SIZE(13, 42, 8, LV_DRAW_BUF_STRIDE_ALIGN)] __aligned(LV_DRAW_BUF_ALIGN); /* widget battery */
+static uint8_t layout_buf_0[LV_CANVAS_BUF_SIZE(19, 15, 8, LV_DRAW_BUF_STRIDE_ALIGN)] __aligned(LV_DRAW_BUF_ALIGN); /* widget runestone */
+static uint8_t layout_buf_1[LV_CANVAS_BUF_SIZE(16, 43, 8, LV_DRAW_BUF_STRIDE_ALIGN)] __aligned(LV_DRAW_BUF_ALIGN); /* widget battery */
+static const struct art *const layout_arts_2[] = {
+    &art_bag_end,
+    &art_sigil_targaryen,
+    &art_cuivienen,
+    &art_sandworm,
+    &art_iron_throne,
+    &art_ainulindale,
+    &art_sigil_stark,
+    &art_minas_tirith,
+    &art_arrakis,
+    &art_kaer_morhen,
+    &art_numenor,
+    &art_kings_landing,
+    &art_sigil_martell,
+    &art_one_ring,
+    &art_fremen_rider,
+    &art_lothlorien,
+    &art_the_wall,
+    &art_gondolin,
+    &art_sigil_lannister,
+    &art_smaug,
+    &art_witcher,
+    &art_imladris,
+    &art_weirwood,
+    &art_doriath,
+    &art_sigil_baratheon,
+    &art_argonath,
+    &art_god_emperor,
+    &art_nargothrond,
+    &art_dragon_moon,
+    &art_thangorodrim,
+    &art_sigil_tully,
+    &art_nazgul,
+    &art_harrenhal,
+    &art_two_trees,
+    &art_sigil_greyjoy,
+    &art_earendil,
+    &art_barad_dur,
+    &art_cintra,
+    &art_balrog,
+    &art_sigil_arryn,
+    &art_durin_doors,
+    &art_moria_halls,
+    &art_sauron_crown,
+};
+static uint8_t layout_buf_2[ART_BUF_SIZE(68, 126)] __aligned(LV_DRAW_BUF_ALIGN); /* art */
 
 const struct box layout[LAYOUT_COUNT] = {
-    {.kind = BOX_TEXT, .x = 0, .y = 1, .w = 25, .h = 13, .text = "SIG", .font = &font_pixel_operator_mono, .align = LV_TEXT_ALIGN_LEFT, .buf = layout_buf_0},
-    {.kind = BOX_WIDGET, .x = 43, .y = 0, .w = 24, .h = 15, .widget = &output_widget, .buf = layout_buf_1},
-    {.kind = BOX_TEXT, .x = 0, .y = 19, .w = 25, .h = 13, .text = "BAT", .font = &font_pixel_operator_mono, .align = LV_TEXT_ALIGN_LEFT, .buf = layout_buf_2},
-    {.kind = BOX_WIDGET, .x = 26, .y = 19, .w = 42, .h = 13, .widget = &battery_widget, .buf = layout_buf_3},
-    {.kind = BOX_ART, .x = 0, .y = 55, .w = 68, .h = 69, .art = &art_crystal},
+    {.kind = BOX_WIDGET, .x = 2, .y = 4, .w = 15, .h = 19, .widget = &runestone_widget, .buf = layout_buf_0},
+    {.kind = BOX_WIDGET, .x = 24, .y = 6, .w = 43, .h = 16, .widget = &battery_widget, .buf = layout_buf_1},
+    {.kind = BOX_ART, .x = 0, .y = 34, .w = 68, .h = 126, .arts = layout_arts_2, .art_count = 43, .buf = layout_buf_2},
 };
 
 #endif

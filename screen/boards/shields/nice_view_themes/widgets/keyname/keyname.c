@@ -170,4 +170,43 @@ static void draw_keyname(lv_obj_t *canvas, int32_t w, int32_t h, const struct st
     canvas_draw_text(canvas, 0, 0, w, &label_dsc, state->key_label);
 }
 
+#define MODS_LINE_H 8 /* px, as in tools/gen_assets.py */
+
+static const char *mod_name(char mod) {
+    switch (mod) {
+    case 'c': return "CTRL";
+    case 'a': return "ALT";
+    case 's': return "SHIFT";
+    case 'g': return "CMD";
+    default: return NULL;
+    }
+}
+
+/* The name of the last key, with its modifiers in full on a small line above it. */
+static void draw_keyname_lines(lv_obj_t *canvas, int32_t w, int32_t h,
+                               const struct status_state *state) {
+    const char *key = state->key_label;
+    const char *plus = strchr(key, '+');
+    char mods[sizeof("CTRL ALT SHIFT CMD")] = {};
+
+    /* A + with nothing after it belongs to the key: "+" or "vol+". */
+    if (plus != NULL && plus != key && plus[1] != '\0') {
+        for (const char *c = key; c < plus; c++) {
+            const char *name = mod_name(*c);
+            if (name != NULL) {
+                strcat(mods, mods[0] != '\0' ? " " : "");
+                strcat(mods, name);
+            }
+        }
+        key = plus + 1;
+    }
+
+    lv_draw_label_dsc_t label_dsc;
+    init_label_dsc(&label_dsc, LVGL_FOREGROUND, &font_tiny, LV_TEXT_ALIGN_CENTER);
+    canvas_draw_text(canvas, 0, 0, w, &label_dsc, mods);
+    init_label_dsc(&label_dsc, LVGL_FOREGROUND, screen_font, LV_TEXT_ALIGN_CENTER);
+    canvas_draw_text(canvas, 0, MODS_LINE_H, w, &label_dsc, key);
+}
+
 WIDGET_DEFINE(keyname, draw_keyname, STATE_KEY, 0);
+WIDGET_DEFINE(keyname_lines, draw_keyname_lines, STATE_KEY, 0);

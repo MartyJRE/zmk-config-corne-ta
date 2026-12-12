@@ -12,16 +12,18 @@ that a box names with file: a PNG or an animated GIF in art/, art_<file
 name> in C. The fonts are the folders of fonts/.
 
 A theme is a file themes/<t>.toml: font, the font of its widgets and the
-default of its text boxes, and the boxes of each half. It writes:
+default of its text boxes, and the boxes of each half. An optional gallery
+lists files of art/: an art box whose file is one of them shows all of them in
+turn.
+It writes:
 
 - boards/shields/nice_view_themes/generated/assets.h: declares the fonts, the
   images of the widgets and the art.
 - generated/font_data.c: the fonts (LVGL fmt_txt, 1 bpp). Each font falls
   back to LV_FONT_DEFAULT for a character that it does not have.
 - generated/icon_data.c: the images of the widgets (LV_COLOR_FORMAT_I1).
-- generated/art_data.c: the art, rotated for the landscape panel. An
-  animated GIF gives one image for each different frame, and a list of the
-  frames in play order with their durations.
+- generated/art_data.c: the frames of the art, rotated for the landscape
+  panel and packed (widgets/art/art_codec.h), with their durations.
 - generated/<t>/layout.c: the boxes of the theme, a canvas buffer for each
   widget and text, and screen_font, the font of the theme.
 - generated/<t>/layout.h: the size of the layout of each half.
@@ -48,6 +50,8 @@ import json
 import math
 import re
 import shutil
+import subprocess
+import tempfile
 import tomllib
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -64,12 +68,15 @@ ART_DIR = ROOT / "art"  # the images that the art boxes name
 THEMES = ROOT / "themes"
 DOCS = ROOT / "docs"
 KCONFIG = SHIELD / "Kconfig.defconfig"
+PACKER = ROOT / "tools/art_pack.c"
 
 ART = "art"  # the widget that shows the image that a box names with file
 NAME_RE = re.compile(r"[a-z][a-z0-9_]*")  # a part of a C name
 SCREEN_W, SCREEN_H = 68, 160  # portrait
 PROFILE_COUNT, PROFILE_GAP = 5, 3  # as in widgets/profiles/profiles.c
 SQUARE_GAP = 4  # as in widgets/profiles_squares/profiles_squares.c
+GEM_GAP = 8  # as in widgets/profiles_gems/profiles_gems.c
+MODS_LINE_H = 8  # as in widgets/keyname/keyname.c
 # As in widgets/battery/battery.c: the bolt is at x = w - BOLT_SPACE + 1, on the baseline of the text.
 BOLT_SPACE = 7
 NEEDLE_INNER = 13  # as in widgets/wpm/wpm.c: px from the pivot of the gauge to the start of the needle
@@ -319,28 +326,44 @@ def image_c(name: str, img: Image.Image, storage: str = "") -> list[str]:
     ]
 
 
-def art_c(name: str, frames: list[Frame]) -> list[str]:
-    """Each different frame once, rotated clockwise for the landscape panel. Then
-    the struct art <name> (the C name of the file): the frames and their
-    durations in play order."""
-    images: dict[bytes, int] = {}
-    out = []
-    order = []
-    for img, _ in frames:
-        key = img.tobytes()
-        if key not in images:
-            images[key] = len(images)
-            out += image_c(f"{name}_{images[key]}", img.rotate(-90, expand=True), storage="static ")
-        order.append(images[key])
+def pack_frames(frames: list[Image.Image], packer: Path) -> list[bytes]:
+    """Each frame, rotated clockwise for the landscape panel and packed by tools/art_pack.c."""
+    raw = [bytes(pack_rows(img.rotate(-90, expand=True))) for img in frames]
+    stride = (frames[0].height + 7) // 8
+    out = subprocess.run([packer, str(len(raw[0])), str(stride)], input=b"".join(raw), stdout=subprocess.PIPE, check=True).stdout
+    packed = []
+    while out:
+        size = int.from_bytes(out[:4], "little")
+        packed.append(out[4 : 4 + size])
+        out = out[4 + size :]
+    if len(packed) != len(frames):
+        raise SystemExit(f"{PACKER.name} gave {len(packed)} frames for {len(frames)}")
+    return packed
+
+
+def build_packer(folder: Path) -> Path:
+    """Compile tools/art_pack.c with the decoder of the firmware."""
+    packer = folder / "art_pack"
+    codec = WIDGETS / ART
+    try:
+        subprocess.run(["cc", "-O2", f"-I{codec}", "-o", packer, PACKER, codec / "art_codec.c"], check=True)
+    except (OSError, subprocess.CalledProcessError) as e:
+        raise SystemExit(f"cannot compile {PACKER.name}, which needs a C compiler (cc): {e}") from None
+    return packer
+
+
+def art_c(name: str, frames: list[Frame], packer: Path) -> list[str]:
+    """The packed frames in play order, and the struct art <name> (the C name of the file)."""
+    out = [f"static const uint8_t {name}_data[] = {{"]
+    for data in pack_frames([img for img, _ in frames], packer):
+        out += hex_lines(list(data))
     durations = [str(ms) for _, ms in frames]
-    out += [f"static const lv_img_dsc_t *const {name}_frames[] = {{"]
-    out += ["    " + ", ".join(f"&{name}_{k}" for k in order[i : i + 6]) + "," for i in range(0, len(order), 6)]
     out += ["};", "", f"static const uint16_t {name}_durations[] = {{"]
     out += ["    " + ", ".join(durations[i : i + 12]) + "," for i in range(0, len(durations), 12)]
     out += ["};", ""]
     out += [
         f"const struct art {name} = {{",
-        f"    .frames = {name}_frames,",
+        f"    .data = {name}_data,",
         f"    .durations = {name}_durations,",
         f"    .count = {len(frames)},",
         "};",
@@ -437,6 +460,7 @@ class Box:
     align: str = "left"
     font: str = ""  # a text: the font folder in fonts/
     file: str = ""  # an art box: the file in art/
+    files: tuple[str, ...] = ()  # an art box: all files that it shows in turn
 
     @property
     def label(self) -> str:
@@ -454,9 +478,15 @@ def load_theme(
 ) -> tuple[str, str, Layout]:
     """The description, the font and the boxes of a theme file."""
     theme = tomllib.loads(path.read_text())
-    unknown = sorted(set(theme) - {"description", "font", *HALVES})
+    unknown = sorted(set(theme) - {"description", "font", "gallery", *HALVES})
     if unknown:
-        raise SystemExit(f"unknown keys {unknown}: a theme has description, font, {', '.join(HALVES)}")
+        raise SystemExit(f"unknown keys {unknown}: a theme has description, font, gallery, {', '.join(HALVES)}")
+    gallery_files = theme.get("gallery", [])
+    if not isinstance(gallery_files, list) or not all(isinstance(f, str) for f in gallery_files):
+        raise SystemExit('gallery = ["<file>", ...] lists files of art/')
+    for file in gallery_files:
+        if file not in art:
+            raise SystemExit(f"gallery: no art {file!r} in art/: {', '.join(art)}")
     description = theme.get("description")
     if not isinstance(description, str) or not description.strip() or "\n" in description:
         raise SystemExit('description = "<text>" gives one line about the theme for docs/themes/README.md')
@@ -498,13 +528,20 @@ def load_theme(
             box_font = entry.get("font", font) if kind == "text" else ""
             if kind == "text" and box_font not in fonts:
                 raise SystemExit(f"{half}: no font {box_font!r}. The fonts are the folders in fonts/: {', '.join(fonts)}")
-            p = Box(kind, name, entry["x"], entry["y"], entry["w"], entry["h"], align, box_font, entry.get("file", ""))
+            file = entry.get("file", "")
+            files = tuple(dict.fromkeys(gallery_files)) if file in gallery_files else (file,) if file else ()
+            for f in files:
+                if art[f][0][0].size != (entry["w"], entry["h"]):
+                    raise SystemExit(f"gallery: {f!r} is {art[f][0][0].width} x {art[f][0][0].height} px, but the {ART} box is {entry['w']} x {entry['h']} px")
+            p = Box(kind, name, entry["x"], entry["y"], entry["w"], entry["h"], align, box_font, file, files)
             if p.w < 1 or p.h < 1 or p.x < 0 or p.y < 0 or p.x + p.w > SCREEN_W or p.y + p.h > SCREEN_H:
                 raise SystemExit(f"{half}: {p.label}, {p.w} x {p.h} px, is not on the {SCREEN_W} x {SCREEN_H} px screen")
             for q in out[half]:
                 if p.x < q.x + q.w and q.x < p.x + p.w and p.y < q.y + q.h and q.y < p.y + p.h:
                     raise SystemExit(f"{half}: {p.label} overlaps {q.label}")
             out[half].append(p)
+    if gallery_files and not any(p.file in gallery_files for half in HALVES for p in out[half]):
+        raise SystemExit(f"gallery needs an {ART} box whose file is one of its scenes")
     return description, font, out
 
 
@@ -570,16 +607,24 @@ def min_profiles_squares(icons: dict[str, Image.Image], font: "Font") -> tuple[i
     return profile_row(icons, "profiles_squares", SQUARE_GAP)
 
 
+def min_profiles_gems(icons: dict[str, Image.Image], font: "Font") -> tuple[int, int]:
+    return profile_row(icons, "profiles_gems", GEM_GAP)
+
+
 def min_profiles_skulls(icons: dict[str, Image.Image], font: "Font") -> tuple[int, int]:
     check_skull_icons(icons)
     w, h, *_ = skull_group(icons)
     return w, h
 
 
-def min_output(icons: dict[str, Image.Image], font: "Font") -> tuple[int, int]:
-    # The widest and the tallest output icon: the widget centers each one.
-    outputs = [img for n, img in icons.items() if n.startswith("output_")]
-    return max(i.width for i in outputs), max(i.height for i in outputs)
+def min_output(folder: str) -> Callable[[dict[str, Image.Image], "Font"], tuple[int, int]]:
+    """The widest and the tallest icon of the output or the runestone widget, which centers each one."""
+
+    def size(icons: dict[str, Image.Image], font: "Font") -> tuple[int, int]:
+        outputs = [img for n, img in icons.items() if n.startswith(f"{folder}_")]
+        return max(i.width for i in outputs), max(i.height for i in outputs)
+
+    return size
 
 
 def min_wpm_chart(icons: dict[str, Image.Image], font: "Font") -> tuple[int, int]:
@@ -634,8 +679,10 @@ def min_battery(icons: dict[str, Image.Image], font: "Font") -> tuple[int, int]:
 MIN_SIZES: dict[str, Callable[[dict[str, Image.Image], "Font"], tuple[int, int]]] = {
     "profiles": min_profiles,
     "profiles_squares": min_profiles_squares,
+    "profiles_gems": min_profiles_gems,
     "profiles_skulls": min_profiles_skulls,
-    "output": min_output,
+    "output": min_output("output"),
+    "runestone": min_output("runestone"),
     "wpm_chart": min_wpm_chart,
     "wpm_gauge": min_wpm_gauge,
     "battery": min_battery,
@@ -739,18 +786,22 @@ def layout_c(layout: Layout, font: str, fonts: dict[str, "Font"]) -> tuple[list[
                     f"static uint8_t layout_buf_{i}[LV_CANVAS_BUF_SIZE({p.h}, {p.w}, 8, LV_DRAW_BUF_STRIDE_ALIGN)] "
                     f"__aligned(LV_DRAW_BUF_ALIGN); /* {p.kind} {p.name} */"
                 )
+            else:
+                body.append(f"static const struct art *const layout_arts_{i}[] = {{")
+                body += [f"    &{art_c_name(file)}," for file in p.files]
+                body.append("};")
+                body.append(f"static uint8_t layout_buf_{i}[ART_BUF_SIZE({p.w}, {p.h})] __aligned(LV_DRAW_BUF_ALIGN); /* art */")
         body += ["", "const struct box layout[LAYOUT_COUNT] = {"]
         for i, p in enumerate(boxes):
             kind = "ART" if p.name == ART and p.kind == "widget" else p.kind.upper()
             fields = [f".kind = BOX_{kind}", f".x = {p.x}", f".y = {p.y}", f".w = {p.w}", f".h = {p.h}"]
             if kind == "ART":
-                fields.append(f".art = &{art_c_name(p.file)}")
+                fields.append(f".arts = layout_arts_{i}, .art_count = {len(p.files)}")
             elif p.kind == "widget":
                 fields.append(f".widget = &{p.name}_widget")
             else:
                 fields += [f".text = {c_string(p.name)}", f".font = {font_ref(p.font, fonts)}", f".align = LV_TEXT_ALIGN_{p.align.upper()}"]
-            if kind != "ART":
-                fields.append(f".buf = layout_buf_{i}")
+            fields.append(f".buf = layout_buf_{i}")
             body.append("    {" + ", ".join(fields) + "},")
         body += ["};", ""]
         header += [
@@ -784,10 +835,10 @@ def write_shared(fonts: dict[str, "Font"], icons: dict[str, tuple[Path, Image.Im
     out += ["extern const lv_font_t *const screen_font;", ""]
     out += [f"LV_IMG_DECLARE({n}); /* {rel(path)} */" for n, (path, _) in icons.items()] + [""]
     out += [
-        "/* The frames of an art file, rotated for the landscape panel. A still image",
-        " * has one frame. */",
+        "/* The frames of an art file in play order, rotated for the landscape panel and",
+        " * packed for art_decode. A still image has one frame. */",
         "struct art {",
-        "    const lv_img_dsc_t *const *frames;",
+        "    const uint8_t *data;",
         "    const uint16_t *durations; /* ms, in play order */",
         "    uint16_t count;",
         "};",
@@ -797,7 +848,10 @@ def write_shared(fonts: dict[str, "Font"], icons: dict[str, tuple[Path, Image.Im
     write(OUT, "assets.h", out)
     write(OUT, "font_data.c", C_PRELUDE + [line for name, f in compiled.items() for line in f.to_c(name)])
     write(OUT, "icon_data.c", C_PRELUDE + [line for name, (_, img) in icons.items() for line in image_c(name, img)])
-    write(OUT, "art_data.c", C_PRELUDE + ['#include "assets.h"', ""] + [line for f, frames in art.items() for line in art_c(art_c_name(f), frames)])
+    with tempfile.TemporaryDirectory() as folder:
+        packer = build_packer(Path(folder))
+        data = [line for f, frames in art.items() for line in art_c(art_c_name(f), frames, packer)]
+    write(OUT, "art_data.c", [NOTICE, '#include "assets.h"', "", *data])
     for name, f in compiled.items():
         if f.empty:
             print(f"{name}: empty cells, drawn from the LVGL default font: {f.empty}")
@@ -825,10 +879,13 @@ def centered(box: Image.Image, icon: Image.Image) -> tuple[int, int]:
 # w x h image as the widget's draw function does in C.
 
 
-def preview_output(w: int, h: int, font: "Font", icons: dict[str, Image.Image]) -> Image.Image:
-    box = Image.new("1", (w, h), 0)
-    paste_icon(box, icons["output_bt"], *centered(box, icons["output_bt"]))
-    return box
+def preview_output(folder: str) -> Preview:
+    def draw(w: int, h: int, font: "Font", icons: dict[str, Image.Image]) -> Image.Image:
+        box = Image.new("1", (w, h), 0)
+        paste_icon(box, icons[f"{folder}_bt"], *centered(box, icons[f"{folder}_bt"]))
+        return box
+
+    return draw
 
 
 def preview_battery(w: int, h: int, font: "Font", icons: dict[str, Image.Image]) -> Image.Image:
@@ -844,6 +901,20 @@ def preview_text(sample: str) -> Preview:
         return box
 
     return draw
+
+
+def preview_layer_big(w: int, h: int, font: "Font", icons: dict[str, Image.Image]) -> Image.Image:
+    box = Image.new("1", (w, h), 0)
+    big = Font(FONTS / "alkhemikal_2x")
+    big.draw(box, 0, (h - big.line_height) // 2, w, "ABC", align="center")
+    return box
+
+
+def preview_keyname_lines(w: int, h: int, font: "Font", icons: dict[str, Image.Image]) -> Image.Image:
+    box = Image.new("1", (w, h), 0)
+    Font(FONTS / "tiny").draw(box, 0, 0, w, "CTRL ALT SHIFT", align="center")
+    font.draw(box, 0, MODS_LINE_H, w, "right", align="center", strict=False)
+    return box
 
 
 WPM_SAMPLE = [20, 35, 42, 50, 47, 55, 61, 58, 49, 42]
@@ -899,17 +970,21 @@ def preview_profiles_skulls(w: int, h: int, font: "Font", icons: dict[str, Image
 
 
 PREVIEWS: dict[str, Preview] = {
-    "output": preview_output,
+    "output": preview_output("output"),
+    "runestone": preview_output("runestone"),
     "battery": preview_battery,
     "keyname": preview_text("g+c"),
+    "keyname_lines": preview_keyname_lines,
     "wpm": preview_wpm,
     "wpm_chart": preview_wpm_chart,
     "wpm_gauge": preview_wpm_gauge,
     "profiles": preview_profile_row("profiles", PROFILE_GAP),
     "profiles_squares": preview_profile_row("profiles_squares", SQUARE_GAP),
+    "profiles_gems": preview_profile_row("profiles_gems", GEM_GAP),
     "profiles_skulls": preview_profiles_skulls,
     "layer": preview_text("colemak"),
     "layer_upper": preview_text("COLEMAK"),
+    "layer_big": preview_layer_big,
 }
 
 
