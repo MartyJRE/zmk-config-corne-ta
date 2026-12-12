@@ -12,9 +12,9 @@ the keymap, so it is always current.
 
 ## Layout notes
 
-- Home row holds: `A S Z X C V B Q W R T` send Cmd + letter, `D F G H J K` send brackets.
+- Holds: `Q W R T A S Z X C V B` send Cmd + letter, `/` sends Cmd + `/`, `N` holds Cmd, `D F G H J K` send brackets; the outer left home key is Esc on tap, Ctrl on hold.
 - Thumbs: Numbers / Space (Cmd) / Backspace and Tab (Cmd) / Enter (Alt) / Symbols.
-  Holding Numbers and Symbols together gives the System layer. Backspace + Tab together gives the Macro layer: tap for one key, hold for several.
-- Combos: `J`+`K` Escape, `F`+`J` Caps Word, `I`+`O` Delete, `C`+`V` underscore, Backspace+Tab Macro layer.
+  Holding Numbers and Symbols together gives the System layer. Space + Enter together gives the Macro layer: tap for one key, hold for several.
+- Combos: `J`+`K` Escape, `F`+`J` Caps Word, `I`+`O` Delete, `C`+`V` underscore, Space+Enter Macro layer.
 - The Macro layer drives IntelliJ refactorings through the Meh (Ctrl+Alt+Shift) chords, and tmux through
   `Ctrl+B` sequences (pane arrows sit where the Numbers arrows are, `G` toggles claudia).
