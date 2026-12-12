@@ -21,9 +21,10 @@
     };
 };
 
-/* Older nice!nano bootloaders drop the part of a UF2 file from 0xAD000 up, and
- * the keyboard then runs with the end of its firmware missing. With this
- * partition, a firmware that is too big does not build. */
+/* The nice!nano bootloader (0.11.0 on both halves) drops the part of a UF2 file
+ * from 0xEA000 up, and the keyboard then runs with the end of its firmware
+ * missing. With this partition, a firmware that is too big does not build.
+ * Bootloaders before 0.6.2 can have a lower limit: 0.5.0 stops at 0xAD000. */
 &code_partition {
-    reg = <0x26000 0x87000>;
+    reg = <0x26000 0xc4000>;
 };

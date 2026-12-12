@@ -32,8 +32,10 @@ The scenes are functions in `tools/gen_scenes.py`, which draws them as GIFs.
 4. Commit everything and push; GitHub Actions builds the firmware.
 
 A scene takes about 3 KB of flash. The build log of `corne_right` shows how
-much is left: older nice!nano bootloaders write only up to 0xAD000, so
-`nice_view_themes.overlay` ends the code partition there.
+much is left: the nice!nano bootloader writes only up to 0xEA000, so
+`nice_view_themes.overlay` ends the code partition there. This needs bootloader
+0.11.0, as on both halves: 0.5.0 stops at 0xAD000. `INFO_UF2.TXT` on the
+bootloader drive shows the version.
 
 The lion in `tools/scene_masks/` comes from
 [Heraldic Lion Rampant - Red](https://commons.wikimedia.org/wiki/File:Heraldic_Lion_Rampant_-_Red.svg)
