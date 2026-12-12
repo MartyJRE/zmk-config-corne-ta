@@ -1,71 +1,122 @@
-/* Packs frames for art_codec.c: reads raw frames from stdin and writes to
- * stdout, for each frame, its packed size (4 bytes, little endian) and its
- * packed bytes. gen_assets.py compiles and runs it. Every frame is decoded
- * again as a check.
+/* Packs the frames of one art file for art_codec.c: reads raw frames from stdin
+ * and writes the packed stream to stdout. gen_assets.py compiles and runs it.
+ * The stream is decoded again as a check.
  *
- * Usage: art_pack <bytes per frame> <bytes per line> */
+ * Usage: art_pack <width in px> <height> */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "art_codec.h"
 
-static size_t pack(const uint8_t *diff, size_t size, uint8_t *out) {
-    size_t i = 0, o = 0;
+/* The range encoder of LZMA: cache and pending hold bytes that a carry can still change. */
+static struct {
+    uint64_t low;
+    uint32_t range;
+    uint8_t cache;
+    size_t pending;
+    uint8_t *out;
+    size_t len, cap;
+} enc;
 
-    while (i < size) {
-        size_t n = 0;
-
-        while (i + n < size && n < 128 && diff[i + n] == 0) {
-            n++;
+static void put_byte(uint8_t byte) {
+    if (enc.len == enc.cap) {
+        enc.cap = enc.cap ? 2 * enc.cap : 4096;
+        enc.out = realloc(enc.out, enc.cap);
+        if (enc.out == NULL) {
+            exit(1);
         }
-        if (n > 0) {
-            out[o++] = n - 1;
-            i += n;
-            continue;
-        }
-        /* A single zero byte is cheaper inside the literal run. */
-        while (i + n < size && n < 128 &&
-               (diff[i + n] != 0 || (i + n + 1 < size && diff[i + n + 1] != 0))) {
-            n++;
-        }
-        out[o++] = 0x80 | (n - 1);
-        memcpy(out + o, diff + i, n);
-        o += n;
-        i += n;
     }
-    return o;
+    enc.out[enc.len++] = byte;
 }
 
-int main(int argc, char **argv) {
-    const size_t size = argc == 3 ? strtoul(argv[1], NULL, 10) : 0;
-    const size_t stride = argc == 3 ? strtoul(argv[2], NULL, 10) : 0;
+static void shift_low(void) {
+    if (enc.low < 0xff000000u || enc.low > 0xffffffffu) {
+        const uint8_t carry = enc.low >> 32;
 
-    if (size == 0 || stride == 0) {
-        fprintf(stderr, "usage: art_pack <bytes per frame> <bytes per line>\n");
+        for (uint8_t byte = enc.cache; enc.pending > 0; enc.pending--, byte = 0xff) {
+            put_byte(byte + carry);
+        }
+        enc.cache = enc.low >> 24;
+    }
+    enc.pending++;
+    enc.low = (enc.low & 0x00ffffff) << 8;
+}
+
+static int code_bit(struct art_coder *coder, uint16_t *prob, int bit) {
+    const uint32_t bound = (enc.range >> 12) * *prob;
+
+    (void)coder;
+    if (bit == 0) {
+        enc.range = bound;
+        *prob += (4096 - *prob) >> 4;
+    } else {
+        enc.low += bound;
+        enc.range -= bound;
+        *prob -= *prob >> 4;
+    }
+    while (enc.range < (1u << 24)) {
+        enc.range <<= 8;
+        shift_low();
+    }
+    return bit;
+}
+
+#include "art_model.h"
+
+int main(int argc, char **argv) {
+    struct art_size size = {0};
+
+    if (argc == 3) {
+        size.w = atoi(argv[1]);
+        size.h = atoi(argv[2]);
+        size.stride = (size.w + 7) / 8;
+    }
+    if (size.w == 0 || size.h == 0) {
+        fprintf(stderr, "usage: art_pack <width in px> <height>\n");
         return 2;
     }
 
-    uint8_t *frame = malloc(size), *prev = malloc(size), *diff = malloc(size);
-    uint8_t *out = malloc(2 * size), *check = malloc(size);
+    const size_t bytes = size.stride * size.h;
+    static struct art_coder coder;
+    uint8_t *frames = NULL, *frame = malloc(bytes);
+    size_t count = 0;
 
-    if (!frame || !prev || !diff || !out || !check) {
+    coder.changed = malloc(2 * bytes);
+    if (frame == NULL || coder.changed == NULL) {
         return 1;
     }
-    for (int first = 1; fread(frame, 1, size, stdin) == size; first = 0) {
-        for (size_t i = 0; i < size; i++) {
-            diff[i] = frame[i] ^ (!first ? prev[i] : i >= 4 * stride ? frame[i - 4 * stride] : 0);
-        }
-        const size_t n = pack(diff, size, out);
-
-        if (art_decode(out, check, size, stride, first) != n || memcmp(check, frame, size) != 0) {
-            fprintf(stderr, "art_pack: a frame does not decode to itself\n");
+    for (;; count++) {
+        frames = realloc(frames, (count + 1) * bytes);
+        if (frames == NULL) {
             return 1;
         }
-        const uint8_t head[4] = {n, n >> 8, n >> 16, n >> 24};
-        fwrite(head, 1, sizeof(head), stdout);
-        fwrite(out, 1, n, stdout);
-        memcpy(prev, frame, size);
+        if (fread(frames + count * bytes, 1, bytes, stdin) != bytes) {
+            break;
+        }
     }
+
+    enc.range = 0xffffffff;
+    enc.pending = 1;
+    art_model_start(&coder, &size);
+    for (size_t i = 0; i < count; i++) {
+        art_model_frame(&coder, frame, frames + i * bytes, &size);
+    }
+    for (int i = 0; i < 5; i++) {
+        shift_low();
+    }
+
+    /* The first byte of the encoder is always 0. */
+    const uint8_t *packed = enc.out + 1;
+
+    art_decode_start(&coder, packed, &size);
+    for (size_t i = 0; i < count; i++) {
+        art_decode_frame(&coder, frame, &size);
+        if (memcmp(frame, frames + i * bytes, bytes) != 0) {
+            fprintf(stderr, "art_pack: frame %zu does not decode to itself\n", i);
+            return 1;
+        }
+    }
+    fwrite(packed, 1, enc.len - 1, stdout);
     return 0;
 }

@@ -21,20 +21,21 @@ static const uint8_t palette[ART_PALETTE_SIZE] = {
 #endif
 };
 
-/* The state of each art box. The buffer of the box holds the frame on display.
- */
+/* The state of each art box. The buffer of the box holds the frame on display,
+ * from which coder makes the next one. */
 struct animation {
     const struct box *box;
     lv_obj_t *img;
     lv_img_dsc_t image;
-    const uint8_t *next; /* the packed data of the next frame */
+    struct art_coder coder;
+    uint8_t changed[2 * LAYOUT_ART_BYTES]; /* for coder */
     uint32_t scene_start;
     atomic_val_t wakes;
     uint16_t frame;
     uint8_t scene;
 };
 
-static struct animation animations[LAYOUT_COUNT];
+static struct animation animations[MAX(LAYOUT_ART_COUNT, 1)];
 static size_t animation_count;
 
 /* Counts the wakes from idle. The listener does not run in the display thread,
@@ -56,13 +57,12 @@ ZMK_SUBSCRIPTION(nice_view_themes_art, zmk_activity_state_changed);
 /* Decode the frame anim->frame of the scene into the buffer and show it. */
 static void show_frame(struct animation *anim) {
     const struct box *p = anim->box;
-    const size_t stride = DIV_ROUND_UP(p->h, 8);
-    const bool first = anim->frame == 0;
+    const struct art_size size = {.w = p->h, .h = p->w, .stride = DIV_ROUND_UP(p->h, 8)};
 
-    if (first) {
-        anim->next = p->arts[anim->scene]->data;
+    if (anim->frame == 0) {
+        art_decode_start(&anim->coder, p->arts[anim->scene]->data, &size);
     }
-    anim->next += art_decode(anim->next, p->buf + ART_PALETTE_SIZE, stride * p->w, stride, first);
+    art_decode_frame(&anim->coder, p->buf + ART_PALETTE_SIZE, &size);
 
     lv_image_cache_drop(&anim->image);
     lv_img_set_src(anim->img, &anim->image);
@@ -114,6 +114,7 @@ void art_create(lv_obj_t *parent, const struct box *p) {
 
     memcpy(p->buf, palette, sizeof(palette));
     anim->box = p;
+    anim->coder.changed = anim->changed;
     anim->image = (lv_img_dsc_t){
         .header.cf = LV_COLOR_FORMAT_I1,
         .header.w = p->h,

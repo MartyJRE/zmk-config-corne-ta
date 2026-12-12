@@ -1,18 +1,38 @@
 #include "art_codec.h"
 
-size_t art_decode(const uint8_t *data, uint8_t *frame, size_t size, size_t stride, int first) {
-    const uint8_t *in = data;
-    const size_t up = 4 * stride;
-    size_t i = 0;
+static inline int code_bit(struct art_coder *coder, uint16_t *prob, int bit) {
+    const uint32_t bound = (coder->range >> 12) * *prob;
 
-    while (i < size) {
-        const uint8_t token = *in++;
-        const int literal = token & 0x80;
-
-        for (size_t n = (token & 0x7f) + 1; n > 0 && i < size; n--, i++) {
-            const uint8_t base = !first ? frame[i] : i >= up ? frame[i - up] : 0;
-            frame[i] = base ^ (literal ? *in++ : 0);
-        }
+    (void)bit;
+    if (coder->code < bound) {
+        coder->range = bound;
+        *prob += (4096 - *prob) >> 4;
+        bit = 0;
+    } else {
+        coder->code -= bound;
+        coder->range -= bound;
+        *prob -= *prob >> 4;
+        bit = 1;
     }
-    return in - data;
+    while (coder->range < (1u << 24)) {
+        coder->range <<= 8;
+        coder->code = coder->code << 8 | *coder->in++;
+    }
+    return bit;
+}
+
+#include "art_model.h"
+
+void art_decode_start(struct art_coder *coder, const uint8_t *data, const struct art_size *size) {
+    art_model_start(coder, size);
+    coder->in = data;
+    coder->range = 0xffffffff;
+    coder->code = 0;
+    for (int i = 0; i < 4; i++) {
+        coder->code = coder->code << 8 | *coder->in++;
+    }
+}
+
+void art_decode_frame(struct art_coder *coder, uint8_t *frame, const struct art_size *size) {
+    art_model_frame(coder, frame, NULL, size);
 }

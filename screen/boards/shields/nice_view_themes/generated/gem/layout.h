@@ -8,8 +8,12 @@
 #define LAYOUT_COUNT 10
 #define LAYOUT_MAX_W 68
 #define LAYOUT_MAX_H 35
+#define LAYOUT_ART_COUNT 0
+#define LAYOUT_ART_BYTES 1 /* of the largest frame */
 #else
 #define LAYOUT_COUNT 5
 #define LAYOUT_MAX_W 42
 #define LAYOUT_MAX_H 15
+#define LAYOUT_ART_COUNT 1
+#define LAYOUT_ART_BYTES 612 /* of the largest frame */
 #endif

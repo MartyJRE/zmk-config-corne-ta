@@ -34,7 +34,7 @@ LV_IMG_DECLARE(wpm_gauge); /* boards/shields/nice_view_themes/widgets/wpm/assets
 LV_IMG_DECLARE(wpm_grid); /* boards/shields/nice_view_themes/widgets/wpm/assets/grid.png */
 
 /* The frames of an art file in play order, rotated for the landscape panel and
- * packed for art_decode. A still image has one frame. */
+ * packed (widgets/art/art_codec.h). A still image has one frame. */
 struct art {
     const uint8_t *data;
     const uint16_t *durations; /* ms, in play order */

@@ -326,19 +326,11 @@ def image_c(name: str, img: Image.Image, storage: str = "") -> list[str]:
     ]
 
 
-def pack_frames(frames: list[Image.Image], packer: Path) -> list[bytes]:
-    """Each frame, rotated clockwise for the landscape panel and packed by tools/art_pack.c."""
-    raw = [bytes(pack_rows(img.rotate(-90, expand=True))) for img in frames]
-    stride = (frames[0].height + 7) // 8
-    out = subprocess.run([packer, str(len(raw[0])), str(stride)], input=b"".join(raw), stdout=subprocess.PIPE, check=True).stdout
-    packed = []
-    while out:
-        size = int.from_bytes(out[:4], "little")
-        packed.append(out[4 : 4 + size])
-        out = out[4 + size :]
-    if len(packed) != len(frames):
-        raise SystemExit(f"{PACKER.name} gave {len(packed)} frames for {len(frames)}")
-    return packed
+def pack_frames(frames: list[Image.Image], packer: Path) -> bytes:
+    """The frames, rotated clockwise for the landscape panel and packed by tools/art_pack.c."""
+    turned = [img.rotate(-90, expand=True) for img in frames]
+    raw = b"".join(bytes(pack_rows(img)) for img in turned)
+    return subprocess.run([packer, *map(str, turned[0].size)], input=raw, stdout=subprocess.PIPE, check=True).stdout
 
 
 def build_packer(folder: Path) -> Path:
@@ -353,10 +345,9 @@ def build_packer(folder: Path) -> Path:
 
 
 def art_c(name: str, frames: list[Frame], packer: Path) -> list[str]:
-    """The packed frames in play order, and the struct art <name> (the C name of the file)."""
+    """The packed frames, and the struct art <name> (the C name of the file)."""
     out = [f"static const uint8_t {name}_data[] = {{"]
-    for data in pack_frames([img for img, _ in frames], packer):
-        out += hex_lines(list(data))
+    out += hex_lines(list(pack_frames([img for img, _ in frames], packer)))
     durations = [str(ms) for _, ms in frames]
     out += ["};", "", f"static const uint16_t {name}_durations[] = {{"]
     out += ["    " + ", ".join(durations[i : i + 12]) + "," for i in range(0, len(durations), 12)]
@@ -809,6 +800,8 @@ def layout_c(layout: Layout, font: str, fonts: dict[str, "Font"]) -> tuple[list[
             f"#define LAYOUT_COUNT {len(boxes)}",
             f"#define LAYOUT_MAX_W {max((p.w for p in canvases), default=1)}",
             f"#define LAYOUT_MAX_H {max((p.h for p in canvases), default=1)}",
+            f"#define LAYOUT_ART_COUNT {sum(p.name == ART for p in boxes)}",
+            f"#define LAYOUT_ART_BYTES {max((p.w * ((p.h + 7) // 8) for p in boxes if p.name == ART), default=1)} /* of the largest frame */",
         ]
     body.append("#endif")
     header.append("#endif")
@@ -836,7 +829,7 @@ def write_shared(fonts: dict[str, "Font"], icons: dict[str, tuple[Path, Image.Im
     out += [f"LV_IMG_DECLARE({n}); /* {rel(path)} */" for n, (path, _) in icons.items()] + [""]
     out += [
         "/* The frames of an art file in play order, rotated for the landscape panel and",
-        " * packed for art_decode. A still image has one frame. */",
+        " * packed (widgets/art/art_codec.h). A still image has one frame. */",
         "struct art {",
         "    const uint8_t *data;",
         "    const uint16_t *durations; /* ms, in play order */",

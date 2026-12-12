@@ -31,8 +31,9 @@ The scenes are functions in `tools/gen_scenes.py`, which draws them as GIFs.
    `docs/themes/martin/`.
 4. Commit everything and push; GitHub Actions builds the firmware.
 
-A scene takes about 7 KB of flash. The build log of `corne_right` shows how
-much is left.
+A scene takes about 3 KB of flash. The build log of `corne_right` shows how
+much is left: older nice!nano bootloaders write only up to 0xAD000, so
+`nice_view_themes.overlay` ends the code partition there.
 
 The lion in `tools/scene_masks/` comes from
 [Heraldic Lion Rampant - Red](https://commons.wikimedia.org/wiki/File:Heraldic_Lion_Rampant_-_Red.svg)
