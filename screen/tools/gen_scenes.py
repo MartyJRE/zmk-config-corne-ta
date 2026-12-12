@@ -741,53 +741,72 @@ def bag_end():
 
 @scene(170)
 def sauron_crown():
+    """Sauron in his armour, black against the fire of Orodruin."""
     n = 16
     cx = 33.5
-    spikes = [
-        pair((24, 34), (21.5, 50), (19, 62), (12, 56), (17, 49)),
-        pair((16.5, 17), (17, 34), (16, 54), (7, 52), (11.5, 34)),
-        pair((8, 9), (9.5, 28), (9.5, 50), (1, 50), (5, 28)),
-        mirrored((0, 1), (2, 18), (4, 36), (5, 50), (0, 50)),
+    spikes = [  # from the outermost to the middle
+        pair((25, 33), (20.5, 48), (12, 64), (11, 57), (17.5, 45)),
+        pair((19.5, 17), (16.6, 33), (11.8, 51), (9, 46), (14.2, 31)),
+        pair((12.5, 7), (11.4, 24), (8.6, 43), (5.8, 41), (8.9, 23)),
+        pair((6, 2), (6, 20), (4.8, 41), (2.4, 40), (3.8, 19)),
+        mirrored((0, -4), (1, 12), (1.5, 40), (0, 43)),
     ]
-    helm = mirrored((0, 43), (10, 45), (18, 51), (20.5, 62), (19, 78), (15, 90), (10, 100), (6, 110), (0, 113))
-    collar = mirrored((0, 104), (9, 101), (18, 96), (24, 88), (27, 98), (34, 92), (35, 121), (0, 121))
-    socket = poly((cx + 3.5, 73), (cx + 6, 67), (cx + 17, 60), (cx + 17, 67), (cx + 12, 74), (cx + 6, 77))
+    helm = mirrored((0, 37), (5, 38), (9.5, 43), (12, 51), (12.4, 60), (11, 70), (9, 79), (7.5, 92), (5, 85), (3.4, 98), (1.6, 90), (0, 102))
+    socket = poly((cx + 2.5, 65), (cx + 4.5, 60), (cx + 11.5, 53), (cx + 11.5, 58), (cx + 7.5, 64), (cx + 4, 67))
     socket |= flip(socket)
-    nose = mirrored((0, 72), (1.4, 80), (2.6, 88), (0, 91))
-    grille = np.zeros((H, W), bool)
-    for d, y0, y1 in ((2, 94, 106), (5, 91, 103), (8, 88, 98), (11, 84, 92)):
-        grille |= rect(34 + d, y0, 35 + d, y1) | rect(33 - d, y0, 34 - d, y1)
-    ridges = pen([(34, 52), (43, 55), (52, 60)], [(50, 76), (45, 81), (41, 82)])
-    ridges |= flip(ridges)
-    embers = [(random.Random(i).uniform(2, 66), random.Random(i + 9).random(), 1 + i % 2) for i in range(14)]
+    ridge = mirrored((0, 43), (0.9, 56), (1.7, 68), (0, 76))
+    grooves = pen([(37, 46), (41, 50), (43, 54)], [(44, 66), (41, 71), (40, 80)], [(37, 72), (37, 88)], [(34, 79), (34, 94)])
+    grooves |= flip(grooves)
+    gorget = mirrored((0, 92), (7, 84), (12, 88), (15, 97), (9, 104), (0, 110))
+    shoulder = pair((5, 104), (13, 93), (21, 89), (29, 92), (35, 101), (35, 121), (3, 121))
+    thorns = pair((16, 93), (19.5, 74), (22.5, 91)) | pair((24.5, 92), (30.5, 79), (31, 96))
+    plates = np.zeros((H, W), bool)
+    side = np.abs(XX - cx)
+    for r in (15, 21, 27):
+        plates |= np.abs(np.hypot(side - 27, (YY - 116) * 1.05) - r) < 0.55
+    embers = [(random.Random(i).uniform(2, 66), random.Random(i + 9).random(), 1 + i % 2) for i in range(16)]
     frames = []
     for f in range(n):
         q = f / n
         t = q * math.tau
-        img = dither(np.clip((fire(41, q, 120, 62) - 0.5) * 1.5, 0, 0.75))
+        # The glow is brightest behind the helm, so every blade stands out.
+        glow = 0.92 + 0.04 * math.sin(t) - np.hypot(XX - cx, (YY - 40) * 0.7) / 58
+        heat = (fire(41, q, 122, 74) - 0.42) * 1.5
+        img = dither(np.clip(np.maximum(glow, heat), 0, 0.9), levels=4)
         for x, start, speed in embers:
-            y = 100 - ((start + speed * q) % 1) * 100
-            put(img, x + 2 * math.sin(y / 9), y)
-        img[grow(collar)] = False
-        img[collar & ~shift(collar, 0, 1)] = True
-        img[collar & ((np.abs(XX - cx) * 0.6 - YY).astype(int) % 6 == 0) & (np.abs(XX - cx) > 9)] = True
-        for m in spikes:
+            y = 104 - ((start + speed * q) % 1) * 104
+            x += 2 * math.sin(y / 9)
+            img[rect(round(x) - 1, round(y) - 1, round(x) + 2, round(y) + 2)] = False
+            put(img, round(x), round(y))
+
+        for m in (thorns, shoulder):
             img[grow(m)] = False
-            side = np.abs(XX - cx)
-            middle = np.array([np.mean(side[y][m[y]]) if m[y].any() else 0 for y in range(H)])[:, None]
-            lit = XX <= cx if m is spikes[3] else np.where(XX <= cx, side >= middle, side <= middle)
-            img[m] = (lit | dither(np.full((H, W), 0.375)))[m]
+            img[m & ~shift(m, 0, 1)] = True
+        img[thorns] = False
+        img[thorns & ~shift(thorns, 1, 0) & (XX < cx) | thorns & ~shift(thorns, -1, 0) & (XX > cx)] = True
+        sheen = np.clip(0.42 - (side - 12) / 70 - (YY - 92) / 90, 0, 0.4)
+        img[shoulder] = dither(sheen)[shoulder]
+        img[shoulder & plates] = True
+        img[shoulder & shift(plates, 0, 1) & ~plates] = False
+        img[grow(gorget)] = False
+        img[gorget & ((YY + side * 0.5).astype(int) % 5 == 0)] = True
+        img[outline(gorget)] = True
+
+        # The blades stay plain black, with fire between them.
+        for m in spikes:
+            img[m] = False
         img[grow(helm)] = False
-        img[helm] = (XX <= cx)[helm] | dither(np.full((H, W), 0.5))[helm]
+        steel = np.clip(0.5 - side / 17 + 0.1 * math.sin(t), 0, 0.5)
+        img[helm] = dither(steel)[helm]
+        img[grow(grooves) & helm] = False
+        img[grooves & helm] = True
         img[outline(helm)] = True
-        img[ridges | grille] = False
         img[grow(socket)] = False
-        img[grow(nose)] = False
-        img[nose] = True
-        # The glare: a slit of fire in each socket, which narrows and widens.
-        wide = 1.1 + 0.9 * (0.5 + 0.5 * math.sin(t))
-        d = np.abs(XX - cx)
-        slit = socket & (np.abs(YY - (74.5 - (d - 3) * 0.72)) < wide) & (d > 5) & (d < 15.5)
+        img[grow(ridge)] = False
+        img[ridge] = True
+        # Fire behind the eyes.
+        wide = 0.9 + 0.9 * (0.5 + 0.5 * math.sin(t))
+        slit = socket & (np.abs(YY - (66.5 - side * 0.95)) < wide) & (side > 3.6) & (side < 10.6)
         img[slit] = True
         frames.append(img)
     return frames
