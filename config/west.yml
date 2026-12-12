@@ -7,11 +7,11 @@ manifest:
     projects:
         -   name: zmk
             remote: zmkfirmware
-            revision: main
+            revision: 603bc3c75759ae59ead26d7e772f91157833a2e8
             import: app/west.yml
-        # nice!view status screen. Track the branch matching ZMK (main <-> main, v0.3 <-> v0.3.0).
+        # nice!view status screen. ZMK and Gem are pinned to commits that build together; bump them as a pair.
         -   name: nice-view-gem
             remote: m165437
-            revision: main
+            revision: 0a50fe209d929c916c5664c6affd0f4977c6b012
     self:
         path: config
