@@ -6,10 +6,12 @@
 
 A scene is 120 px high, and its title is in the 6 px below it.
 
-Usage: uv run --locked tools/gen_scenes.py [--preview page.html] [scene ...]
+Usage: uv run --locked tools/gen_scenes.py [--preview page.html] [--gallery] [scene ...]
 
 Without names it draws every scene. --preview also writes a page that plays
-the drawn scenes inside a mock of the right screen.
+the drawn scenes inside a mock of the right screen. --gallery writes the
+pictures of the main README to docs/gallery/ instead, from the GIFs in art/
+and the previews in docs/themes/martin/.
 """
 
 import argparse
@@ -81,6 +83,19 @@ TITLES = {
     "weirwood": "WEIRWOOD",
     "witcher": "THE WITCHER",
 }
+WORLDS = {  # the pictures of the main README
+    "middle-earth": [
+        "ainulindale", "two_trees", "cuivienen", "thangorodrim", "doriath", "nargothrond", "gondolin", "earendil",
+        "numenor", "imladris", "lothlorien", "bag_end", "smaug", "durin_doors", "moria_halls", "balrog",
+        "argonath", "minas_tirith", "barad_dur", "one_ring", "sauron_crown", "nazgul",
+    ],
+    "westeros": [
+        "the_wall", "weirwood", "dragon_moon", "harrenhal", "iron_throne", "kings_landing",
+        "sigil_stark", "sigil_lannister", "sigil_targaryen", "sigil_greyjoy",
+        "sigil_martell", "sigil_baratheon", "sigil_arryn", "sigil_tully",
+    ],
+    "dune-and-the-witcher": ["arrakis", "sandworm", "fremen_rider", "god_emperor", "witcher", "kaer_morhen", "cintra"],
+}  # fmt: skip
 LETTERS = {
     "A": ".#./#.#/###/#.#/#.#", "B": "##./#.#/##./#.#/##.", "C": ".##/#../#../#../.##", "D": "##./#.#/#.#/#.#/##.",
     "E": "###/#../##./#../###", "F": "###/#../##./#../#..", "G": ".##/#../#.#/#.#/.##", "H": "#.#/#.#/###/#.#/#.#",
@@ -3141,11 +3156,82 @@ label {{ display: block; margin-bottom: 24px; }}
 <main>{cards}</main>"""
 
 
+GALLERY_FRAMES, GALLERY_MS, GALLERY_COLUMNS = 24, 170, 8
+
+
+def load_scene(name):
+    """The scene of art/ in GALLERY_FRAMES frames, so scenes of any length loop together."""
+    gif = Image.open(ART / f"{name}.gif")
+    frames = []
+    for i in range(GALLERY_FRAMES):
+        gif.seek(i * gif.n_frames // GALLERY_FRAMES)
+        frames.append(np.asarray(gif.convert("L")) > 127)
+    return frames
+
+
+def save_picture(path, frames, scale):
+    """frames are gray images: 18 is the dark display, 222 is lit, and 0 is transparent."""
+    palette = [0, 0, 0, 18, 18, 18, 222, 222, 222]
+    images = []
+    for f in frames:
+        index = np.select([f == 18, f == 222], [1, 2], 0).astype(np.uint8)
+        image = Image.fromarray(np.kron(index, np.ones((scale, scale), np.uint8)), "P")
+        image.putpalette(palette)
+        images.append(image)
+    images[0].save(path, save_all=True, append_images=images[1:], duration=GALLERY_MS, loop=0, transparency=0, disposal=1)
+
+
+def panel(lit):
+    """A display with a dark border of 2 px."""
+    return np.pad(np.where(lit, 222, 18), 2, constant_values=18)
+
+
+def gallery_sheets(folder):
+    folder.mkdir(parents=True, exist_ok=True)
+    cell_w, cell_h = W + 8, H + TITLE_H + 8
+    for world, names in WORLDS.items():
+        scenes = [load_scene(name) for name in names]
+        rows = -(-len(names) // GALLERY_COLUMNS)
+        sheets = []
+        for i in range(GALLERY_FRAMES):
+            sheet = np.zeros((rows * cell_h, min(len(names), GALLERY_COLUMNS) * cell_w), int)
+            for k, frames in enumerate(scenes):
+                cell = panel(frames[i])
+                y, x = k // GALLERY_COLUMNS * cell_h + 2, k % GALLERY_COLUMNS * cell_w + 2
+                sheet[y : y + cell.shape[0], x : x + cell.shape[1]] = cell
+            sheets.append(sheet)
+        save_picture(folder / f"{world}.gif", sheets, 2)
+
+    # Both halves. The preview has five profiles, and this keyboard has three.
+    themes = ROOT / "docs/themes/martin"
+    left, right = (
+        np.asarray(Image.open(themes / f"{half}.png").convert("L").resize((W, 160), Image.Resampling.NEAREST)) > 128
+        for half in ("central", "peripheral")
+    )
+    left = left.copy()
+    gems = ROOT / "boards/shields/nice_view_themes/widgets/profiles_gems/assets"
+    on, off = (np.asarray(Image.open(gems / f"{n}.png").convert("L")) > 127 for n in ("active", "inactive"))
+    left[143:150] = False
+    for k, gem in enumerate((on, off, off)):
+        left[143:150, 15 + 15 * k : 22 + 15 * k] = gem
+    both = []
+    for name in ("bag_end", "sandworm", "numenor", "harrenhal"):
+        for frame in load_scene(name):
+            screen = right.copy()
+            screen[34:] = frame
+            both.append(np.hstack([panel(left), np.zeros((164, 24), int), panel(screen)]))
+    save_picture(folder / "screens.gif", both, 3)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("scenes", nargs="*", metavar="scene", help=", ".join(SCENES))
     parser.add_argument("--preview", type=Path)
+    parser.add_argument("--gallery", action="store_true")
     args = parser.parse_args()
+    if args.gallery:
+        gallery_sheets(ROOT / "docs/gallery")
+        return
     unknown = [s for s in args.scenes if s not in SCENES]
     if unknown:
         raise SystemExit(f"no scene {', '.join(unknown)}. The scenes are: {', '.join(SCENES)}")

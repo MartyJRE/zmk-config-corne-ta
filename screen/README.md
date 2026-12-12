@@ -29,7 +29,9 @@ The scenes are functions in `tools/gen_scenes.py`, which draws them as GIFs.
    compiler). It checks the layout, writes the C to
    `boards/shields/nice_view_themes/generated/` and previews to
    `docs/themes/martin/`.
-4. Commit everything and push; GitHub Actions builds the firmware.
+4. For the pictures of the main README, add a new scene to `WORLDS` in
+   `tools/gen_scenes.py` and run `uv run --locked tools/gen_scenes.py --gallery`.
+5. Commit everything and push; GitHub Actions builds the firmware.
 
 A scene takes about 3 KB of flash. The build log of `corne_right` shows how
 much is left: the nice!nano bootloader writes only up to 0xEA000, so
