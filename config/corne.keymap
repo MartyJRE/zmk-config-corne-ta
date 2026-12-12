@@ -96,6 +96,9 @@
             #binding-cells = <0>;
             bindings = <&bt BT_CLR>;
         };
+
+        // One-param wrapper so a hold-tap can select a BT profile: &bt_sel_macro N = &bt BT_SEL N
+        bt_sel_macro: bt_sel_macro { compatible = "zmk,behavior-macro-one-param"; #binding-cells = <1>; bindings = <&macro_param_1to2>, <&bt BT_SEL MACRO_PLACEHOLDER>; };
     };
 
     // ============================================================================
@@ -112,6 +115,10 @@
             bindings = <&bt_clr_macro>, <&none>;
             display-name = "BT clear (hold)";
         };
+
+        // BT profile select only on a half-second hold, so stray taps never switch profiles. &bt_hold N KEY taps KEY; &bt_hold_only N 0 taps nothing.
+        bt_hold: bt_hold { compatible = "zmk,behavior-hold-tap"; #binding-cells = <2>; tapping-term-ms = <500>; flavor = "hold-preferred"; bindings = <&bt_sel_macro>, <&kp>; display-name = "BT select (hold)"; };
+        bt_hold_only: bt_hold_only { compatible = "zmk,behavior-hold-tap"; #binding-cells = <2>; tapping-term-ms = <500>; flavor = "hold-preferred"; bindings = <&bt_sel_macro>, <&none>; display-name = "BT select (hold only)"; };
 
         // &mt without quick-tap, so tap-then-hold on a modifier key still gives the modifier
         mt_mod: mt_mod {
@@ -277,8 +284,8 @@
             bindings = <
                            // @formatter:off
             // ╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮   ╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮
-            // │  BT CLR     │  BT 0       │  BT 1       │  BT 2       │  BT 3       │  BT 4       │   │             │  Clone Up   │             │             │             │             │
-                &bt_clr_hold 0 0 &bt BT_SEL 0 &bt BT_SEL 1 &bt BT_SEL 2  &bt BT_SEL 3  &bt BT_SEL 4       &trans        &kp LC(LA(LS(UP)))  &trans        &trans        &trans        &trans
+            // │  BT CLR     │  Q/B0       │  BT 1       │  BT 2       │             │             │   │             │  Clone Up   │             │             │             │             │
+                &bt_clr_hold 0 0 &bt_hold 0 Q   &bt_hold_only 1 0 &bt_hold_only 2 0 &none        &none            &trans        &kp LC(LA(LS(UP)))  &trans        &trans        &trans        &trans
             // ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤   ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
             // │             │             │             │  Clone Left │  GUI        │  Back       │   │  Forward    │  TAB        │  Clone Rght │  Action     │  Import     │             │
                 &trans         &trans       &trans       &kp LC(LA(LS(LEFT)))  &kp LGUI      &kp BC             &kp FW        &kp TAB       &kp LC(LA(LS(RIGHT)))  &kp ACT       &kp IMP       &trans
