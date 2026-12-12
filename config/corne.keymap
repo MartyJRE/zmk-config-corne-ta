@@ -119,6 +119,8 @@
         // BT profile select only on a half-second hold, so stray taps never switch profiles. &bt_hold N KEY taps KEY; &bt_hold_only N 0 taps nothing.
         bt_hold: bt_hold { compatible = "zmk,behavior-hold-tap"; #binding-cells = <2>; tapping-term-ms = <500>; flavor = "hold-preferred"; bindings = <&bt_sel_macro>, <&kp>; display-name = "BT select (hold)"; };
         bt_hold_only: bt_hold_only { compatible = "zmk,behavior-hold-tap"; #binding-cells = <2>; tapping-term-ms = <500>; flavor = "hold-preferred"; bindings = <&bt_sel_macro>, <&none>; display-name = "BT select (hold only)"; };
+// Sticky Shift: tap = next key shifted (released as soon as that key goes down, so no "THe"), hold = normal Shift.
+skq: sticky_key_quick_release { compatible = "zmk,behavior-sticky-key"; #binding-cells = <1>; bindings = <&kp>; release-after-ms = <1000>; quick-release; ignore-modifiers; };
 
         // &mt without quick-tap, so tap-then-hold on a modifier key still gives the modifier
         mt_mod: mt_mod {
@@ -228,7 +230,7 @@
                 &mt_mod LCTRL ESC &mt RG(A) A  &mt RG(S) S  &mt LBKT D    &mt LPAR F      &mt LBRC G         &mt RBRC H    &mt RPAR J    &mt RBKT K    &kp L    &kp SEMI           &kp SQT
             // ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤   ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
             // │  SHIFT      │  Z / Cmd+Z  │  X / Cmd+X  │  C / Cmd+C  │  V / Cmd+V  │  B / Cmd+B  │   │  N / GUI    │  M          │  ,          │  .          │  / / Cmd+/  │  SHIFT      │
-                &kp LSHFT      &mt RG(Z) Z  &mt RG(X) X  &mt RG(C) C   &mt RG(V) V     &mt RG(B) B        &mt LGUI N    &kp M         &kp COMMA     &kp DOT  &mt LG(FSLH) FSLH  &kp RSHFT
+                &skq LSHFT      &mt RG(Z) Z  &mt RG(X) X  &mt RG(C) C   &mt RG(V) V     &mt RG(B) B        &mt LGUI N    &kp M         &kp COMMA     &kp DOT  &mt LG(FSLH) FSLH  &skq RSHFT
             // ╰─────────────┴─────────────┴─────────────┼─────────────┼─────────────┼─────────────┤   ├─────────────┼─────────────┼─────────────┼─────────────┴─────────────┴─────────────╯
             //                                           │  NUMBERS    │  SPACE/GUI  │  BSPC       │   │  TAB / GUI  │  ENTER/ALT  │  SYMBOLS    │
                                                          &mo NUMBERS   &mt_mod RGUI SPACE  &kp BSPC     &mt_mod RGUI TAB  &mt_mod RALT RET  &mo SYMBOLS
