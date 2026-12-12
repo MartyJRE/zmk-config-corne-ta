@@ -25,7 +25,7 @@ layers:
   - L
   - ;
   - ''''
-  - LSHFT
+  - {t: LSHFT, h: sticky}
   - {t: Z, h: Gui+Z}
   - {t: X, h: Gui+X}
   - {t: C, h: Gui+C}
@@ -36,7 +36,7 @@ layers:
   - ','
   - .
   - {t: /, h: Gui+/}
-  - RSHFT
+  - {t: RSHFT, h: sticky}
   - '123'
   - {t: SPACE, h: RGUI}
   - BSPC
