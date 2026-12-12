@@ -9,6 +9,10 @@ left, then right. Press reset once after flashing.
 The left screen shows the connection as a runestone, the battery, the layer, the last key and
 the Bluetooth profiles as gems. The right one plays a [gallery of 43 scenes](#the-gallery).
 
+All scenes in a minute, with music (sound on):
+
+https://github.com/user-attachments/assets/94325252-a32f-4624-952b-e38eaa7ec11c
+
 ## Keymap
 
 The picture below is generated from `config/corne.keymap` by
