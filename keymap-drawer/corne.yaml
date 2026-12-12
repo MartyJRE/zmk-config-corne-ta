@@ -131,11 +131,11 @@ layers:
   - {type: held}
   SYS:
   - {t: BT clear, h: hold 1s}
-  - {t: BT, h: '0'}
-  - {t: BT, h: '1'}
-  - {t: BT, h: '2'}
-  - {t: BT, h: '3'}
-  - {t: BT, h: '4'}
+  - {t: Q, h: '&bt_sel_macro'}
+  - {h: '&bt_sel_macro 1'}
+  - {h: '&bt_sel_macro 2'}
+  - ''
+  - ''
   - {t: ▽, type: trans}
   - Clone ↑
   - {t: ▽, type: trans}
