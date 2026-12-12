@@ -1,0 +1,20 @@
+# sheet.png holds one glyph for each character of `chars`, in reading order,
+# in cells of `cell` px (width, height), `columns` cells for each row. Each
+# glyph is at its LVGL offset in its cell: rows 0 to baseline - 1 are above
+# the baseline, the rows below it are for descenders, and the last row stays
+# empty. Each character advances 8 px. The sheet comes from the 16 px LVGL
+# font of nice-view-gem (pixel_operator_mono.c).
+
+name = "Pixel Operator Mono"
+author = "Jayvee Enaguas"
+license = "CC0 1.0"
+url = "https://github.com/M165437/nice-view-gem"
+
+cell = [8, 14]
+columns = 16
+baseline = 11      # rows above the baseline in a cell
+line_height = 13   # px, LVGL line_height
+base_line = 2      # px below the baseline, LVGL base_line
+space_advance = 8  # px, the space has no cell
+advance = 8        # px, the advance of each character (a monospace font)
+chars = '''!"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~'''

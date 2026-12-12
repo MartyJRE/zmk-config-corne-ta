@@ -1,0 +1,254 @@
+{
+  "widgets": {
+    "art": {
+      "folder": "boards/shields/nice_view_themes/widgets/art",
+      "assets": [],
+      "min": null,
+      "size": null,
+      "shot": null
+    },
+    "battery": {
+      "folder": "boards/shields/nice_view_themes/widgets/battery",
+      "assets": [
+        "boards/shields/nice_view_themes/widgets/battery/assets/charging.png"
+      ],
+      "min": [
+        38,
+        11
+      ],
+      "size": [
+        42,
+        13
+      ],
+      "shot": {
+        "x": 0,
+        "y": 116,
+        "w": 42,
+        "h": 13
+      }
+    },
+    "keyname": {
+      "folder": "boards/shields/nice_view_themes/widgets/keyname",
+      "assets": [],
+      "min": null,
+      "size": [
+        68,
+        14
+      ],
+      "shot": {
+        "x": 0,
+        "y": 143,
+        "w": 68,
+        "h": 14
+      }
+    },
+    "layer": {
+      "folder": "boards/shields/nice_view_themes/widgets/layer",
+      "assets": [],
+      "min": null,
+      "size": null,
+      "shot": null
+    },
+    "layer_upper": {
+      "folder": "boards/shields/nice_view_themes/widgets/layer",
+      "assets": [],
+      "min": null,
+      "size": [
+        68,
+        14
+      ],
+      "shot": {
+        "x": 0,
+        "y": 129,
+        "w": 68,
+        "h": 14
+      }
+    },
+    "output": {
+      "folder": "boards/shields/nice_view_themes/widgets/output",
+      "assets": [
+        "boards/shields/nice_view_themes/widgets/output/assets/bt.png",
+        "boards/shields/nice_view_themes/widgets/output/assets/bt_no_signal.png",
+        "boards/shields/nice_view_themes/widgets/output/assets/bt_unbonded.png",
+        "boards/shields/nice_view_themes/widgets/output/assets/usb.png"
+      ],
+      "min": [
+        24,
+        15
+      ],
+      "size": [
+        24,
+        15
+      ],
+      "shot": {
+        "x": 0,
+        "y": 50,
+        "w": 24,
+        "h": 15
+      }
+    },
+    "profiles": {
+      "folder": "boards/shields/nice_view_themes/widgets/profiles",
+      "assets": [
+        "boards/shields/nice_view_themes/widgets/profiles/assets/active.png",
+        "boards/shields/nice_view_themes/widgets/profiles/assets/inactive.png"
+      ],
+      "min": [
+        57,
+        9
+      ],
+      "size": null,
+      "shot": {
+        "x": 0,
+        "y": 0,
+        "w": 57,
+        "h": 9
+      }
+    },
+    "profiles_skulls": {
+      "folder": "boards/shields/nice_view_themes/widgets/profiles_skulls",
+      "assets": [
+        "boards/shields/nice_view_themes/widgets/profiles_skulls/assets/active.png",
+        "boards/shields/nice_view_themes/widgets/profiles_skulls/assets/inactive.png",
+        "boards/shields/nice_view_themes/widgets/profiles_skulls/assets/indicator.png"
+      ],
+      "min": [
+        60,
+        38
+      ],
+      "size": null,
+      "shot": {
+        "x": 0,
+        "y": 12,
+        "w": 60,
+        "h": 38
+      }
+    },
+    "profiles_squares": {
+      "folder": "boards/shields/nice_view_themes/widgets/profiles_squares",
+      "assets": [
+        "boards/shields/nice_view_themes/widgets/profiles_squares/assets/active.png",
+        "boards/shields/nice_view_themes/widgets/profiles_squares/assets/inactive.png"
+      ],
+      "min": [
+        31,
+        3
+      ],
+      "size": [
+        68,
+        3
+      ],
+      "shot": {
+        "x": 0,
+        "y": 9,
+        "w": 68,
+        "h": 3
+      }
+    },
+    "wpm_chart": {
+      "folder": "boards/shields/nice_view_themes/widgets/wpm",
+      "assets": [
+        "boards/shields/nice_view_themes/widgets/wpm/assets/gauge.png",
+        "boards/shields/nice_view_themes/widgets/wpm/assets/grid.png"
+      ],
+      "min": [
+        67,
+        34
+      ],
+      "size": null,
+      "shot": {
+        "x": 0,
+        "y": 65,
+        "w": 67,
+        "h": 34
+      }
+    },
+    "wpm_gauge": {
+      "folder": "boards/shields/nice_view_themes/widgets/wpm",
+      "assets": [
+        "boards/shields/nice_view_themes/widgets/wpm/assets/gauge.png",
+        "boards/shields/nice_view_themes/widgets/wpm/assets/grid.png"
+      ],
+      "min": [
+        37,
+        17
+      ],
+      "size": null,
+      "shot": {
+        "x": 0,
+        "y": 99,
+        "w": 37,
+        "h": 17
+      }
+    },
+    "wpm": {
+      "folder": "boards/shields/nice_view_themes/widgets/wpm",
+      "assets": [
+        "boards/shields/nice_view_themes/widgets/wpm/assets/gauge.png",
+        "boards/shields/nice_view_themes/widgets/wpm/assets/grid.png"
+      ],
+      "min": null,
+      "size": null,
+      "shot": null
+    }
+  },
+  "art": [
+    "art/crystal.gif",
+    "art/eye.gif",
+    "art/skull_cropped.gif"
+  ],
+  "fonts": {
+    "alkhemikal": {
+      "sheet": "fonts/alkhemikal/sheet.png",
+      "w": 80,
+      "h": 323,
+      "name": "Alkhemikal",
+      "cell": [
+        16,
+        17
+      ],
+      "columns": 5,
+      "chars": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~",
+      "baseline": 12,
+      "line_height": 16,
+      "base_line": 4,
+      "space_advance": 5
+    },
+    "default": {
+      "sheet": "fonts/default/sheet.png",
+      "w": 128,
+      "h": 48,
+      "name": "unscii 8",
+      "cell": [
+        8,
+        8
+      ],
+      "columns": 16,
+      "chars": "!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~",
+      "baseline": 8,
+      "line_height": 9,
+      "base_line": 0,
+      "space_advance": 8,
+      "advance": 8,
+      "lvgl": "LV_FONT_DEFAULT"
+    },
+    "pixel_operator_mono": {
+      "sheet": "fonts/pixel_operator_mono/sheet.png",
+      "w": 128,
+      "h": 84,
+      "name": "Pixel Operator Mono",
+      "cell": [
+        8,
+        14
+      ],
+      "columns": 16,
+      "chars": "!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~",
+      "baseline": 11,
+      "line_height": 13,
+      "base_line": 2,
+      "space_advance": 8,
+      "advance": 8
+    }
+  },
+  "text_font": "pixel_operator_mono"
+}
