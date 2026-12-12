@@ -1,0 +1,56 @@
+name: Gallery
+on:
+  push:
+    branches: [master]
+    paths: &paths
+      - screen/art/**
+      - screen/themes/martin.toml
+      - screen/docs/themes/martin/**
+      - screen/tools/gen_scenes.py
+      - screen/tools/gen_video.py
+      - screen/tools/render_midi.swift
+      - .github/workflows/gallery.yml
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+concurrency:
+  group: gallery-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  draw:
+    runs-on: macos-latest # the music uses the MIDI instruments of macOS
+    permissions:
+      contents: write # commits the pictures and uploads the video
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+      - run: command -v ffmpeg || brew install ffmpeg
+      - run: make gallery video
+        working-directory: screen
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gallery
+          path: |
+            build/video/
+            screen/docs/gallery/
+      - name: Commit the pictures
+        if: github.event_name != 'pull_request'
+        run: |
+          git add screen/docs/gallery
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Redraw the gallery pictures"
+            git push
+          fi
+      - name: Publish the video
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view gallery >/dev/null 2>&1 ||
+            gh release create gallery --latest=false --title "Video of the gallery" \
+              --notes "The newest video of all scenes. The Gallery workflow replaces it when a scene changes."
+          gh release upload gallery build/video/corne-fantasy-screens.mp4 --clobber
